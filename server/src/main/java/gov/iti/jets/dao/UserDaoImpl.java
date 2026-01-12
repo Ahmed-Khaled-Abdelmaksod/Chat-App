@@ -1,0 +1,176 @@
+package gov.iti.jets.dao;
+
+import gov.iti.jets.entity.User;
+import gov.iti.jets.entity.UserStatus;
+import gov.iti.jets.provider.DataSourceProvider;
+
+import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class UserDaoImpl implements UserDao {
+
+    private static final UserDao instance;
+
+    static {
+        instance = new UserDaoImpl(DataSourceProvider.getMysqlDataSource());
+    }
+
+    public static UserDao getInstance() {
+        return instance;
+    }
+
+    private final DataSource dataSource;
+
+    public UserDaoImpl(DataSource dataSource) {
+        this.dataSource = dataSource;
+    }
+
+    @Override
+    public Optional<User> findById(int id) throws SQLException {
+        String sql = """
+            SELECT
+                id,
+                first_name,
+                last_name,
+                phone_number,
+                email,
+                password,
+                date_of_birth,
+                gender,
+                country,
+                picture_url,
+                bio,
+                status
+            FROM user
+            WHERE id = ?
+            """;
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement statement = conn.prepareStatement(sql)) {
+            statement.setInt(1, id);
+
+            ResultSet resultSet = statement.executeQuery();
+
+            /*
+            * If next returns true, then there's a user with this id.
+            * Otherwise, we return an empty Optional.
+            * */
+            if (resultSet.next()) {
+                // This is a duplicate code. How can we solve it?
+                User user = new User();
+                user.setId(resultSet.getInt("id"));
+                user.setFirstName(resultSet.getString("first_name"));
+                user.setLastName(resultSet.getString("last_name"));
+                user.setPhoneNumber(resultSet.getString("phone_number"));
+                user.setEmail(resultSet.getString("email"));
+                user.setPassword(resultSet.getString("password"));
+                user.setDateOfBirth(resultSet.getTimestamp("date_of_birth"));
+                user.setGender(resultSet.getString("gender"));
+                user.setCountry(resultSet.getString("country"));
+                user.setPictureUrl(resultSet.getString("picture_url"));
+                user.setBio(resultSet.getString("bio"));
+                user.setStatus(UserStatus.valueOf(resultSet.getString("status")));
+                return Optional.of(user);
+            } else {
+                return Optional.empty();
+            }
+        }
+    }
+
+    @Override
+    public List<User> findAll() throws SQLException {
+        String sql = """
+            SELECT
+                id,
+                first_name,
+                last_name,
+                phone_number,
+                email,
+                password,
+                date_of_birth,
+                gender,
+                country,
+                picture_url,
+                bio,
+                status
+            FROM user
+            """;
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement statement = conn.prepareStatement(sql)) {
+            ResultSet resultSet = statement.executeQuery();
+
+            List<User> users = new ArrayList<>();
+            while (resultSet.next()) {
+                // This is a duplicate code. How can we solve it?
+                User user = new User();
+                user.setId(resultSet.getInt("id"));
+                user.setFirstName(resultSet.getString("first_name"));
+                user.setLastName(resultSet.getString("last_name"));
+                user.setPhoneNumber(resultSet.getString("phone_number"));
+                user.setEmail(resultSet.getString("email"));
+                user.setPassword(resultSet.getString("password"));
+                user.setDateOfBirth(resultSet.getTimestamp("date_of_birth"));
+                user.setGender(resultSet.getString("gender"));
+                user.setCountry(resultSet.getString("country"));
+                user.setPictureUrl(resultSet.getString("picture_url"));
+                user.setBio(resultSet.getString("bio"));
+                user.setStatus(UserStatus.valueOf(resultSet.getString("status")));
+                users.add(user);
+            }
+
+            return users;
+        }
+    }
+
+    @Override
+    public boolean update(User user) throws SQLException {
+        String sql = """
+            UPDATE user
+            SET
+                first_name = ?,
+                last_name = ?,
+                phone_number = ?,
+                email = ?,
+                password = ?,
+                date_of_birth = ?,
+                gender = ?,
+                country = ?,
+                picture_url = ?,
+                bio = ?,
+                status = ?
+            WHERE id = ?
+            """;
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement statement = conn.prepareStatement(sql)) {
+
+            statement.setString(1, user.getFirstName());
+            statement.setString(2, user.getLastName());
+            statement.setString(3, user.getPhoneNumber());
+            statement.setString(4, user.getEmail());
+            statement.setString(5, user.getPassword());
+            statement.setTimestamp(6, user.getDateOfBirth());
+            statement.setString(7, user.getGender());
+            statement.setString(8, user.getCountry());
+            statement.setString(9, user.getPictureUrl());
+            statement.setString(10, user.getBio());
+            statement.setString(11, user.getStatus().toString());
+            statement.setInt(12, user.getId());
+
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    @Override
+    public boolean updateUserStatus(int userId, UserStatus newStatus) {
+        // Here we go...
+        return false;
+    }
+}
