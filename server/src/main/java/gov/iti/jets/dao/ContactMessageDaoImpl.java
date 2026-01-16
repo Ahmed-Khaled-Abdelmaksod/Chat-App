@@ -134,6 +134,18 @@ public class ContactMessageDaoImpl implements ContactMessageDao{
 
     @Override
     public boolean markAsSeen(long messageId) throws SQLException {
+        String sql = """
+                UPDATE contact_messages
+                SET is_seen = true
+                WHERE id=?
+                """;
+        try(Connection conn = dataSource.getConnection()){
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setLong(1,messageId);
+            int rowsAffected = ps.executeUpdate();
+            if(rowsAffected > 0) return true;
+
+        }
         return false;
     }
 }
