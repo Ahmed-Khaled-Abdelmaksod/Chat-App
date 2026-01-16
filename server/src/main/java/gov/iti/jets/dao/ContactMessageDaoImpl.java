@@ -30,7 +30,37 @@ public class ContactMessageDaoImpl implements ContactMessageDao{
 
     @Override
     public Optional<ContactMessage> findById(long id) throws SQLException {
-
+        String sql = """
+                SELECT id,
+                contact_chat_id,
+                sender_id,
+                content,
+                attachment_id,
+                sent_at,
+                is_seen,
+                seen_at
+                from contacts_messages
+                WHERE id=?
+                """;
+        try(Connection conn = dataSource.getConnection()){
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setLong(1,id);
+            ResultSet rs = ps.executeQuery();
+            if(rs.next()){
+                ContactMessage contactMessage = new ContactMessage();
+                contactMessage.setId(rs.getLong("id"));
+                contactMessage.setContactChatId(rs.getLong("contact_chat_id"));
+                contactMessage.setSenderId(rs.getLong("sender_id"));
+                contactMessage.setContent(rs.getString("content"));
+                long attachmentId = rs.getLong("attachment_id");
+                if (rs.wasNull()) contactMessage.setAttachmentId(null);
+                else contactMessage.setAttachmentId(attachmentId);
+                contactMessage.setSentAt(rs.getTimestamp("sent_at"));
+                contactMessage.setSeen(rs.getBoolean("is_seen"));
+                contactMessage.setSeenAt(rs.getTimestamp("seen_at"));
+                return Optional.of(contactMessage);
+            }
+        }
         return Optional.empty();
     }
 
