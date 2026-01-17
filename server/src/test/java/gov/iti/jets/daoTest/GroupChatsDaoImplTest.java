@@ -7,6 +7,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.List;
 import java.util.Optional;
 
@@ -41,6 +42,22 @@ public class GroupChatsDaoImplTest {
             List<GroupChats> groupChats = groupChatsDao.findAll();
             groupChats.forEach(System.out::println);
             assertFalse(groupChats.isEmpty() , "Can't find any groupChat in the database");
+        } catch (SQLException e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+    @Test
+    @DisplayName("Test insert a group chat at the db")
+    void testaddGroupChat() {
+        try {
+            GroupChats groupChats = new GroupChats();
+            groupChats.setName("EL mahamez");
+            groupChats.setDescription("postan EL mahamez");
+            groupChats.setCreatedBy(1L);
+            groupChats.setCreatedAt(new Timestamp(System.currentTimeMillis()));
+            boolean isInserted = groupChatsDao.addGroupChat(groupChats);
+            assertTrue(isInserted,"Can't insert the group to db");
         } catch (SQLException e) {
             e.printStackTrace();
             fail();
