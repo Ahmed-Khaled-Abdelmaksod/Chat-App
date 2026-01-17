@@ -39,7 +39,7 @@ public class ContactMessageDaoImpl implements ContactMessageDao{
                 sent_at,
                 is_seen,
                 seen_at
-                from contacts_messages
+                from contact_messages
                 WHERE id=?
                 """;
         try(Connection conn = dataSource.getConnection()){
@@ -109,7 +109,7 @@ public class ContactMessageDaoImpl implements ContactMessageDao{
                 sent_at,
                 is_seen,
                 seen_at
-                from contacts_messages
+                from contact_messages
                 WHERE content LIKE ?
                 """;
         try (Connection conn = dataSource.getConnection()) {
