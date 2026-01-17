@@ -1,7 +1,6 @@
 package gov.iti.jets.dao;
 
 import gov.iti.jets.entity.ContactChat;
-import gov.iti.jets.entity.ContactMessage;
 import gov.iti.jets.provider.DataSourceProvider;
 
 import javax.sql.DataSource;
