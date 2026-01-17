@@ -27,6 +27,27 @@ public class ContactChatDaoImpl implements ContactChatDao {
 
     @Override
     public Optional<ContactChat> findById(long chatId) throws SQLException {
+        String sql = """
+                SELECT id,
+                first_user_id,
+                second_user_id,
+                created_at
+                from contact_chats
+                WHERE id=?
+                """;
+        try(Connection conn = dataSource.getConnection()){
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setLong(1,chatId);
+            ResultSet rs = ps.executeQuery();
+            if(rs.next()){
+                ContactChat contactChat = new ContactChat();
+                contactChat.setContactChatId(rs.getLong("id"));
+                contactChat.setFirstUserId(rs.getLong("first_user_id"));
+                contactChat.setSecondUserId(rs.getLong("second_user_id"));
+                contactChat.setCreatedAt(rs.getTimestamp("created_at"));
+                return Optional.of(contactChat);
+            }
+        }
         return Optional.empty();
     }
 
