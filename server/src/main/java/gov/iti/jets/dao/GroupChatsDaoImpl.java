@@ -80,7 +80,20 @@ public class GroupChatsDaoImpl implements GroupChatsDao{
 
     @Override
     public boolean update(GroupChats groupChats) throws SQLException {
-        return false;
+        String sql = """
+                UPDATE group_chats
+                SET name = ?, description = ?
+                WHERE id = ?;
+                """;
+        try(Connection conn = dataSource.getConnection();
+
+            PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1,groupChats.getName());
+            stmt.setString(2,groupChats.getDescription());
+            stmt.setLong(3,groupChats.getId());
+            int rowsAffected = stmt.executeUpdate();
+            return rowsAffected > 0;
+        }
     }
 
     @Override
