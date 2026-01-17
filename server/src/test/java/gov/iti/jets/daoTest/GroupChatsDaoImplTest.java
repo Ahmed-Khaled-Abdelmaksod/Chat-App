@@ -7,6 +7,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -31,6 +32,18 @@ public class GroupChatsDaoImplTest {
         } catch (SQLException e) {
             e.printStackTrace();
             System.out.println("Failed :(");
+            fail();
+        }
+    }
+    @Test
+    @DisplayName("Test retrive all group chats")
+    void testFindAll() {
+        try {
+            List<GroupChats> groupChats = groupChatsDao.findAll();
+            groupChats.forEach(System.out::println);
+            assertFalse(groupChats.isEmpty() , "Can't find any groupChat in the database");
+        } catch (SQLException e) {
+            e.printStackTrace();
             fail();
         }
     }
