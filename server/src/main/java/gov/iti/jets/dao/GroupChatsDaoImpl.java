@@ -8,6 +8,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -52,7 +53,29 @@ public class GroupChatsDaoImpl implements GroupChatsDao{
 
     @Override
     public List<GroupChats> findAll() throws SQLException {
-        return List.of();
+        List<GroupChats> groupChats = new ArrayList<>();
+        String sql = """
+                SELECT id,
+                name,
+                description,
+                created_by,
+                created_at
+                From group_chats
+                """;
+        try(Connection conn = dataSource.getConnection();
+            PreparedStatement stmt = conn.prepareStatement(sql)) {
+            ResultSet resultSet = stmt.executeQuery();
+            while (resultSet.next()) {
+                GroupChats groupChat = new GroupChats();
+                groupChat.setId(resultSet.getLong("id"));
+                groupChat.setName(resultSet.getString("name"));
+                groupChat.setDescription(resultSet.getString("description"));
+                groupChat.setCreatedAt(resultSet.getTimestamp("created_at"));
+                groupChat.setCreatedBy(resultSet.getLong("created_by"));
+                groupChats.add(groupChat);
+            }
+            return groupChats;
+        }
     }
 
     @Override
