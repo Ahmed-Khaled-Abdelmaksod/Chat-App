@@ -79,6 +79,23 @@ public class GroupChatsDaoImpl implements GroupChatsDao{
     }
 
     @Override
+    public boolean addGroupChat(GroupChats groupChats) throws SQLException {
+        String sql = """
+                INSERT INTO group_chats (name, description, created_by) 
+                VALUES (?,?,?);
+                """;
+        try(Connection conn = dataSource.getConnection();
+            PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1,groupChats.getName());
+            stmt.setString(2,groupChats.getDescription());
+            stmt.setLong(3,groupChats.getCreatedBy());
+
+            int rowsAffected = stmt.executeUpdate();
+            return rowsAffected == 1;
+        }
+    }
+
+    @Override
     public boolean update(GroupChats groupChats) throws SQLException {
         String sql = """
                 UPDATE group_chats
