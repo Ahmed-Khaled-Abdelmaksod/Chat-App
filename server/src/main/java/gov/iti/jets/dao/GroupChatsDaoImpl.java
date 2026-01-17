@@ -98,7 +98,17 @@ public class GroupChatsDaoImpl implements GroupChatsDao{
 
     @Override
     public boolean delete(Long id) throws SQLException {
-        return false;
+        String sql = """
+                DELETE FROM group_chats
+                WHERE id = ?;
+                """;
+        try(Connection conn = dataSource.getConnection();
+
+            PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setLong(1,id);
+            int rowsAffected = stmt.executeUpdate();
+            return rowsAffected > 0;
+        }
     }
 
     public static GroupChatsDaoImpl getInstance() {
