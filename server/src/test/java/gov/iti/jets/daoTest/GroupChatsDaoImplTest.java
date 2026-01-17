@@ -62,5 +62,16 @@ public class GroupChatsDaoImplTest {
             fail();
         }
     }
+    @Test
+    @DisplayName("Test Delete method")
+    void testDelete() {
+        try {
+            boolean isDeleted = groupChatsDao.delete(2L);
+            assertTrue(isDeleted,"Can't delete the row passed");
+        }catch (SQLException e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
 
 }
