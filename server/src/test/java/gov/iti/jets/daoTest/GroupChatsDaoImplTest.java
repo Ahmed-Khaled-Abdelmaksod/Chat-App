@@ -10,8 +10,7 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class GroupChatsDaoImplTest {
 
@@ -42,6 +41,22 @@ public class GroupChatsDaoImplTest {
             List<GroupChats> groupChats = groupChatsDao.findAll();
             groupChats.forEach(System.out::println);
             assertFalse(groupChats.isEmpty() , "Can't find any groupChat in the database");
+        } catch (SQLException e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+    @Test
+    @DisplayName("Test Update method")
+    void testUpdate() {
+        try {
+            GroupChats groupChats = new GroupChats();
+            groupChats.setDescription("testawy");
+            groupChats.setName("new name");
+            groupChats.setId(2L);
+            boolean isUpdated = groupChatsDao.update(groupChats);
+            assertTrue(isUpdated,"No rows updated :(");
+            assert (groupChats.getName().equals(groupChatsDao.findById(2L).get().getName()));
         } catch (SQLException e) {
             e.printStackTrace();
             fail();
