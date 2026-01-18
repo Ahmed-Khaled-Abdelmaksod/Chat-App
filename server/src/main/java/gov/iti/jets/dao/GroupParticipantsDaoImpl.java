@@ -1,6 +1,5 @@
 package gov.iti.jets.dao;
 
-import gov.iti.jets.entity.GroupChats;
 import gov.iti.jets.entity.GroupParticipant;
 import gov.iti.jets.entity.GroupParticipantRole;
 import gov.iti.jets.provider.DataSourceProvider;
@@ -11,32 +10,34 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class GroupParticipantsDaoImpl implements GroupParticipantsDao{
+public class GroupParticipantsDaoImpl implements GroupParticipantsDao {
     private static final GroupParticipantsDao instance;
     private final DataSource dataSource;
     static {
         instance = new GroupParticipantsDaoImpl(DataSourceProvider.getMysqlDataSource());
     }
+
     private GroupParticipantsDaoImpl(DataSource dataSource) {
         this.dataSource = dataSource;
     }
+
     @Override
     public Optional<GroupParticipant> findById(Long id) throws SQLException {
         String sql = """
-            SELECT 
-                id,
-                group_id,
-                user_id,
-                role,
-                joined_at
-            From group_participants
-            WHERE id = ?;
-            """;
-        try(Connection conn = dataSource.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setLong(1,id);
+                SELECT
+                    id,
+                    group_id,
+                    user_id,
+                    role,
+                    joined_at
+                From group_participants
+                WHERE id = ?;
+                """;
+        try (Connection conn = dataSource.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setLong(1, id);
 
             ResultSet resultSet = stmt.executeQuery();
-            if(resultSet.next()) {
+            if (resultSet.next()) {
                 GroupParticipant groupParticipant = new GroupParticipant();
                 groupParticipant.setId(id);
                 groupParticipant.setGroupId(resultSet.getLong("group_id"));
@@ -52,19 +53,18 @@ public class GroupParticipantsDaoImpl implements GroupParticipantsDao{
     @Override
     public List<GroupParticipant> findAll() throws SQLException {
 
-
         List<GroupParticipant> groupParticipants = new ArrayList<>();
         String sql = """
-            SELECT 
-                id,
-                group_id,
-                user_id,
-                role,
-                joined_at
-            From group_participants;
-            """;
-        try(Connection conn = dataSource.getConnection();
-            PreparedStatement stmt = conn.prepareStatement(sql)) {
+                SELECT
+                    id,
+                    group_id,
+                    user_id,
+                    role,
+                    joined_at
+                From group_participants;
+                """;
+        try (Connection conn = dataSource.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql)) {
             ResultSet resultSet = stmt.executeQuery();
             while (resultSet.next()) {
                 GroupParticipant groupParticipant = new GroupParticipant();
@@ -81,7 +81,32 @@ public class GroupParticipantsDaoImpl implements GroupParticipantsDao{
 
     @Override
     public List<GroupParticipant> findGroupParticipants(Long groupId) throws SQLException {
-        return List.of();
+        List<GroupParticipant> groupParticipants = new ArrayList<>();
+        String sql = """
+                SELECT
+                    id,
+                    group_id,
+                    user_id,
+                    role,
+                    joined_at
+                FROM group_participants
+                WHERE group_id = ?
+                """;
+        try (Connection conn = dataSource.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setLong(1, groupId);
+            ResultSet resultSet = stmt.executeQuery();
+            while (resultSet.next()) {
+                GroupParticipant groupParticipant = new GroupParticipant();
+                groupParticipant.setId(resultSet.getLong("id"));
+                groupParticipant.setGroupId(resultSet.getLong("group_id"));
+                groupParticipant.setRole(GroupParticipantRole.valueOf(resultSet.getString("role").toUpperCase()));
+                groupParticipant.setUserId(resultSet.getLong("user_id"));
+                groupParticipant.setJoinedAt(resultSet.getTimestamp("joined_at"));
+                groupParticipants.add(groupParticipant);
+            }
+        }
+        return groupParticipants;
     }
 
     @Override
@@ -90,11 +115,10 @@ public class GroupParticipantsDaoImpl implements GroupParticipantsDao{
         String sql = "INSERT INTO group_participants (group_id, user_id, role) VALUES (?, ?, ?)";
 
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             pstmt.setLong(1, participant.getGroupId());
             pstmt.setLong(2, participant.getUserId());
-
 
             pstmt.setString(3, participant.getRole().name());
 
@@ -111,6 +135,7 @@ public class GroupParticipantsDaoImpl implements GroupParticipantsDao{
             return false;
         }
     }
+
     @Override
     public boolean updateRole(GroupParticipant groupParticipant) throws SQLException {
         String sql = """
@@ -118,11 +143,11 @@ public class GroupParticipantsDaoImpl implements GroupParticipantsDao{
                 SET role = ?
                 WHERE id = ?;
                 """;
-        try(Connection conn = dataSource.getConnection();
+        try (Connection conn = dataSource.getConnection();
 
-            PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1,groupParticipant.getRole().toString());
-            stmt.setLong(2,groupParticipant.getId());
+                PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, groupParticipant.getRole().toString());
+            stmt.setLong(2, groupParticipant.getId());
             int rowsAffected = stmt.executeUpdate();
             return rowsAffected > 0;
         }
@@ -134,14 +159,15 @@ public class GroupParticipantsDaoImpl implements GroupParticipantsDao{
                 DELETE FROM group_participants
                 WHERE id = ?;
                 """;
-        try(Connection conn = dataSource.getConnection();
+        try (Connection conn = dataSource.getConnection();
 
-            PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setLong(1,id);
+                PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setLong(1, id);
             int rowsAffected = stmt.executeUpdate();
             return rowsAffected > 0;
         }
     }
+
     public static GroupParticipantsDao getInstance() {
         return instance;
     }
