@@ -14,7 +14,7 @@ import java.util.Optional;
 
 public class GroupChatsDaoImpl implements GroupChatsDao{
 
-    private static final GroupChatsDaoImpl instance;
+    private static final GroupChatsDao instance;
     private final DataSource dataSource;
     static {
         instance = new GroupChatsDaoImpl(DataSourceProvider.getMysqlDataSource());
@@ -128,7 +128,7 @@ public class GroupChatsDaoImpl implements GroupChatsDao{
         }
     }
 
-    public static GroupChatsDaoImpl getInstance() {
+    public static GroupChatsDao getInstance() {
         return instance;
     }
 }

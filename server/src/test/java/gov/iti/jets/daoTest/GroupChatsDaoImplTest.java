@@ -1,5 +1,6 @@
 package gov.iti.jets.daoTest;
 
+import gov.iti.jets.dao.GroupChatsDao;
 import gov.iti.jets.dao.GroupChatsDaoImpl;
 import gov.iti.jets.entity.GroupChats;
 import org.junit.jupiter.api.BeforeAll;
@@ -15,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class GroupChatsDaoImplTest {
 
-    static private GroupChatsDaoImpl groupChatsDao;
+    static private GroupChatsDao groupChatsDao;
 
     @BeforeAll
     static void setUp() {
