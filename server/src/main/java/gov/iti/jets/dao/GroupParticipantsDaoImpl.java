@@ -1,9 +1,13 @@
 package gov.iti.jets.dao;
 
 import gov.iti.jets.entity.GroupParticipant;
+import gov.iti.jets.entity.GroupParticipantRole;
 import gov.iti.jets.provider.DataSourceProvider;
 
 import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
@@ -13,13 +17,36 @@ public class GroupParticipantsDaoImpl implements GroupParticipantsDao{
     private final DataSource dataSource;
     static {
         instance = new GroupParticipantsDaoImpl(DataSourceProvider.getMysqlDataSource());
-
     }
     private GroupParticipantsDaoImpl(DataSource dataSource) {
         this.dataSource = dataSource;
     }
     @Override
     public Optional<GroupParticipant> findById(Long id) throws SQLException {
+        String sql = """
+            SELECT 
+                id,
+                group_id,
+                user_id,
+                role,
+                joined_at
+            From group_participants
+            WHERE id = ?;
+            """;
+        try(Connection conn = dataSource.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setLong(1,id);
+
+            ResultSet resultSet = stmt.executeQuery();
+            if(resultSet.next()) {
+                GroupParticipant groupParticipant = new GroupParticipant();
+                groupParticipant.setId(id);
+                groupParticipant.setGroupId(resultSet.getLong("group_id"));
+                groupParticipant.setRole(GroupParticipantRole.valueOf(resultSet.getString("role").toUpperCase()));
+                groupParticipant.setUserId(resultSet.getLong("user_id"));
+                groupParticipant.setJoinedAt(resultSet.getTimestamp("joined_at"));
+                return Optional.of(groupParticipant);
+            }
+        }
         return Optional.empty();
     }
 
@@ -41,5 +68,8 @@ public class GroupParticipantsDaoImpl implements GroupParticipantsDao{
     @Override
     public boolean delete(Long id) throws SQLException {
         return false;
+    }
+    public static GroupParticipantsDao getInstance() {
+        return instance;
     }
 }
