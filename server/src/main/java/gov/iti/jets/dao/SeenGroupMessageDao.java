@@ -1,7 +1,5 @@
 package gov.iti.jets.dao;
 
-import gov.iti.jets.entity.GroupMessage;
-
 import java.sql.SQLException;
 import java.util.List;
 
@@ -12,7 +10,7 @@ public interface SeenGroupMessageDao {
 
     int getSeenCountForMessage(long messageId) throws SQLException;
 
-    List<GroupMessage> getUnseenMessagesForUser(long userId, long groupId) throws SQLException;
+    List<Long> getUnseenMessageIdsForUser(long userId, long groupId) throws SQLException;
 
     List<Long> getUsersWhoSawMessage(long messageId) throws SQLException;
 
