@@ -88,8 +88,20 @@ public class GroupParticipantsDaoImpl implements GroupParticipantsDao{
     }
 
     @Override
-    public boolean update(GroupParticipant groupParticipant) throws SQLException {
-        return false;
+    public boolean updateRole(GroupParticipant groupParticipant) throws SQLException {
+        String sql = """
+                UPDATE group_participants
+                SET role = ?
+                WHERE id = ?;
+                """;
+        try(Connection conn = dataSource.getConnection();
+
+            PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1,groupParticipant.getRole().toString());
+            stmt.setLong(2,groupParticipant.getId());
+            int rowsAffected = stmt.executeUpdate();
+            return rowsAffected > 0;
+        }
     }
 
     @Override
