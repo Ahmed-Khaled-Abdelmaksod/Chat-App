@@ -1,0 +1,38 @@
+package gov.iti.jets.daoTest;
+
+import gov.iti.jets.dao.GroupChatsDaoImpl;
+import gov.iti.jets.entity.GroupChats;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.sql.SQLException;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.fail;
+
+public class GroupChatsDaoImplTest {
+
+    static private GroupChatsDaoImpl groupChatsDao;
+
+    @BeforeAll
+    static void setUp() {
+        groupChatsDao = GroupChatsDaoImpl.getInstance();
+    }
+    @Test
+    @DisplayName("Test retrive query of group chat")
+    void testFindById() {
+        try {
+            Optional<GroupChats> groupChats = groupChatsDao.findById(1L);
+            groupChats.ifPresent(System.out::println);
+            System.out.println(groupChats.isEmpty());
+            assertFalse(groupChats.isEmpty(),"The group chat with id \"1\" not found");
+        } catch (SQLException e) {
+            e.printStackTrace();
+            System.out.println("Failed :(");
+            fail();
+        }
+    }
+
+}

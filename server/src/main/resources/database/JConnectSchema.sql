@@ -4,7 +4,7 @@ USE jconnect_db;
 
 CREATE TABLE users (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    phone_number VARCHAR(32),
+    phone_number VARCHAR(32) UNIQUE,
     first_name VARCHAR(100),
     last_name VARCHAR(100),
     email VARCHAR(255) UNIQUE,
