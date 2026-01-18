@@ -2,7 +2,9 @@ package gov.iti.jets.daoTest;
 
 import gov.iti.jets.dao.GroupParticipantsDao;
 import gov.iti.jets.dao.GroupParticipantsDaoImpl;
+import gov.iti.jets.entity.GroupChats;
 import gov.iti.jets.entity.GroupParticipant;
+import gov.iti.jets.entity.GroupParticipantRole;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -10,8 +12,7 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class GroupParticipantsDaoImplTest {
     static private GroupParticipantsDao groupParticipantsDao;
@@ -43,6 +44,23 @@ public class GroupParticipantsDaoImplTest {
             groupParticipants.forEach(System.out::println);
             assertFalse(groupParticipants.isEmpty() , "Can't find any groupChat in the database");
         }catch (SQLException e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+
+    @Test
+    @DisplayName("Test Update method")
+    void testUpdate() {
+        try {
+            GroupParticipant groupParticipant = new GroupParticipant();
+            groupParticipant.setId(3L);
+            groupParticipant.setRole(GroupParticipantRole.ADMIN);
+
+            boolean isUpdated = groupParticipantsDao.updateRole(groupParticipant);
+            assertTrue(isUpdated,"No rows updated :(");
+            assert (groupParticipant.getRole().equals(groupParticipantsDao.findById(3L).get().getRole()));
+        } catch (SQLException e) {
             e.printStackTrace();
             fail();
         }
