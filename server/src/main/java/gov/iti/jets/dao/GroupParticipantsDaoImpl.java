@@ -6,10 +6,7 @@ import gov.iti.jets.entity.GroupParticipantRole;
 import gov.iti.jets.provider.DataSourceProvider;
 
 import javax.sql.DataSource;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -88,6 +85,33 @@ public class GroupParticipantsDaoImpl implements GroupParticipantsDao{
     }
 
     @Override
+    public boolean save(GroupParticipant participant) throws SQLException {
+
+        String sql = "INSERT INTO group_participants (group_id, user_id, role) VALUES (?, ?, ?)";
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            pstmt.setLong(1, participant.getGroupId());
+            pstmt.setLong(2, participant.getUserId());
+
+
+            pstmt.setString(3, participant.getRole().name());
+
+            int affectedRows = pstmt.executeUpdate();
+
+            if (affectedRows > 0) {
+                try (ResultSet generatedKeys = pstmt.getGeneratedKeys()) {
+                    if (generatedKeys.next()) {
+                        participant.setId(generatedKeys.getLong(1));
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+    }
+    @Override
     public boolean updateRole(GroupParticipant groupParticipant) throws SQLException {
         String sql = """
                 UPDATE group_participants
@@ -106,7 +130,17 @@ public class GroupParticipantsDaoImpl implements GroupParticipantsDao{
 
     @Override
     public boolean delete(Long id) throws SQLException {
-        return false;
+        String sql = """
+                DELETE FROM group_participants
+                WHERE id = ?;
+                """;
+        try(Connection conn = dataSource.getConnection();
+
+            PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setLong(1,id);
+            int rowsAffected = stmt.executeUpdate();
+            return rowsAffected > 0;
+        }
     }
     public static GroupParticipantsDao getInstance() {
         return instance;

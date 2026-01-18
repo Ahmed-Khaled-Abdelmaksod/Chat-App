@@ -10,6 +10,7 @@ public interface GroupParticipantsDao {
     Optional<GroupParticipant> findById(Long id) throws SQLException;
     List<GroupParticipant> findAll() throws SQLException;
     List<GroupParticipant> findGroupParticipants(Long groupId) throws SQLException;
+    public boolean save(GroupParticipant participant) throws SQLException;
     boolean updateRole(GroupParticipant groupParticipant) throws SQLException;
     boolean delete(Long id) throws SQLException;
 

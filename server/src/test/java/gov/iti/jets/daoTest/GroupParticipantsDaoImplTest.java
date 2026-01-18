@@ -65,4 +65,36 @@ public class GroupParticipantsDaoImplTest {
             fail();
         }
     }
+    @Test
+    @DisplayName("Test save method")
+    void testSave() {
+        try {
+            GroupParticipant groupParticipant = new GroupParticipant();
+            groupParticipant.setGroupId(1L);
+            groupParticipant.setUserId(4L);
+            groupParticipant.setRole(GroupParticipantRole.MEMBER);
+            boolean isInserted = groupParticipantsDao.save(groupParticipant);
+            assertTrue(isInserted);
+        } catch (SQLException e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+    @Test
+    @DisplayName("Test delete method")
+    void testDelete() {
+        try {
+            GroupParticipant groupParticipant = new GroupParticipant();
+            groupParticipant.setGroupId(1L);
+            groupParticipant.setUserId(4L);
+            groupParticipant.setRole(GroupParticipantRole.MEMBER);
+            boolean isInserted = groupParticipantsDao.save(groupParticipant);
+            assertTrue(isInserted);
+            boolean isDeleted = groupParticipantsDao.delete(groupParticipant.getId());
+            assertTrue(isDeleted);
+        }catch (SQLException e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
 }
