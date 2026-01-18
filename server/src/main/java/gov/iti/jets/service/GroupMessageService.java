@@ -12,6 +12,7 @@ import gov.iti.jets.exception.GroupMessageNotFoundException;
 import gov.iti.jets.exception.GroupMessageSendException;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -152,7 +153,12 @@ public class GroupMessageService {
             if (groupChatsDao.findById(groupId).isEmpty()) {
                 throw new GroupNotFoundException("Group with ID " + groupId + " not found");
             }
-            return seenGroupMessageDao.getUnseenMessagesForUser(userId, groupId);
+            List<Long> messageIds = seenGroupMessageDao.getUnseenMessageIdsForUser(userId, groupId);
+            List<GroupMessage> messages = new ArrayList<>();
+            for (Long id : messageIds) {
+                groupMessageDao.findById(id).ifPresent(messages::add);
+            }
+            return messages;
         } catch (SQLException e) {
             throw new GroupMessageSendException("Database error while fetching unseen messages", e);
         }

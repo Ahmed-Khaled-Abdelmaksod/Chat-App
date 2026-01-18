@@ -1,6 +1,5 @@
 package gov.iti.jets.dao;
 
-import gov.iti.jets.entity.GroupMessage;
 import gov.iti.jets.provider.DataSourceProvider;
 
 import javax.sql.DataSource;
@@ -77,9 +76,9 @@ public class SeenGroupMessageDaoImpl implements SeenGroupMessageDao {
     }
 
     @Override
-    public List<GroupMessage> getUnseenMessagesForUser(long userId, long groupId) throws SQLException {
+    public List<Long> getUnseenMessageIdsForUser(long userId, long groupId) throws SQLException {
         String sql = """
-                SELECT gm.* FROM group_messages gm
+                SELECT gm.id FROM group_messages gm
                 WHERE gm.group_id = ?
                 AND gm.id NOT IN (
                     SELECT message_id FROM seen_group_messages WHERE user_id = ?
@@ -87,7 +86,7 @@ public class SeenGroupMessageDaoImpl implements SeenGroupMessageDao {
                 ORDER BY gm.sent_at
                 """;
 
-        List<GroupMessage> messages = new ArrayList<>();
+        List<Long> messageIds = new ArrayList<>();
 
         try (Connection conn = dataSource.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -97,19 +96,11 @@ public class SeenGroupMessageDaoImpl implements SeenGroupMessageDao {
 
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
-                    GroupMessage msg = new GroupMessage();
-                    msg.setId(rs.getLong("id"));
-                    msg.setGroupId(rs.getLong("group_id"));
-                    msg.setSenderId(rs.getLong("sender_id"));
-                    msg.setContent(rs.getString("content"));
-                    long resourceId = rs.getLong("resource_id");
-                    msg.setResourceId(rs.wasNull() ? null : resourceId);
-                    msg.setSentAt(rs.getTimestamp("sent_at"));
-                    messages.add(msg);
+                    messageIds.add(rs.getLong("id"));
                 }
             }
         }
-        return messages;
+        return messageIds;
     }
 
     @Override
