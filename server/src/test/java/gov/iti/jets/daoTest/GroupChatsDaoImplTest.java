@@ -50,14 +50,14 @@ public class GroupChatsDaoImplTest {
     }
     @Test
     @DisplayName("Test insert a group chat at the db")
-    void testaddGroupChat() {
+    void testSave() {
         try {
             GroupChats groupChats = new GroupChats();
             groupChats.setName("EL mahamez");
             groupChats.setDescription("postan EL mahamez");
             groupChats.setCreatedBy(1L);
             groupChats.setCreatedAt(new Timestamp(System.currentTimeMillis()));
-            boolean isInserted = groupChatsDao.addGroupChat(groupChats);
+            boolean isInserted = groupChatsDao.save(groupChats);
             assertTrue(isInserted,"Can't insert the group to db");
         } catch (SQLException e) {
             e.printStackTrace();
@@ -84,7 +84,14 @@ public class GroupChatsDaoImplTest {
     @DisplayName("Test Delete method")
     void testDelete() {
         try {
-            boolean isDeleted = groupChatsDao.delete(2L);
+            GroupChats groupChats = new GroupChats();
+            groupChats.setName("sasa");
+            groupChats.setDescription("postan EL mahamez");
+            groupChats.setCreatedBy(1L);
+            groupChats.setCreatedAt(new Timestamp(System.currentTimeMillis()));
+            boolean isInserted = groupChatsDao.save(groupChats);
+            assertTrue(isInserted,"Can't insert the row");
+            boolean isDeleted = groupChatsDao.delete(groupChats.getId());
             assertTrue(isDeleted,"Can't delete the row passed");
         }catch (SQLException e) {
             e.printStackTrace();
