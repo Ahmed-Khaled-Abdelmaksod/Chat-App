@@ -14,7 +14,7 @@ public class DataSourceProvider {
     static {
         Properties info = new Properties();
         try (InputStream in =
-                 DataSourceProvider.class.getResourceAsStream("/db.properties")) {
+                 DataSourceProvider.class.getResourceAsStream("/info.properties")) {
             info.load(in);
         } catch (IOException e) {
             System.err.println(e.getMessage());

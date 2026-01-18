@@ -34,22 +34,22 @@ public class UserDaoImpl implements UserDao {
     @Override
     public Optional<User> findById(int id) throws SQLException {
         String sql = """
-            SELECT
-                id,
-                first_name,
-                last_name,
-                phone_number,
-                email,
-                password,
-                date_of_birth,
-                gender,
-                country,
-                picture_url,
-                bio,
-                status
-            FROM user
-            WHERE id = ?
-            """;
+                SELECT
+                    id,
+                    first_name,
+                    last_name,
+                    phone_number,
+                    email,
+                    password_hash,
+                    date_of_birth,
+                    gender,
+                    country,
+                    picture,
+                    bio,
+                    status
+                FROM users
+                WHERE id = ?
+                """;
 
         try (Connection conn = dataSource.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
@@ -69,13 +69,19 @@ public class UserDaoImpl implements UserDao {
                 user.setLastName(resultSet.getString("last_name"));
                 user.setPhoneNumber(resultSet.getString("phone_number"));
                 user.setEmail(resultSet.getString("email"));
-                user.setPassword(resultSet.getString("password"));
+                user.setPassword(resultSet.getString("password_hash"));
                 user.setDateOfBirth(resultSet.getTimestamp("date_of_birth"));
                 user.setGender(resultSet.getString("gender"));
                 user.setCountry(resultSet.getString("country"));
-                user.setPictureUrl(resultSet.getString("picture_url"));
+                user.setPictureUrl(resultSet.getString("picture"));
                 user.setBio(resultSet.getString("bio"));
-                user.setStatus(UserStatus.valueOf(resultSet.getString("status")));
+                try {
+                    user.setStatus(UserStatus.valueOf(resultSet.getString("status")));
+                } catch (IllegalArgumentException e) {
+                    System.out.println("Warning: Invalid status '" + resultSet.getString("status") + "' for user id "
+                            + user.getId());
+                    user.setStatus(UserStatus.OFFLINE);
+                }
                 return Optional.of(user);
             } else {
                 return Optional.empty();
@@ -86,21 +92,21 @@ public class UserDaoImpl implements UserDao {
     @Override
     public List<User> findAll() throws SQLException {
         String sql = """
-            SELECT
-                id,
-                first_name,
-                last_name,
-                phone_number,
-                email,
-                password,
-                date_of_birth,
-                gender,
-                country,
-                picture_url,
-                bio,
-                status
-            FROM user
-            """;
+                SELECT
+                    id,
+                    first_name,
+                    last_name,
+                    phone_number,
+                    email,
+                    password_hash,
+                    date_of_birth,
+                    gender,
+                    country,
+                    picture,
+                    bio,
+                    status
+                FROM users
+                """;
 
         try (Connection conn = dataSource.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
@@ -115,13 +121,19 @@ public class UserDaoImpl implements UserDao {
                 user.setLastName(resultSet.getString("last_name"));
                 user.setPhoneNumber(resultSet.getString("phone_number"));
                 user.setEmail(resultSet.getString("email"));
-                user.setPassword(resultSet.getString("password"));
+                user.setPassword(resultSet.getString("password_hash"));
                 user.setDateOfBirth(resultSet.getTimestamp("date_of_birth"));
                 user.setGender(resultSet.getString("gender"));
                 user.setCountry(resultSet.getString("country"));
-                user.setPictureUrl(resultSet.getString("picture_url"));
+                user.setPictureUrl(resultSet.getString("picture"));
                 user.setBio(resultSet.getString("bio"));
-                user.setStatus(UserStatus.valueOf(resultSet.getString("status")));
+                try {
+                    user.setStatus(UserStatus.valueOf(resultSet.getString("status")));
+                } catch (IllegalArgumentException e) {
+                    System.out.println("Warning: Invalid status '" + resultSet.getString("status") + "' for user id "
+                            + user.getId());
+                    user.setStatus(UserStatus.OFFLINE);
+                }
                 users.add(user);
             }
 
@@ -132,21 +144,21 @@ public class UserDaoImpl implements UserDao {
     @Override
     public boolean update(User user) throws SQLException {
         String sql = """
-            UPDATE user
-            SET
-                first_name = ?,
-                last_name = ?,
-                phone_number = ?,
-                email = ?,
-                password = ?,
-                date_of_birth = ?,
-                gender = ?,
-                country = ?,
-                picture_url = ?,
-                bio = ?,
-                status = ?
-            WHERE id = ?
-            """;
+                UPDATE users
+                SET
+                    first_name = ?,
+                    last_name = ?,
+                    phone_number = ?,
+                    email = ?,
+                    password_hash = ?,
+                    date_of_birth = ?,
+                    gender = ?,
+                    country = ?,
+                    picture = ?,
+                    bio = ?,
+                    status = ?
+                WHERE id = ?
+                """;
 
         try (Connection conn = dataSource.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
