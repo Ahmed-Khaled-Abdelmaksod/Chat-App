@@ -5,17 +5,17 @@ import java.sql.Timestamp;
 
 public class GroupMessage implements Serializable {
 
-    private int id;
-    private int groupId;
-    private int senderId;
+    private long id;
+    private long groupId;
+    private long senderId;
     private String content;
-    private int resourceId;
+    private long resourceId;
     private Timestamp sentAt;
 
     public GroupMessage() {
     }
 
-    public GroupMessage(int id, int groupId, int senderId, String content, int resourceId, Timestamp sentAt) {
+    public GroupMessage(long id, long groupId, long senderId, String content, long resourceId, Timestamp sentAt) {
         this.id = id;
         this.groupId = groupId;
         this.senderId = senderId;
@@ -24,27 +24,27 @@ public class GroupMessage implements Serializable {
         this.sentAt = sentAt;
     }
 
-    public int getId() {
+    public long getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(long id) {
         this.id = id;
     }
 
-    public int getGroupId() {
+    public long getGroupId() {
         return groupId;
     }
 
-    public void setGroupId(int groupId) {
+    public void setGroupId(long groupId) {
         this.groupId = groupId;
     }
 
-    public int getSenderId() {
+    public long getSenderId() {
         return senderId;
     }
 
-    public void setSenderId(int senderId) {
+    public void setSenderId(long senderId) {
         this.senderId = senderId;
     }
 
@@ -56,11 +56,11 @@ public class GroupMessage implements Serializable {
         this.content = content;
     }
 
-    public int getResourceId() {
+    public long getResourceId() {
         return resourceId;
     }
 
-    public void setResourceId(int resourceId) {
+    public void setResourceId(long resourceId) {
         this.resourceId = resourceId;
     }
 

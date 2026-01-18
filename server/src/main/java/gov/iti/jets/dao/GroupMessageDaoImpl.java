@@ -10,6 +10,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class GroupMessageDaoImpl implements GroupMessageDao {
 
@@ -29,31 +30,31 @@ public class GroupMessageDaoImpl implements GroupMessageDao {
     }
 
     @Override
-    public int create(GroupMessage groupMessage) throws SQLException {
+    public long create(GroupMessage groupMessage) throws SQLException {
         String sql = "INSERT INTO group_messages (group_id, sender_id, content, resource_id, sent_at) VALUES (?, ?, ?, ?, ?)";
 
         try (Connection conn = dataSource.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
 
-            stmt.setInt(1, groupMessage.getGroupId());
-            stmt.setInt(2, groupMessage.getSenderId());
+            stmt.setLong(1, groupMessage.getGroupId());
+            stmt.setLong(2, groupMessage.getSenderId());
             stmt.setString(3, groupMessage.getContent());
 
             if (groupMessage.getResourceId() == 0) { // Assuming 0 means null/no resource
                 stmt.setObject(4, null);
             } else {
-                stmt.setInt(4, groupMessage.getResourceId());
+                stmt.setLong(4, groupMessage.getResourceId());
             }
 
             stmt.setTimestamp(5, groupMessage.getSentAt());
 
             int affectedRows = stmt.executeUpdate();
-            
+
             // return the id of the created message
             if (affectedRows > 0) {
                 try (ResultSet generatedKeys = stmt.getGeneratedKeys()) {
                     if (generatedKeys.next()) {
-                        return generatedKeys.getInt(1);
+                        return generatedKeys.getLong(1);
                     }
                 }
             }
@@ -62,28 +63,53 @@ public class GroupMessageDaoImpl implements GroupMessageDao {
     }
 
     @Override
-    public List<GroupMessage> findByGroupId(int groupId) throws SQLException {
+    public List<GroupMessage> findByGroupId(long groupId) throws SQLException {
         String sql = "SELECT * FROM group_messages WHERE group_id = ? ORDER BY sent_at";
         List<GroupMessage> messages = new ArrayList<>();
 
         try (Connection conn = dataSource.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sql)) {
 
-            stmt.setInt(1, groupId);
+            stmt.setLong(1, groupId);
 
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     GroupMessage msg = new GroupMessage();
-                    msg.setId(rs.getInt("id"));
-                    msg.setGroupId(rs.getInt("group_id"));
-                    msg.setSenderId(rs.getInt("sender_id"));
+                    msg.setId(rs.getLong("id"));
+                    msg.setGroupId(rs.getLong("group_id"));
+                    msg.setSenderId(rs.getLong("sender_id"));
                     msg.setContent(rs.getString("content"));
-                    msg.setResourceId(rs.getInt("resource_id"));
+                    msg.setResourceId(rs.getLong("resource_id"));
                     msg.setSentAt(rs.getTimestamp("sent_at"));
                     messages.add(msg);
                 }
             }
         }
         return messages;
+    }
+
+    @Override
+    public Optional<GroupMessage> findById(long id) throws SQLException {
+        String sql = "SELECT * FROM group_messages WHERE id = ?";
+
+        try (Connection conn = dataSource.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setLong(1, id);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    GroupMessage msg = new GroupMessage();
+                    msg.setId(rs.getLong("id"));
+                    msg.setGroupId(rs.getLong("group_id"));
+                    msg.setSenderId(rs.getLong("sender_id"));
+                    msg.setContent(rs.getString("content"));
+                    msg.setResourceId(rs.getLong("resource_id"));
+                    msg.setSentAt(rs.getTimestamp("sent_at"));
+                    return Optional.of(msg);
+                }
+            }
+        }
+        return Optional.empty();
     }
 }

@@ -31,8 +31,8 @@ public class GroupMessageService {
     }
 
     private GroupMessageService(GroupMessageDao groupMessageDao,
-            SeenGroupMessageDao seenGroupMessageDao,
-            GroupChatsDao groupChatsDao) {
+                                SeenGroupMessageDao seenGroupMessageDao,
+                                GroupChatsDao groupChatsDao) {
         this.groupMessageDao = groupMessageDao;
         this.seenGroupMessageDao = seenGroupMessageDao;
         this.groupChatsDao = groupChatsDao;
@@ -53,7 +53,7 @@ public class GroupMessageService {
     public long sendMessage(GroupMessage message) {
         try {
             // Validate group exists
-            if (groupChatsDao.findById(message.getGroupId()).isEmpty()) {
+            if (groupChatsDao.findById((long) message.getGroupId()).isEmpty()) {
                 throw new GroupNotFoundException("Group with ID " + message.getGroupId() + " not found");
             }
 
