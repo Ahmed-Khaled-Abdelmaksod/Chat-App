@@ -1,5 +1,6 @@
 package gov.iti.jets.dao;
 
+import gov.iti.jets.entity.GroupChats;
 import gov.iti.jets.entity.GroupParticipant;
 import gov.iti.jets.entity.GroupParticipantRole;
 import gov.iti.jets.provider.DataSourceProvider;
@@ -9,6 +10,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -52,7 +54,32 @@ public class GroupParticipantsDaoImpl implements GroupParticipantsDao{
 
     @Override
     public List<GroupParticipant> findAll() throws SQLException {
-        return List.of();
+
+
+        List<GroupParticipant> groupParticipants = new ArrayList<>();
+        String sql = """
+            SELECT 
+                id,
+                group_id,
+                user_id,
+                role,
+                joined_at
+            From group_participants;
+            """;
+        try(Connection conn = dataSource.getConnection();
+            PreparedStatement stmt = conn.prepareStatement(sql)) {
+            ResultSet resultSet = stmt.executeQuery();
+            while (resultSet.next()) {
+                GroupParticipant groupParticipant = new GroupParticipant();
+                groupParticipant.setId(resultSet.getLong("id"));
+                groupParticipant.setGroupId(resultSet.getLong("group_id"));
+                groupParticipant.setRole(GroupParticipantRole.valueOf(resultSet.getString("role").toUpperCase()));
+                groupParticipant.setUserId(resultSet.getLong("user_id"));
+                groupParticipant.setJoinedAt(resultSet.getTimestamp("joined_at"));
+                groupParticipants.add(groupParticipant);
+            }
+            return groupParticipants;
+        }
     }
 
     @Override
