@@ -110,6 +110,19 @@ public class GroupParticipantsDaoImpl implements GroupParticipantsDao {
     }
 
     @Override
+    public boolean isUserParticipant(Long groupId, Long userId) throws SQLException {
+        String sql = "SELECT 1 FROM group_participants WHERE group_id = ? AND user_id = ?";
+        try (Connection conn = dataSource.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setLong(1, groupId);
+            stmt.setLong(2, userId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    @Override
     public boolean save(GroupParticipant participant) throws SQLException {
 
         String sql = "INSERT INTO group_participants (group_id, user_id, role) VALUES (?, ?, ?)";
