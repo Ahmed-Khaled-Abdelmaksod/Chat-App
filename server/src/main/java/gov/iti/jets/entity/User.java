@@ -11,7 +11,7 @@ public class User {
     private String email;
     private String password;
     private Timestamp dateOfBirth;
-    private String gender;
+    private Gender gender;
     private String country;
     private String pictureUrl;
     private String bio;
@@ -20,7 +20,7 @@ public class User {
     public User() {
     }
 
-    public User(int id, String firstName, String lastName, String phoneNumber, String email, String pictureUrl, String gender, Timestamp dateOfBirth, String country, String bio, UserStatus status) {
+    public User(int id, String firstName, String lastName, String phoneNumber, String email, String pictureUrl, Gender gender, Timestamp dateOfBirth, String country, String bio, UserStatus status) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -92,11 +92,11 @@ public class User {
         this.pictureUrl = pictureUrl;
     }
 
-    public String getGender() {
+    public Gender getGender() {
         return gender;
     }
 
-    public void setGender(String gender) {
+    public void setGender(Gender gender) {
         this.gender = gender;
     }
 
