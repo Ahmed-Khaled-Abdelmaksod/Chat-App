@@ -51,5 +51,14 @@ private Timestamp createdAt;
         this.createdAt = createdAt;
     }
 
+    @Override
+    public String toString() {
+        return "ContactChat{" +
+                "ContactChatId=" + ContactChatId +
+                ", firstUserId=" + firstUserId +
+                ", secondUserId=" + secondUserId +
+                ", createdAt=" + createdAt +
+                '}';
+    }
 }
 
