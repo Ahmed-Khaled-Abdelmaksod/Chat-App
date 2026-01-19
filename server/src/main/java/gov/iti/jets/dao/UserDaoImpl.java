@@ -1,5 +1,6 @@
 package gov.iti.jets.dao;
 
+import gov.iti.jets.entity.Gender;
 import gov.iti.jets.entity.User;
 import gov.iti.jets.entity.UserStatus;
 import gov.iti.jets.provider.DataSourceProvider;
@@ -71,7 +72,7 @@ public class UserDaoImpl implements UserDao {
                 user.setEmail(resultSet.getString("email"));
                 user.setPassword(resultSet.getString("password_hash"));
                 user.setDateOfBirth(resultSet.getTimestamp("date_of_birth"));
-                user.setGender(resultSet.getString("gender"));
+                user.setGender(resultSet.getString("gender").equals("MALE") ? Gender.MALE : Gender.FEMALE);
                 user.setCountry(resultSet.getString("country"));
                 user.setPictureUrl(resultSet.getString("picture"));
                 user.setBio(resultSet.getString("bio"));
@@ -123,7 +124,7 @@ public class UserDaoImpl implements UserDao {
                 user.setEmail(resultSet.getString("email"));
                 user.setPassword(resultSet.getString("password_hash"));
                 user.setDateOfBirth(resultSet.getTimestamp("date_of_birth"));
-                user.setGender(resultSet.getString("gender"));
+                user.setGender(Gender.valueOf(resultSet.getString("gender")));
                 user.setCountry(resultSet.getString("country"));
                 user.setPictureUrl(resultSet.getString("picture"));
                 user.setBio(resultSet.getString("bio"));
@@ -169,7 +170,7 @@ public class UserDaoImpl implements UserDao {
             statement.setString(4, user.getEmail());
             statement.setString(5, user.getPassword());
             statement.setTimestamp(6, user.getDateOfBirth());
-            statement.setString(7, user.getGender());
+            statement.setString(7, user.getGender().toString());
             statement.setString(8, user.getCountry());
             statement.setString(9, user.getPictureUrl());
             statement.setString(10, user.getBio());
