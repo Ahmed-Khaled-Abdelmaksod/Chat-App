@@ -9,6 +9,7 @@ import java.util.Optional;
 public interface GroupChatsDao {
     Optional<GroupChats> findById(Long id) throws SQLException;
     List<GroupChats> findAll() throws SQLException;
+    public boolean save(GroupChats group) throws SQLException;
     boolean update(GroupChats groupChats) throws SQLException;
     boolean delete(Long id) throws SQLException;
 }
