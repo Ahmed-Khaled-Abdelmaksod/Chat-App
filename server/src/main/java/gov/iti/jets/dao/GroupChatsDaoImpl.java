@@ -136,6 +136,23 @@ public class GroupChatsDaoImpl implements GroupChatsDao{
         }
     }
 
+    @Override
+    public long getCount() throws SQLException {
+        String sql = """
+                SELECT COUNT(*) FROM group_chats;
+                """;
+        long groupCount = 0;
+        try(Connection conn = dataSource.getConnection();
+            PreparedStatement stmt = conn.prepareStatement(sql)) {
+            ResultSet rs = stmt.executeQuery();
+
+            if(rs.next()) {
+                groupCount = rs.getLong(1);
+            }
+        }
+        return groupCount;
+    }
+
     public static GroupChatsDao getInstance() {
         return instance;
     }
