@@ -10,9 +10,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+
 
 public class UserDaoImpl implements UserDao {
 
@@ -201,5 +200,30 @@ public class UserDaoImpl implements UserDao {
              }
         }
         return count;
+    }
+
+    @Override
+    public Map<gov.iti.jets.enums.Gender, Long> getGenderCount() throws SQLException {
+        Map<gov.iti.jets.enums.Gender, Long> genderData = new HashMap<>();
+        String sql = """
+                SELECT gender,COUNT(*)
+                FROM users
+                GROUP BY gender;
+                """;
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)){
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                String genderStr = rs.getString("gender");
+                genderData.put(gov.iti.jets.enums.Gender.valueOf(genderStr.toUpperCase()),rs.getLong(2));
+            }
+        }
+        return genderData;
+    }
+
+
+    @Override
+    public Map<String, Long> getCountryCount() throws SQLException {
+        return Map.of();
     }
 }
