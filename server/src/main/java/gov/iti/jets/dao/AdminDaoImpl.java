@@ -14,7 +14,8 @@ import java.util.Optional;
 public class AdminDaoImpl implements AdminDao{
 
     private final DataSource dataSource;
-    private static final AdminDaoImpl instance = new AdminDaoImpl(DataSourceProvider.getMysqlDataSource());
+    private static final AdminDaoImpl instance =
+            new AdminDaoImpl(DataSourceProvider.getMysqlDataSource());
 
     public static AdminDaoImpl getInstance() {
         return instance;
