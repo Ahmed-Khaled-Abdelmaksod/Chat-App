@@ -75,12 +75,19 @@ public class AdminServiceImpl extends UnicastRemoteObject implements AdminServic
     }
 
     @Override
-    public Map<String, Integer> getCountriesStats() throws RemoteException {
+    public Map<String, Long> getCountriesStats() throws RemoteException {
         return Map.of();
     }
 
     @Override
-    public Map<Gender, Integer> getGenderStats() throws RemoteException {
+    public Map<Gender, Long> getGenderStats() throws RemoteException {
+        UserDao userDao = UserDaoImpl.getInstance();
+        try {
+            Map<Gender,Long> genderData =  userDao.getGenderCount();
+            return genderData;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
         return Map.of();
     }
 }

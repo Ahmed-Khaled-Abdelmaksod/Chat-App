@@ -12,6 +12,6 @@ public interface AdminServiceInt extends Remote {
     public long getAllGroupsCount() throws RemoteException;
     public void startServer() throws RemoteException;
     public void stopServer() throws RemoteException;
-    public Map<String,Integer> getCountriesStats() throws RemoteException;
-    public Map<Gender,Integer> getGenderStats() throws RemoteException;
+    public Map<String,Long> getCountriesStats() throws RemoteException;
+    public Map<Gender,Long> getGenderStats() throws RemoteException;
 }
