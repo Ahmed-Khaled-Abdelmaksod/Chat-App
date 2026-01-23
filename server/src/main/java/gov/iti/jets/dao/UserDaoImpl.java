@@ -186,4 +186,20 @@ public class UserDaoImpl implements UserDao {
         // Here we go...
         return false;
     }
+
+    @Override
+    public long getCount() throws SQLException {
+        String sql = """
+                Select count(*) from users;
+            """;
+        long count = 0;
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement statement = conn.prepareStatement(sql)) {
+             ResultSet rs = statement.executeQuery();
+             if(rs.next()) {
+                 count = rs.getLong(1);
+             }
+        }
+        return count;
+    }
 }

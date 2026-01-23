@@ -16,4 +16,6 @@ public interface UserDao {
     boolean update(User user) throws SQLException;
 
     boolean updateUserStatus(int userId, UserStatus newStatus);
+    long getCount()throws SQLException
+            ;
 }
