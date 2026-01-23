@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="gov.iti.jets.controller.ContactsController"
+      spacing="0" fillWidth="true" styleClass="contacts-view">
+
+    <!-- Add Contact Button Row -->
+    <HBox alignment="CENTER_RIGHT" styleClass="contacts-action-bar">
+        <padding>
+            <Insets top="8" right="16" bottom="8" left="16"/>
+        </padding>
+        <Button fx:id="btnAddContact" text="Add Contact" styleClass="btn-primary-small"
+                onAction="#showAddContactDialog">
+            <graphic>
+                <FontIcon iconLiteral="fas-user-plus" iconSize="12"/>
+            </graphic>
+        </Button>
+    </HBox>
+
+    <!-- Contacts List -->
+    <ListView fx:id="contactsListView" VBox.vgrow="ALWAYS" styleClass="contacts-list">
+        <placeholder>
+            <VBox alignment="CENTER" spacing="8" styleClass="empty-placeholder">
+                <Label text="No contacts yet" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #72767D;"/>
+                <Label text="Add someone to get started!" style="-fx-font-size: 12px; -fx-text-fill: #99AAB5;"/>
+            </VBox>
+        </placeholder>
+    </ListView>
+
+</VBox>

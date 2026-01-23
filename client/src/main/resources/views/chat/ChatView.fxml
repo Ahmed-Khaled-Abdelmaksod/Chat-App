@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.geometry.Insets?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="gov.iti.jets.controller.ChatViewController"
+      styleClass="chat-view"
+      HBox.hgrow="ALWAYS">
+
+    <!-- Chat Header -->
+    <HBox fx:id="chatHeader" styleClass="chat-header" alignment="CENTER_LEFT" spacing="12">
+        <!-- Contact Info -->
+        <StackPane>
+            <Circle fx:id="contactAvatar" radius="22" style="-fx-fill: #5865F2;"/>
+            <ImageView fx:id="contactAvatarImage" fitWidth="44" fitHeight="44" preserveRatio="true">
+                <clip>
+                    <Circle radius="22" centerX="22" centerY="22"/>
+                </clip>
+            </ImageView>
+        </StackPane>
+        
+        <VBox spacing="2">
+            <Label fx:id="contactName" text="Select a chat" styleClass="chat-header-name"/>
+            <Label fx:id="contactStatus" text="" styleClass="chat-header-status"/>
+        </VBox>
+
+        <Region HBox.hgrow="ALWAYS"/>
+
+        <!-- Action Icons (Bonus Features) -->
+        <Button fx:id="btnCall" styleClass="chat-header-icon" mnemonicParsing="false"
+                onAction="#handleVoiceCall">
+            <graphic>
+                <FontIcon iconLiteral="fas-phone" iconSize="18"/>
+            </graphic>
+            <tooltip><Tooltip text="Voice Call"/></tooltip>
+        </Button>
+
+        <Button fx:id="btnVideo" styleClass="chat-header-icon" mnemonicParsing="false"
+                onAction="#handleVideoCall">
+            <graphic>
+                <FontIcon iconLiteral="fas-video" iconSize="18"/>
+            </graphic>
+            <tooltip><Tooltip text="Video Call"/></tooltip>
+        </Button>
+
+        <Button fx:id="btnMore" styleClass="chat-header-icon" mnemonicParsing="false"
+                onAction="#showMoreOptions">
+            <graphic>
+                <FontIcon iconLiteral="fas-ellipsis-v" iconSize="18"/>
+            </graphic>
+            <tooltip><Tooltip text="More Options"/></tooltip>
+        </Button>
+    </HBox>
+
+    <!-- Message Area -->
+    <ScrollPane fx:id="messageScrollPane" VBox.vgrow="ALWAYS" 
+                fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                styleClass="message-area">
+        <VBox fx:id="messageContainer" spacing="10">
+            <padding>
+                <Insets top="20" right="20" bottom="20" left="20"/>
+            </padding>
+            
+            <!-- Empty State (shown when no chat selected) -->
+            <VBox fx:id="emptyState" styleClass="empty-state" alignment="CENTER" spacing="12"
+                  VBox.vgrow="ALWAYS">
+                <FontIcon iconLiteral="fas-comments" iconSize="64" 
+                          style="-fx-icon-color: #99AAB5;"/>
+                <Label text="Start a Conversation" styleClass="empty-state-title"/>
+                <Label text="Select a chat from the list to start messaging" 
+                       styleClass="empty-state-subtitle"/>
+            </VBox>
+            
+            <!-- Messages will be added here dynamically -->
+        </VBox>
+    </ScrollPane>
+
+    <!-- Input Area -->
+    <VBox fx:id="inputArea" styleClass="chat-input-area" spacing="8">
+        <!-- Input Row -->
+        <HBox spacing="12" alignment="CENTER">
+            <!-- File Attachment -->
+            <Button fx:id="btnAttach" styleClass="input-action-btn" mnemonicParsing="false"
+                    onAction="#handleAttachment">
+                <graphic>
+                    <FontIcon iconLiteral="fas-paperclip" iconSize="20"/>
+                </graphic>
+                <tooltip><Tooltip text="Attach File"/></tooltip>
+            </Button>
+
+            <!-- Message Input -->
+            <TextArea fx:id="messageInput" styleClass="chat-input-field" 
+                      promptText="Type a message..."
+                      prefRowCount="1" wrapText="true"
+                      HBox.hgrow="ALWAYS"/>
+
+            <!-- Emoji Button -->
+            <Button fx:id="btnEmoji" styleClass="input-action-btn" mnemonicParsing="false"
+                    onAction="#showEmojiPicker">
+                <graphic>
+                    <FontIcon iconLiteral="fas-smile" iconSize="20"/>
+                </graphic>
+                <tooltip><Tooltip text="Emoji"/></tooltip>
+            </Button>
+
+            <!-- Send Button -->
+            <Button fx:id="btnSend" styleClass="send-btn" mnemonicParsing="false"
+                    onAction="#handleSendMessage">
+                <graphic>
+                    <FontIcon iconLiteral="fas-paper-plane" iconSize="16"/>
+                </graphic>
+                <tooltip><Tooltip text="Send Message"/></tooltip>
+            </Button>
+        </HBox>
+    </VBox>
+
+</VBox>

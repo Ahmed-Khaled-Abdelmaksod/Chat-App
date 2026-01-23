@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="gov.iti.jets.controller.dialog.NotificationsDialogController"
+      styleClass="dialog-container notifications-dialog"
+      spacing="0" alignment="TOP_CENTER"
+      prefWidth="480" prefHeight="560">
+
+    <!-- Header -->
+    <HBox alignment="CENTER_LEFT" spacing="12" styleClass="dialog-header">
+        <padding>
+            <Insets top="20" right="20" bottom="16" left="20"/>
+        </padding>
+        <FontIcon iconLiteral="fas-bell" iconSize="22" style="-fx-icon-color: #5865F2;"/>
+        <Label text="Notifications" styleClass="dialog-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="btnClose" styleClass="dialog-close-btn" onAction="#handleClose">
+            <graphic>
+                <FontIcon iconLiteral="fas-times" iconSize="16"/>
+            </graphic>
+        </Button>
+    </HBox>
+
+    <!-- Scrollable Content -->
+    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS"
+                style="-fx-background-color: transparent; -fx-background: transparent;">
+        <VBox fx:id="contentContainer" spacing="16" fillWidth="true">
+            <padding>
+                <Insets top="8" right="20" bottom="20" left="20"/>
+            </padding>
+
+            <!-- Friend Requests Section -->
+            <VBox fx:id="friendRequestsSection" spacing="10">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <FontIcon iconLiteral="fas-user-plus" iconSize="14" style="-fx-icon-color: #5865F2;"/>
+                    <Label text="FRIEND REQUESTS" styleClass="section-header"/>
+                    <Label fx:id="friendRequestsCount" text="(0)" 
+                           style="-fx-font-size: 12px; -fx-text-fill: #72767D;"/>
+                </HBox>
+                <VBox fx:id="friendRequestsList" spacing="10"/>
+            </VBox>
+
+            <!-- Divider -->
+            <Separator/>
+
+            <!-- Announcements Section -->
+            <VBox fx:id="announcementsSection" spacing="10">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <FontIcon iconLiteral="fas-bullhorn" iconSize="14" style="-fx-icon-color: #FAA61A;"/>
+                    <Label text="ANNOUNCEMENTS" styleClass="section-header"/>
+                    <Label fx:id="announcementsCount" text="(0)" 
+                           style="-fx-font-size: 12px; -fx-text-fill: #72767D;"/>
+                </HBox>
+                <VBox fx:id="announcementsList" spacing="10"/>
+            </VBox>
+
+            <!-- Empty State -->
+            <VBox fx:id="emptyState" alignment="CENTER" spacing="12" 
+                  visible="false" managed="false">
+                <padding>
+                    <Insets top="40" bottom="40"/>
+                </padding>
+                <FontIcon iconLiteral="fas-bell-slash" iconSize="48" style="-fx-icon-color: #99AAB5;"/>
+                <Label text="No notifications" 
+                       style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #72767D;"/>
+                <Label text="You're all caught up!" 
+                       style="-fx-font-size: 13px; -fx-text-fill: #99AAB5;"/>
+            </VBox>
+
+        </VBox>
+    </ScrollPane>
+
+</VBox>

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.geometry.Insets?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="gov.iti.jets.controller.MainDashboardController"
+            prefWidth="1200" prefHeight="800"
+            styleClass="main-dashboard">
+
+    <!-- Left Navigation Rail -->
+    <left>
+        <VBox fx:id="navRail" styleClass="nav-rail" alignment="TOP_CENTER" spacing="8">
+            <padding>
+                <Insets top="16" right="12" bottom="16" left="12"/>
+            </padding>
+
+            <!-- User Avatar with Status -->
+            <StackPane fx:id="userAvatarPane" styleClass="user-avatar-container">
+                <Circle fx:id="userAvatar" radius="25" styleClass="user-avatar" 
+                        onMouseClicked="#showMyProfile"/>
+                <ImageView fx:id="userAvatarImage" fitWidth="50" fitHeight="50" preserveRatio="true">
+                    <clip>
+                        <Circle radius="25" centerX="25" centerY="25"/>
+                    </clip>
+                </ImageView>
+                <!-- Status Indicator Dot -->
+                <Circle fx:id="statusDot" radius="8" styleClass="status-dot status-online"
+                        translateX="18" translateY="18"/>
+            </StackPane>
+
+            <Region VBox.vgrow="NEVER" prefHeight="20"/>
+
+            <!-- Navigation Icons -->
+            <Button fx:id="navChats" styleClass="nav-rail-item active" 
+                    onAction="#showChats" mnemonicParsing="false">
+                <graphic>
+                    <FontIcon iconLiteral="far-comment" iconSize="24"/>
+                </graphic>
+                <tooltip><Tooltip text="Chats"/></tooltip>
+            </Button>
+
+            <Button fx:id="navContacts" styleClass="nav-rail-item" 
+                    onAction="#showContacts" mnemonicParsing="false">
+                <graphic>
+                    <FontIcon iconLiteral="fas-address-book" iconSize="24"/>
+                </graphic>
+                <tooltip><Tooltip text="Contacts"/></tooltip>
+            </Button>
+
+            <Button fx:id="navCreateGroup" styleClass="nav-rail-item" 
+                    onAction="#showCreateGroupDialog" mnemonicParsing="false">
+                <graphic>
+                    <FontIcon iconLiteral="fas-plus-circle" iconSize="24"/>
+                </graphic>
+                <tooltip><Tooltip text="Create Group"/></tooltip>
+            </Button>
+
+            <Button fx:id="navNotifications" styleClass="nav-rail-item" 
+                    onAction="#showNotifications" mnemonicParsing="false">
+                <graphic>
+                    <FontIcon iconLiteral="fas-bell" iconSize="24"/>
+                </graphic>
+                <tooltip><Tooltip text="Notifications"/></tooltip>
+            </Button>
+
+            <!-- Spacer to push settings/logout to bottom -->
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <!-- Bottom: Settings & Logout -->
+            <Button fx:id="navSettings" styleClass="nav-rail-item" 
+                    onAction="#showSettings" mnemonicParsing="false">
+                <graphic>
+                    <FontIcon iconLiteral="fas-cog" iconSize="24"/>
+                </graphic>
+                <tooltip><Tooltip text="Settings"/></tooltip>
+            </Button>
+
+            <Button fx:id="navLogout" styleClass="nav-rail-item" 
+                    onAction="#handleLogout" mnemonicParsing="false">
+                <graphic>
+                    <FontIcon iconLiteral="fas-sign-out-alt" iconSize="24"/>
+                </graphic>
+                <tooltip><Tooltip text="Logout"/></tooltip>
+            </Button>
+        </VBox>
+    </left>
+
+    <!-- Center Content (Split into List + Chat) -->
+    <center>
+        <HBox>
+            <!-- List Pane (Chats/Contacts) -->
+            <VBox fx:id="listPane" styleClass="list-pane">
+                <!-- Header -->
+                <VBox styleClass="list-pane-header" spacing="12">
+                    <Label fx:id="listPaneTitle" text="Chats" styleClass="list-pane-title"/>
+                    <TextField fx:id="searchField" promptText="Search..." styleClass="search-field"/>
+                </VBox>
+
+                <!-- Chat List -->
+                <ListView fx:id="chatListView" VBox.vgrow="ALWAYS" styleClass="chat-list">
+                    <placeholder>
+                        <VBox alignment="CENTER" spacing="8" styleClass="empty-placeholder">
+                            <Label text="No chats yet" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #72767D;"/>
+                            <Label text="Start a conversation!" style="-fx-font-size: 12px; -fx-text-fill: #99AAB5;"/>
+                        </VBox>
+                    </placeholder>
+                </ListView>
+                
+                <!-- Contacts View (Hidden by default) -->
+                <VBox fx:id="contactsPane" VBox.vgrow="ALWAYS" 
+                      visible="false" managed="false">
+                    <fx:include fx:id="contactsView" source="ContactsView.fxml"/>
+                </VBox>
+            </VBox>
+
+            <!-- Chat Conversation View -->
+            <fx:include fx:id="chatView" source="ChatView.fxml" HBox.hgrow="ALWAYS"/>
+        </HBox>
+    </center>
+
+</BorderPane>
