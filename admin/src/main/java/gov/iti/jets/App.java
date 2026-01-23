@@ -16,7 +16,7 @@ public class App
         System.out.println( "Hello World!" );
         AdminServiceInt adminService = AdminServiceGetter.getAdminService();
         try {
-            adminService.getAllUsersCount();
+            System.out.println("Count : " + adminService.getAllUsersCount());
         } catch (RemoteException e) {
             System.out.println("Error in service");
         }

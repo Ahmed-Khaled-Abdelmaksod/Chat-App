@@ -1,10 +1,13 @@
 package gov.iti.jets.rmiservices;
 
+import gov.iti.jets.dao.UserDao;
+import gov.iti.jets.dao.UserDaoImpl;
 import gov.iti.jets.enums.Gender;
 import gov.iti.jets.interfaces.admin.AdminServiceInt;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
+import java.sql.SQLException;
 import java.util.Map;
 
 public class AdminServiceImpl extends UnicastRemoteObject implements AdminServiceInt {
@@ -14,8 +17,15 @@ public class AdminServiceImpl extends UnicastRemoteObject implements AdminServic
     }
     @Override
     public long getAllUsersCount() throws RemoteException {
+        long count = 0;
         System.out.println("Get user count");
-        return 0;
+        UserDao userDao = UserDaoImpl.getInstance();
+        try {
+            count = userDao.getCount();
+        } catch (SQLException e) {
+            count = -1;
+        }
+        return count;
     }
 
     @Override
