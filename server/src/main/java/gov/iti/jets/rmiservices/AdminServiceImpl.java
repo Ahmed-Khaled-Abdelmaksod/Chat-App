@@ -14,6 +14,7 @@ public class AdminServiceImpl extends UnicastRemoteObject implements AdminServic
     }
     @Override
     public long getAllUsersCount() throws RemoteException {
+        System.out.println("Get user count");
         return 0;
     }
 

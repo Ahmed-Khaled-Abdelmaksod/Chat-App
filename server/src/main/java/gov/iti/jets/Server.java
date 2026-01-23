@@ -1,5 +1,7 @@
 package gov.iti.jets;
 
+import gov.iti.jets.rmiservices.AdminServiceImpl;
+
 import java.rmi.NoSuchObjectException;
 import java.rmi.NotBoundException;
 import java.rmi.Remote;
@@ -40,16 +42,24 @@ public class Server {
     }
     private void makeServerOn() {
         Registry registry = null;
-        // TODO create objects from rmi services
-        //TODO  add them to servicesList
+
         try {
-            registry = LocateRegistry.createRegistry(serverPort);
-            System.out.println("Registery created on port " + serverPort);
-        }catch (RemoteException e) {
-            System.out.println("Can't create the registery");
+            // TODO create objects from rmi services
+            //TODO  add them to servicesList
+            AdminServiceImpl adminService = new AdminServiceImpl();
+            servicesList.add(adminService);
+            try {
+                registry = LocateRegistry.createRegistry(serverPort);
+                System.out.println("Registery created on port " + serverPort);
+            }catch (RemoteException e) {
+                System.out.println("Can't create the registery");
+            }
+            // TODO use registry to rebind the services on the registry
+            registry.rebind("AdminService",adminService);
+            System.out.println("Server is up on port " + serverPort);
+        } catch (RemoteException e) {
+            throw new RuntimeException(e);
         }
-        // TODO use registry to rebind the services on the registry
-        System.out.println("Server is up on port " + serverPort);
     }
     private void makeServerOff() {
         servicesList.forEach(
