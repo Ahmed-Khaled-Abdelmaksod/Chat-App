@@ -1,8 +1,13 @@
 package gov.iti.jets.rmiservices;
 
+import gov.iti.jets.Server;
+import gov.iti.jets.dao.GroupChatsDao;
+import gov.iti.jets.dao.GroupChatsDaoImpl;
 import gov.iti.jets.dao.UserDao;
 import gov.iti.jets.dao.UserDaoImpl;
 import gov.iti.jets.enums.Gender;
+import gov.iti.jets.exceptions.ServerStartException;
+import gov.iti.jets.exceptions.ServerStopException;
 import gov.iti.jets.interfaces.admin.AdminServiceInt;
 
 import java.rmi.RemoteException;
@@ -35,17 +40,38 @@ public class AdminServiceImpl extends UnicastRemoteObject implements AdminServic
 
     @Override
     public long getAllGroupsCount() throws RemoteException {
-        return 0;
+        long count = 0;
+        GroupChatsDao groupChatsDao = GroupChatsDaoImpl.getInstance();
+        System.out.println("Get group count ");
+        try {
+            count = groupChatsDao.getCount();
+        } catch (SQLException e) {
+            count = -1;
+            e.printStackTrace();
+        }
+        return count;
     }
 
     @Override
-    public boolean startServer() throws RemoteException {
-        return false;
+    public void startServer() throws RemoteException {
+        Server server = Server.getInstance();
+        try {
+            server.startServer();
+            System.out.println("Server on");
+        } catch (ServerStartException e) {
+            e.printStackTrace();
+        }
     }
 
     @Override
-    public boolean stopServer() throws RemoteException {
-        return false;
+    public void stopServer() throws RemoteException {
+        Server server = Server.getInstance();
+        try {
+            server.stopServer();
+            System.out.println("Server off");
+        } catch (ServerStopException e) {
+            e.printStackTrace();
+        }
     }
 
     @Override

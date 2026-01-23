@@ -1,5 +1,6 @@
 package gov.iti.jets;
 
+import gov.iti.jets.exceptions.ServerStopException;
 import gov.iti.jets.rmiservices.AdminServiceImpl;
 
 import java.rmi.NoSuchObjectException;
@@ -12,79 +13,105 @@ import java.rmi.server.UnicastRemoteObject;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import gov.iti.jets.exceptions.ServerStartException;
 
 public class Server {
     private final static Server server;
     private int serverPort = 1099;
     private final List<Remote> servicesList;
     private boolean serverStatus;
+    private boolean adminFlag = true;
+    private AdminServiceImpl adminService;
+
     static {
-        server = new Server();
+        Server server1;
+        try {
+            server1 = new Server();
+        } catch (RemoteException e) {
+            e.printStackTrace();
+            server1 = null;
+        }
+        server = server1;
     }
-    private Server() {
+    private Server() throws RemoteException {
         servicesList = new ArrayList<>();
         serverStatus = false;
+        adminService = new AdminServiceImpl();
     }
 
-    public void startServer() {
+    public void startServer() throws ServerStartException{
         if(serverStatus){
             return;
         }
         makeServerOn();
         serverStatus = true;
     }
-    public void stopServer() {
+    public void stopServer() throws ServerStopException {
         if(!serverStatus) {
             return;
         }
         makeServerOff();
         serverStatus = false;
     }
-    private void makeServerOn() {
+    private void makeServerOn() throws ServerStartException {
         Registry registry = null;
+        // TODO create objects from rmi services
+        //TODO  add them to servicesList
 
         try {
-            // TODO create objects from rmi services
-            //TODO  add them to servicesList
-            AdminServiceImpl adminService = new AdminServiceImpl();
-            servicesList.add(adminService);
+            registry = LocateRegistry.createRegistry(serverPort);
+            if(adminFlag) {
+                servicesList.add(adminService);
+
+                adminFlag = false;
+            }
+            System.out.println("Registery created on port " + serverPort);
+        }catch (RemoteException e) {
+            System.out.println("Can't create the registery");
             try {
-                registry = LocateRegistry.createRegistry(serverPort);
-                System.out.println("Registery created on port " + serverPort);
-            }catch (RemoteException e) {
-                System.out.println("Can't create the registery");
+                registry = LocateRegistry.getRegistry(serverPort);
+            } catch (RemoteException ex) {
+                throw new ServerStartException("Server can't start because of it can't create the registry");
             }
-            // TODO use registry to rebind the services on the registry
-            registry.rebind("AdminService",adminService);
-            System.out.println("Server is up on port " + serverPort);
-        } catch (RemoteException e) {
-            throw new RuntimeException(e);
         }
-    }
-    private void makeServerOff() {
-        servicesList.forEach(
-                service -> {
-                    try {
-                        UnicastRemoteObject.unexportObject(service,true);
-                    } catch (NoSuchObjectException e) {
-                        e.printStackTrace();
-                    }
-                }
-        );
-        servicesList.clear();
+        // TODO use registry to rebind the services on the registry
         try {
-            Registry registry = LocateRegistry.getRegistry(serverPort);
-            for(String s : registry.list()) {
-                registry.unbind(s);
-            }
-            System.out.println("Registery list : " + Arrays.toString(registry.list()));
-
-        } catch (RemoteException  | NotBoundException e) {
+            registry.rebind("AdminService",adminService);
+        } catch (RemoteException e) {
             e.printStackTrace();
         }
-        System.out.println("Server is not up and running on port " + serverPort);
+        System.out.println("Server is up on port " + serverPort);
     }
+    private void makeServerOff() throws ServerStopException {
+        try {
+            Registry registry = LocateRegistry.getRegistry(serverPort);
 
+            // 1. Unbind from Registry so clients can't find them
+            for (String name : registry.list()) {
+                if (!name.equals("AdminService")) {
+                    registry.unbind(name);
+                }
+            }
+
+            // 2. Kill the remote objects so they stop listening
+            // We use an iterator to safely remove items while looping
+            servicesList.removeIf(service -> {
+                if (service != adminService) {
+                    try {
+                        UnicastRemoteObject.unexportObject(service, true);
+                        return true;
+                    } catch (NoSuchObjectException e) {
+                        return true;
+                    }
+                }
+                return false;
+            });
+            System.out.println("Registry.list : " + Arrays.toString(registry.list()));
+            System.out.println("User services stopped. Admin remains active.");
+        } catch (RemoteException | NotBoundException e) {
+            throw new ServerStopException("Maintenance mode transition failed");
+        }
+    }
     public boolean getServerStatus() {
         return serverStatus;
     }
@@ -92,7 +119,12 @@ public class Server {
     public static void main(String[] args) {
 
         System.out.println("Hello, Server!");
-        getInstance().startServer();
+        try {
+            getInstance().startServer();
+
+        } catch (ServerStartException e) {
+            e.printStackTrace();
+        }
     }
     public static Server getInstance() {
         return server;

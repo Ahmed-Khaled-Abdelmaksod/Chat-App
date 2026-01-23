@@ -16,9 +16,19 @@ public class App
         System.out.println( "Hello World!" );
         AdminServiceInt adminService = AdminServiceGetter.getAdminService();
         try {
-            System.out.println("Count : " + adminService.getAllUsersCount());
+            System.out.println("Users Count : " + adminService.getAllUsersCount());
+            System.out.println("Groups Count : " + adminService.getAllGroupsCount());
+            adminService.stopServer();
+            Thread.sleep(1000);
+            adminService.startServer();
+            System.out.println("start service :)");
+            Thread.sleep(1000);
+            adminService.stopServer();
+            System.out.println("stop service :)");
         } catch (RemoteException e) {
             System.out.println("Error in service");
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
         }
     }
 }
