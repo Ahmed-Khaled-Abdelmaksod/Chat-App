@@ -1,7 +1,6 @@
 module gov.iti.jets.client {
     requires javafx.controls;
     requires javafx.fxml;
-    requires gov.iti.jets.common;
     requires org.kordamp.ikonli.core;
     requires org.kordamp.ikonli.javafx;
     requires org.kordamp.ikonli.fontawesome5;
@@ -15,8 +14,7 @@ module gov.iti.jets.client {
     exports gov.iti.jets;
     exports gov.iti.jets.controller;
     exports gov.iti.jets.controller.dialog;
+    exports gov.iti.jets.controller.cell;
     exports gov.iti.jets.model;
-    exports gov.iti.jets.service;
     exports gov.iti.jets.util;
-    exports gov.iti.jets.network;
 }
