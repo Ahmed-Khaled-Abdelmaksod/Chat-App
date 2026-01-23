@@ -76,6 +76,12 @@ public class AdminServiceImpl extends UnicastRemoteObject implements AdminServic
 
     @Override
     public Map<String, Long> getCountriesStats() throws RemoteException {
+        UserDao userDao = UserDaoImpl.getInstance();
+        try {
+            return userDao.getCountryCount();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
         return Map.of();
     }
 

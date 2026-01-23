@@ -41,4 +41,20 @@ public class UsetDaoImplTest {
             fail();
         }
     }
+    @Test
+    void testGetCountryCount() {
+        UserDao userDao = UserDaoImpl.getInstance();
+        try {
+            Map<String,Long> countryData= userDao.getCountryCount();
+            countryData.forEach(
+                    (country, count) -> {
+                        System.out.println(country + " : " + count);
+                    }
+            );
+            assertFalse(countryData.isEmpty());
+        } catch (SQLException e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
 }

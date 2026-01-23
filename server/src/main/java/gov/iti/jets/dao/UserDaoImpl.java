@@ -224,6 +224,20 @@ public class UserDaoImpl implements UserDao {
 
     @Override
     public Map<String, Long> getCountryCount() throws SQLException {
-        return Map.of();
+        Map<String, Long> genderData = new HashMap<>();
+        String sql = """
+                SELECT country,COUNT(*)
+                FROM users
+                GROUP BY country;
+                """;
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)){
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                String countryStr = rs.getString("country");
+                genderData.put(countryStr,rs.getLong(2));
+            }
+        }
+        return genderData;
     }
 }

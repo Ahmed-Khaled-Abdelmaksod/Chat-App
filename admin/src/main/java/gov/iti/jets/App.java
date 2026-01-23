@@ -33,6 +33,12 @@ public class App
                         System.out.println(gender + " : " + count);
                     }
             );
+            Map<String,Long> countryData= adminService.getCountriesStats();
+            countryData.forEach(
+                    (country, count) -> {
+                        System.out.println(country + " : " + count);
+                    }
+            );
             System.out.println();
         } catch (RemoteException e) {
             System.out.println("Error in service");
