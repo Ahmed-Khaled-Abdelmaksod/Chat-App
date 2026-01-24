@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="gov.iti.jets.controller.dialog.CreateGroupDialogController"
+      styleClass="dialog-container"
+      spacing="0" alignment="TOP_CENTER"
+      prefWidth="460" prefHeight="580">
+
+    <!-- Header with Close Button -->
+    <HBox alignment="CENTER_LEFT" styleClass="dialog-header">
+        <padding>
+            <Insets top="20" right="20" bottom="16" left="20"/>
+        </padding>
+        <VBox spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="Create New Group" styleClass="dialog-title"/>
+            <Label text="Select contacts to add to your group" 
+                   style="-fx-font-size: 13px; -fx-text-fill: #72767D;"/>
+        </VBox>
+        <Button fx:id="btnClose" styleClass="dialog-close-btn" onAction="#handleCancel">
+            <graphic>
+                <FontIcon iconLiteral="fas-times" iconSize="16"/>
+            </graphic>
+        </Button>
+    </HBox>
+
+    <!-- Group Name Input -->
+    <VBox spacing="8" fillWidth="true" styleClass="input-section">
+        <padding>
+            <Insets top="16" right="20" bottom="16" left="20"/>
+        </padding>
+        <Label text="GROUP NAME" styleClass="section-header"/>
+        <TextField fx:id="groupNameField" promptText="Enter group name..." 
+                   styleClass="text-field" style="-fx-font-size: 14px;"/>
+        <Label fx:id="nameErrorLabel" styleClass="error-label" visible="false" managed="false"/>
+    </VBox>
+
+    <!-- Divider -->
+    <Separator/>
+
+    <!-- Members Selection Section -->
+    <VBox spacing="12" fillWidth="true" VBox.vgrow="ALWAYS">
+        <padding>
+            <Insets top="16" right="20" bottom="0" left="20"/>
+        </padding>
+        
+        <HBox alignment="CENTER_LEFT">
+            <Label text="SELECT MEMBERS" styleClass="section-header"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="selectedCountLabel" text="0 selected" 
+                   style="-fx-font-size: 13px; -fx-text-fill: #5865F2; -fx-font-weight: bold;"/>
+        </HBox>
+        
+        <!-- Contact List -->
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS"
+                    style="-fx-background-color: transparent; -fx-background: transparent;">
+            <VBox fx:id="contactsContainer" spacing="8" fillWidth="true"/>
+        </ScrollPane>
+    </VBox>
+
+    <!-- Action Buttons -->
+    <HBox spacing="12" alignment="CENTER" styleClass="dialog-footer">
+        <padding>
+            <Insets top="16" right="20" bottom="20" left="20"/>
+        </padding>
+        <Button fx:id="btnCancel" text="Cancel" styleClass="btn-secondary" 
+                onAction="#handleCancel" prefWidth="120" prefHeight="40"/>
+        <Button fx:id="btnCreate" text="Create Group" styleClass="btn-primary" 
+                onAction="#handleCreateGroup" prefWidth="160" prefHeight="40">
+            <graphic>
+                <FontIcon iconLiteral="fas-users" iconSize="14"/>
+            </graphic>
+        </Button>
+    </HBox>
+
+</VBox>

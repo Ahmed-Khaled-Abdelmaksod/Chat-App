@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="gov.iti.jets.controller.dialog.AddContactDialogController"
+      styleClass="dialog-container"
+      spacing="20" alignment="CENTER"
+      prefWidth="400">
+
+    <padding>
+        <Insets top="28" right="28" bottom="28" left="28"/>
+    </padding>
+
+    <!-- Close Button -->
+    <HBox alignment="CENTER_RIGHT">
+        <Button fx:id="btnClose" styleClass="dialog-close-btn" 
+                onAction="#handleCancel" mnemonicParsing="false">
+            <graphic>
+                <FontIcon iconLiteral="fas-times" iconSize="16"/>
+            </graphic>
+        </Button>
+    </HBox>
+
+    <!-- Icon & Title -->
+    <VBox alignment="CENTER" spacing="8">
+        <StackPane style="-fx-background-color: #5865F2; -fx-background-radius: 50; -fx-padding: 16;">
+            <FontIcon iconLiteral="fas-user-plus" iconSize="32" style="-fx-icon-color: white;"/>
+        </StackPane>
+        <Label text="Add New Contact" styleClass="dialog-title"/>
+        <Label text="Enter phone number to send invitation" styleClass="dialog-subtitle" 
+               style="-fx-text-alignment: center;"/>
+    </VBox>
+
+    <!-- Phone Number Input -->
+    <VBox spacing="8" fillWidth="true">
+        <Label text="PHONE NUMBER" styleClass="section-header"/>
+        <HBox styleClass="phone-input-container" spacing="8" alignment="CENTER_LEFT">
+            <Label text="+20" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #72767D;"/>
+            <TextField fx:id="phoneNumberField" promptText="1012345678" 
+                       styleClass="phone-field" HBox.hgrow="ALWAYS"
+                       style="-fx-font-size: 16px;"/>
+        </HBox>
+        <Label fx:id="errorLabel" styleClass="error-label" visible="false" managed="false"/>
+    </VBox>
+
+    <!-- Info Text -->
+    <VBox alignment="CENTER" spacing="4" style="-fx-padding: 8 0;">
+        <Label text="An invitation will be sent to this number." 
+               style="-fx-font-size: 12px; -fx-text-fill: #72767D;"/>
+        <Label text="They can accept or decline your request." 
+               style="-fx-font-size: 12px; -fx-text-fill: #72767D;"/>
+    </VBox>
+
+    <!-- Action Buttons -->
+    <VBox spacing="10" fillWidth="true">
+        <Button fx:id="btnSend" text="Send Invitation" styleClass="btn-primary" 
+                onAction="#handleSendInvitation" maxWidth="Infinity" prefHeight="44">
+            <graphic>
+                <FontIcon iconLiteral="fas-paper-plane" iconSize="14"/>
+            </graphic>
+        </Button>
+        <Button fx:id="btnCancel" text="Cancel" styleClass="btn-secondary" 
+                onAction="#handleCancel" maxWidth="Infinity" prefHeight="40"/>
+    </VBox>
+
+</VBox>

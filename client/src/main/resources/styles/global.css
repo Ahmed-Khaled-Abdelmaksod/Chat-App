@@ -1,0 +1,39 @@
+/*
+ * JConnect Global Styles
+ * Shared styles across all application screens
+ */
+
+/* ===== Global Resets ===== */
+.root {
+    -fx-font-family: "Segoe UI", "SF Pro Display", system;
+    -fx-font-size: 14px;
+}
+
+/* ===== Commonly Used Components ===== */
+
+/* Standard Button */
+.button {
+    -fx-cursor: hand;
+}
+
+/* Tooltip styling */
+.tooltip {
+    -fx-background-color: #2e3338;
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-padding: 8 12;
+    -fx-background-radius: 6;
+}
+
+/* Alert/Dialog styling */
+.alert .dialog-pane {
+    -fx-background-color: white;
+}
+
+.alert .dialog-pane .header-panel {
+    -fx-background-color: white;
+}
+
+.alert .dialog-pane .content {
+    -fx-font-size: 14px;
+}

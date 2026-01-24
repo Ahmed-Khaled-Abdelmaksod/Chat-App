@@ -1,0 +1,123 @@
+package gov.iti.jets.model;
+
+import java.io.File;
+import java.time.LocalDate;
+
+/**
+ * Singleton class representing the current user's session.
+ * Holds user data after successful login.
+ */
+public class UserSession {
+
+    private static UserSession instance;
+
+    private String phoneNumber;
+    private String displayName;
+    private String email;
+    private String bio;
+    private String gender;
+    private String country;
+    private LocalDate dateOfBirth;
+    private File profilePicture;
+    private String status;
+
+    private UserSession() {
+    }
+
+    public static synchronized UserSession getInstance() {
+        if (instance == null) {
+            instance = new UserSession();
+        }
+        return instance;
+    }
+
+
+    public void clear() {
+        phoneNumber = null;
+        displayName = null;
+        email = null;
+        bio = null;
+        gender = null;
+        country = null;
+        dateOfBirth = null;
+        profilePicture = null;
+        status = null;
+    }
+
+    public boolean isLoggedIn() {
+        return phoneNumber != null && !phoneNumber.isEmpty();
+    }
+
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public void setDisplayName(String displayName) {
+        this.displayName = displayName;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getBio() {
+        return bio;
+    }
+
+    public void setBio(String bio) {
+        this.bio = bio;
+    }
+
+    public String getGender() {
+        return gender;
+    }
+
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
+
+    public String getCountry() {
+        return country;
+    }
+
+    public void setCountry(String country) {
+        this.country = country;
+    }
+
+    public LocalDate getDateOfBirth() {
+        return dateOfBirth;
+    }
+
+    public void setDateOfBirth(LocalDate dateOfBirth) {
+        this.dateOfBirth = dateOfBirth;
+    }
+
+    public File getProfilePicture() {
+        return profilePicture;
+    }
+
+    public void setProfilePicture(File profilePicture) {
+        this.profilePicture = profilePicture;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+}

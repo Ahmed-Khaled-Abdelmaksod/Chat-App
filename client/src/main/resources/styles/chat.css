@@ -1,0 +1,762 @@
+/*
+ * JConnect Chat & Dashboard Styles
+ * Modern dark theme inspired by Discord/Telegram
+ */
+
+/* ===== Color Variables ===== */
+.root {
+    -fx-primary-color: #5865F2;
+    -fx-primary-hover: #4752C4;
+    -fx-nav-background: #1E1E2D;
+    -fx-nav-hover: #2D2D44;
+    -fx-nav-active: #3D3D54;
+    -fx-content-background: #F5F5F5;
+    -fx-card-background: #FFFFFF;
+    -fx-text-primary: #2E3338;
+    -fx-text-secondary: #72767D;
+    -fx-text-muted: #99AAB5;
+    -fx-online-color: #3BA55C;
+    -fx-busy-color: #FAA61A;
+    -fx-away-color: #747F8D;
+    -fx-offline-color: #747F8D;
+    -fx-bubble-incoming: #E4E6EB;
+    -fx-bubble-outgoing: #5865F2;
+}
+
+/* ===== Navigation Rail (Left Sidebar) ===== */
+.nav-rail {
+    -fx-background-color: #1E1E2D;
+    -fx-pref-width: 80;
+    -fx-min-width: 80;
+    -fx-max-width: 80;
+    -fx-padding: 16 0;
+}
+
+.nav-rail-item {
+    -fx-background-color: transparent;
+    -fx-background-radius: 12;
+    -fx-padding: 12;
+    -fx-cursor: hand;
+    -fx-pref-width: 56;
+    -fx-pref-height: 56;
+    -fx-alignment: center;
+}
+
+.nav-rail-item:hover {
+    -fx-background-color: #2D2D44;
+}
+
+.nav-rail-item.active {
+    -fx-background-color: #3D3D54;
+}
+
+.nav-rail-item .ikonli-font-icon {
+    -fx-icon-color: #FFFFFF;
+    -fx-icon-size: 24;
+}
+
+.nav-rail-item:hover .ikonli-font-icon {
+    -fx-icon-color: #5865F2;
+}
+
+/* ===== User Avatar with Status ===== */
+.user-avatar-container {
+    -fx-alignment: center;
+    -fx-padding: 8;
+}
+
+.user-avatar {
+    -fx-background-color: #3D3D54;
+    -fx-background-radius: 25;
+    -fx-min-width: 50;
+    -fx-min-height: 50;
+    -fx-max-width: 50;
+    -fx-max-height: 50;
+    -fx-cursor: hand;
+}
+
+.status-dot {
+    -fx-background-radius: 8;
+    -fx-min-width: 16;
+    -fx-min-height: 16;
+    -fx-max-width: 16;
+    -fx-max-height: 16;
+    -fx-border-color: #1E1E2D;
+    -fx-border-width: 3;
+    -fx-border-radius: 8;
+}
+
+.status-online {
+    -fx-background-color: #3BA55C;
+}
+
+.status-busy {
+    -fx-background-color: #ED4245;
+}
+
+.status-away {
+    -fx-background-color: #FAA61A;
+}
+
+.status-offline {
+    -fx-background-color: #747F8D;
+}
+
+/* ===== List Pane (Center-Left) ===== */
+.list-pane {
+    -fx-background-color: #FFFFFF;
+    -fx-pref-width: 320;
+    -fx-min-width: 280;
+    -fx-max-width: 360;
+}
+
+.list-pane-header {
+    -fx-background-color: #FFFFFF;
+    -fx-padding: 20 16 12 16;
+    -fx-border-color: #E4E6EB;
+    -fx-border-width: 0 0 1 0;
+}
+
+.list-pane-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2E3338;
+}
+
+.search-field {
+    -fx-background-color: #F2F3F5;
+    -fx-background-radius: 20;
+    -fx-padding: 10 16;
+    -fx-prompt-text-fill: #72767D;
+    -fx-font-size: 14px;
+}
+
+.search-field:focused {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #5865F2;
+    -fx-border-radius: 20;
+    -fx-border-width: 2;
+}
+
+/* ===== Chat List Item ===== */
+.chat-list-item {
+    -fx-background-color: transparent;
+    -fx-padding: 12 16;
+    -fx-cursor: hand;
+}
+
+.chat-list-item:hover {
+    -fx-background-color: #F2F3F5;
+}
+
+.chat-list-item.selected {
+    -fx-background-color: #E8E9EB;
+}
+
+.chat-item-avatar {
+    -fx-background-color: #5865F2;
+    -fx-background-radius: 25;
+    -fx-min-width: 50;
+    -fx-min-height: 50;
+}
+
+.chat-item-name {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2E3338;
+}
+
+.chat-item-message {
+    -fx-font-size: 13px;
+    -fx-text-fill: #72767D;
+}
+
+.chat-item-time {
+    -fx-font-size: 11px;
+    -fx-text-fill: #99AAB5;
+}
+
+.unread-badge {
+    -fx-background-color: #5865F2;
+    -fx-background-radius: 10;
+    -fx-padding: 2 8;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+/* ===== Chat View (Conversation) ===== */
+.chat-view {
+    -fx-background-color: #F5F5F5;
+}
+
+.chat-header {
+    -fx-background-color: #FFFFFF;
+    -fx-padding: 12 20;
+    -fx-border-color: #E4E6EB;
+    -fx-border-width: 0 0 1 0;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 4, 0, 0, 2);
+}
+
+.chat-header-name {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2E3338;
+}
+
+.chat-header-status {
+    -fx-font-size: 12px;
+    -fx-text-fill: #3BA55C;
+}
+
+.chat-header-icon {
+    -fx-background-color: transparent;
+    -fx-background-radius: 20;
+    -fx-padding: 8;
+    -fx-cursor: hand;
+}
+
+.chat-header-icon:hover {
+    -fx-background-color: #F2F3F5;
+}
+
+/* ===== Message Bubbles ===== */
+.message-area {
+    -fx-background-color: #F5F5F5;
+    -fx-padding: 20;
+}
+
+.chat-bubble-incoming {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 4 18 18 18;
+    -fx-padding: 10 14;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.08), 4, 0, 0, 1);
+}
+
+.chat-bubble-incoming .message-text {
+    -fx-text-fill: #2E3338;
+    -fx-font-size: 14px;
+}
+
+.chat-bubble-outgoing {
+    -fx-background-color: #5865F2;
+    -fx-background-radius: 18 4 18 18;
+    -fx-padding: 10 14;
+}
+
+.chat-bubble-outgoing .message-text {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 14px;
+}
+
+.message-timestamp {
+    -fx-font-size: 10px;
+    -fx-text-fill: #99AAB5;
+    -fx-padding: 4 0 0 0;
+}
+
+.message-timestamp-outgoing {
+    -fx-text-fill: rgba(255, 255, 255, 0.7);
+}
+
+/* ===== Chat Input Area ===== */
+.chat-input-area {
+    -fx-background-color: #FFFFFF;
+    -fx-padding: 12 16;
+    -fx-border-color: #E4E6EB;
+    -fx-border-width: 1 0 0 0;
+}
+
+.chat-input-field {
+    -fx-background-color: #F2F3F5;
+    -fx-background-radius: 20;
+    -fx-padding: 12 16;
+    -fx-font-size: 14px;
+    -fx-prompt-text-fill: #72767D;
+}
+
+.chat-input-field:focused {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #5865F2;
+    -fx-border-radius: 20;
+    -fx-border-width: 2;
+}
+
+.input-action-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 20;
+    -fx-padding: 8;
+    -fx-cursor: hand;
+}
+
+.input-action-btn:hover {
+    -fx-background-color: #F2F3F5;
+}
+
+.send-btn {
+    -fx-background-color: #5865F2;
+    -fx-background-radius: 20;
+    -fx-padding: 10 20;
+    -fx-cursor: hand;
+}
+
+.send-btn:hover {
+    -fx-background-color: #4752C4;
+}
+
+.send-btn .ikonli-font-icon {
+    -fx-icon-color: #FFFFFF;
+}
+
+/* ===== Contacts View (Accordion) ===== */
+.contacts-accordion {
+    -fx-background-color: transparent;
+}
+
+.contacts-accordion .titled-pane {
+    -fx-background-color: transparent;
+}
+
+.contacts-accordion .titled-pane>.title {
+    -fx-background-color: #F2F3F5;
+    -fx-background-radius: 8;
+    -fx-padding: 12 16;
+    -fx-font-weight: bold;
+}
+
+.contacts-accordion .titled-pane>.title:hover {
+    -fx-background-color: #E8E9EB;
+}
+
+.contact-item {
+    -fx-background-color: transparent;
+    -fx-padding: 8 16;
+}
+
+.contact-item:hover {
+    -fx-background-color: #F2F3F5;
+}
+
+.contact-chat-btn {
+    -fx-background-color: #5865F2;
+    -fx-text-fill: white;
+    -fx-background-radius: 16;
+    -fx-padding: 6 16;
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+}
+
+.contact-chat-btn:hover {
+    -fx-background-color: #4752C4;
+}
+
+/* ===== Empty State ===== */
+.empty-state {
+    -fx-alignment: center;
+    -fx-padding: 40;
+}
+
+.empty-state-icon {
+    -fx-font-size: 64px;
+    -fx-text-fill: #99AAB5;
+}
+
+.empty-state-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2E3338;
+}
+
+.empty-state-subtitle {
+    -fx-font-size: 14px;
+    -fx-text-fill: #72767D;
+}
+
+/* ===== Dialog Styles ===== */
+.dialog-container {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-padding: 24;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 20, 0, 0, 5);
+}
+
+.dialog-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2E3338;
+}
+
+.dialog-subtitle {
+    -fx-font-size: 14px;
+    -fx-text-fill: #72767D;
+}
+
+/* ===== Notifications Badge ===== */
+.notification-badge {
+    -fx-background-color: #ED4245;
+    -fx-background-radius: 10;
+    -fx-min-width: 20;
+    -fx-min-height: 20;
+    -fx-alignment: center;
+}
+
+.notification-badge-text {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+/* ===== ScrollPane Styling ===== */
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.scroll-pane>.viewport {
+    -fx-background-color: transparent;
+}
+
+.scroll-pane .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 8;
+}
+
+.scroll-pane .scroll-bar:vertical .thumb {
+    -fx-background-color: #C4C9CE;
+    -fx-background-radius: 4;
+}
+
+.scroll-pane .scroll-bar:vertical .thumb:hover {
+    -fx-background-color: #A3A6AA;
+}
+
+.scroll-pane .scroll-bar .increment-button,
+.scroll-pane .scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+/* ===== ListView Styling ===== */
+.list-view {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.list-view .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.list-view .list-cell:filled:selected {
+    -fx-background-color: #E8E9EB;
+}
+
+/* ===== Enhanced Chat List Cell ===== */
+.chat-list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 12 16;
+    -fx-cursor: hand;
+    -fx-background-radius: 8;
+}
+
+.chat-list-cell:hover {
+    -fx-background-color: #F2F3F5;
+}
+
+.chat-avatar {
+    -fx-stroke: transparent;
+    -fx-stroke-width: 0;
+}
+
+.group-badge {
+    -fx-background-color: #5865F2;
+    -fx-background-radius: 10;
+    -fx-padding: 3 5;
+    -fx-min-width: 18;
+    -fx-min-height: 18;
+    -fx-alignment: center;
+}
+
+/* ===== Contact Select Cell ===== */
+.contact-select-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 8 12;
+    -fx-cursor: hand;
+    -fx-background-radius: 8;
+}
+
+.contact-select-cell:hover {
+    -fx-background-color: #F2F3F5;
+}
+
+.contact-select-cell.selected {
+    -fx-background-color: #E8F4FD;
+}
+
+.contact-avatar {
+    -fx-stroke: transparent;
+}
+
+.check-overlay {
+    -fx-background-color: #5865F2;
+    -fx-background-radius: 22;
+    -fx-min-width: 44;
+    -fx-min-height: 44;
+    -fx-max-width: 44;
+    -fx-max-height: 44;
+    -fx-alignment: center;
+    -fx-opacity: 0.9;
+}
+
+.contact-name {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2E3338;
+}
+
+.contact-status {
+    -fx-font-size: 12px;
+}
+
+/* ===== Selected Members Chips ===== */
+.chips-container {
+    -fx-background-color: #F2F3F5;
+    -fx-background-radius: 8;
+    -fx-padding: 8;
+    -fx-hgap: 8;
+    -fx-vgap: 8;
+}
+
+.member-chip {
+    -fx-background-color: #5865F2;
+    -fx-background-radius: 16;
+    -fx-padding: 4 8 4 12;
+    -fx-alignment: center;
+}
+
+.member-chip .chip-name {
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.member-chip .chip-remove {
+    -fx-background-color: transparent;
+    -fx-padding: 2;
+    -fx-cursor: hand;
+}
+
+.member-chip .chip-remove:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.2);
+    -fx-background-radius: 10;
+}
+
+/* ===== Enhanced Dialog ===== */
+.create-group-dialog {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 30, 0, 0, 8);
+}
+
+.section-header {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #72767D;
+    -fx-padding: 8 0;
+}
+
+/* ===== Dialog Close Button ===== */
+.dialog-close-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 20;
+    -fx-padding: 8;
+    -fx-cursor: hand;
+}
+
+.dialog-close-btn:hover {
+    -fx-background-color: #F2F3F5;
+}
+
+.dialog-close-btn .ikonli-font-icon {
+    -fx-icon-color: #72767D;
+}
+
+/* ===== Contacts View ===== */
+.contacts-view {
+    -fx-background-color: white;
+}
+
+.contacts-header {
+    -fx-background-color: white;
+    -fx-border-color: #E4E6EB;
+    -fx-border-width: 0 0 1 0;
+}
+
+.add-contact-btn {
+    -fx-background-color: #5865F2;
+    -fx-background-radius: 20;
+    -fx-padding: 10;
+    -fx-cursor: hand;
+}
+
+.add-contact-btn:hover {
+    -fx-background-color: #4752C4;
+}
+
+.add-contact-btn .ikonli-font-icon {
+    -fx-icon-color: white;
+}
+
+.contacts-list {
+    -fx-background-color: white;
+}
+
+.contacts-list .list-cell:filled:hover {
+    -fx-background-color: #F2F3F5;
+}
+
+/* ===== Phone Input ===== */
+.phone-input-container {
+    -fx-background-color: #F2F3F5;
+    -fx-background-radius: 8;
+    -fx-padding: 8 12;
+}
+
+.phone-field {
+    -fx-background-color: transparent;
+    -fx-font-size: 16px;
+}
+
+/* ===== Notifications View ===== */
+.notifications-view {
+    -fx-background-color: white;
+}
+
+.notifications-header {
+    -fx-background-color: white;
+    -fx-border-color: #E4E6EB;
+    -fx-border-width: 0 0 1 0;
+}
+
+.notifications-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.notification-section {
+    -fx-padding: 8 0;
+}
+
+.section-count {
+    -fx-font-size: 12px;
+    -fx-text-fill: #72767D;
+}
+
+.notification-card {
+    -fx-background-color: #F8F9FA;
+    -fx-background-radius: 12;
+    -fx-padding: 12 16;
+}
+
+.notification-card:hover {
+    -fx-background-color: #F2F3F5;
+}
+
+.announcement-card {
+    -fx-background-color: #FFF8E6;
+    -fx-background-radius: 12;
+    -fx-padding: 12 16;
+    -fx-border-color: #FAA61A;
+    -fx-border-width: 0 0 0 3;
+    -fx-border-radius: 12;
+}
+
+/* Small Buttons */
+.btn-primary-small {
+    -fx-background-color: #5865F2;
+    -fx-text-fill: white;
+    -fx-background-radius: 16;
+    -fx-padding: 6 16;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.btn-primary-small:hover {
+    -fx-background-color: #4752C4;
+}
+
+.btn-secondary-small {
+    -fx-background-color: transparent;
+    -fx-text-fill: #72767D;
+    -fx-border-color: #E4E6EB;
+    -fx-border-width: 1;
+    -fx-border-radius: 16;
+    -fx-background-radius: 16;
+    -fx-padding: 5 15;
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+}
+
+.btn-secondary-small:hover {
+    -fx-background-color: #F2F3F5;
+}
+
+.btn-text {
+    -fx-background-color: transparent;
+    -fx-text-fill: #5865F2;
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+}
+
+.btn-text:hover {
+    -fx-text-fill: #4752C4;
+    -fx-underline: true;
+}
+
+/* ===== Profile Dialog ===== */
+.profile-picture-large {
+    -fx-cursor: hand;
+}
+
+.camera-overlay {
+    -fx-cursor: hand;
+}
+
+.bio-textarea {
+    -fx-background-color: #F8F9FA;
+    -fx-background-radius: 8;
+    -fx-border-color: #E4E6EB;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-font-size: 14px;
+    -fx-padding: 8;
+}
+
+.bio-textarea:focused {
+    -fx-border-color: #5865F2;
+    -fx-border-width: 2;
+}
+
+.status-btn {
+    -fx-background-color: #F2F3F5;
+    -fx-text-fill: #4F545C;
+    -fx-background-radius: 20;
+    -fx-padding: 8 20;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+}
+
+.status-btn:hover {
+    -fx-background-color: #E4E6EB;
+}
+
+.status-btn-active {
+    -fx-background-color: #5865F2;
+    -fx-text-fill: white;
+}
+
+.status-btn-active:hover {
+    -fx-background-color: #4752C4;
+}

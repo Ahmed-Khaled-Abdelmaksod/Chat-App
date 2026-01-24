@@ -98,5 +98,15 @@ public class GroupChatsDaoImplTest {
             fail();
         }
     }
+    @Test
+    @DisplayName("Test get count method")
+    void testGetCount() {
+        try {
+            assertTrue(groupChatsDao.getCount() > 0);
+        }catch (SQLException e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
 
 }

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+<?import javafx.geometry.Insets?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="gov.iti.jets.controller.AuthController"
+           styleClass="auth-background"
+           prefWidth="1000" prefHeight="700">
+
+    <!-- Login Card -->
+    <VBox fx:id="loginCard" styleClass="auth-card" 
+          alignment="CENTER" spacing="24"
+          maxWidth="400" maxHeight="500">
+        
+        <padding>
+            <Insets top="40" right="40" bottom="40" left="40"/>
+        </padding>
+
+        <!-- Logo & Welcome -->
+        <VBox alignment="CENTER" spacing="8">
+            <Label text="JConnect" styleClass="app-logo"/>
+            <Label text="Welcome Back!" styleClass="auth-title"/>
+            <Label text="We're excited to see you again!" styleClass="auth-subtitle"/>
+        </VBox>
+
+        <!-- Spacer -->
+        <Region VBox.vgrow="ALWAYS" maxHeight="20"/>
+
+        <!-- Login Form -->
+        <VBox spacing="16" fillWidth="true">
+            
+            <!-- Phone Number Field -->
+            <VBox spacing="6">
+                <Label text="PHONE NUMBER" styleClass="field-label"/>
+                <TextField fx:id="loginPhoneField" 
+                           promptText="Enter your phone number"/>
+                <Label fx:id="loginPhoneError" styleClass="error-label" 
+                       visible="false" managed="false"/>
+            </VBox>
+
+            <!-- Password Field -->
+            <VBox spacing="6">
+                <Label text="PASSWORD" styleClass="field-label"/>
+                <PasswordField fx:id="loginPasswordField" 
+                               promptText="Enter your password"/>
+                <Label fx:id="loginPasswordError" styleClass="error-label" 
+                       visible="false" managed="false"/>
+            </VBox>
+
+        </VBox>
+
+        <!-- Login Button -->
+        <Button fx:id="loginButton" text="Sign In" 
+                styleClass="btn-primary" 
+                maxWidth="Infinity"
+                onAction="#handleLogin"/>
+
+        <!-- Spacer -->
+        <Region VBox.vgrow="ALWAYS" maxHeight="10"/>
+
+        <!-- Footer: Switch to Register -->
+        <HBox alignment="CENTER" spacing="4">
+            <Label text="New to JConnect?" styleClass="footer-text"/>
+            <Button text="Create an account" styleClass="btn-link" 
+                    onAction="#showRegister"/>
+        </HBox>
+
+    </VBox>
+
+</StackPane>

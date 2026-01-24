@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.geometry.Insets?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="gov.iti.jets.controller.AuthController"
+           styleClass="auth-background"
+           prefWidth="1000" prefHeight="750">
+
+    <!-- Registration Card -->
+    <VBox fx:id="registerCard" styleClass="auth-card-wide" 
+          alignment="CENTER" spacing="20"
+          maxWidth="650" maxHeight="700">
+        
+        <padding>
+            <Insets top="32" right="48" bottom="32" left="48"/>
+        </padding>
+
+        <!-- Header -->
+        <VBox alignment="CENTER" spacing="4">
+            <Label text="JConnect" styleClass="app-logo"/>
+            <Label text="Create Your Account" styleClass="auth-title"/>
+            <Label text="Join the conversation today!" styleClass="auth-subtitle"/>
+        </VBox>
+
+        <!-- Profile Picture Upload -->
+        <VBox alignment="CENTER" spacing="8">
+            <StackPane fx:id="profilePicturePane" styleClass="profile-picture"
+                       onMouseClicked="#handleProfilePictureUpload">
+                <ImageView fx:id="profileImageView" 
+                           fitWidth="110" fitHeight="110"
+                           preserveRatio="true">
+                    <clip>
+                        <Circle radius="55" centerX="55" centerY="55"/>
+                    </clip>
+                </ImageView>
+                <VBox alignment="CENTER" fx:id="profilePlaceholder">
+                    <Label text="📷" styleClass="camera-icon"/>
+                </VBox>
+            </StackPane>
+            <Label text="Click to upload photo" styleClass="upload-hint"/>
+        </VBox>
+
+        <!-- Form Content in ScrollPane -->
+        <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
+                    hbarPolicy="NEVER" vbarPolicy="AS_NEEDED">
+            <VBox spacing="16" fillWidth="true">
+                <padding>
+                    <Insets top="8" right="8" bottom="8" left="8"/>
+                </padding>
+                
+                <!-- Row 1: Phone Number (Full Width) -->
+                <VBox spacing="6">
+                    <Label text="PHONE NUMBER *" styleClass="field-label"/>
+                    <TextField fx:id="registerPhoneField" 
+                               promptText="Your phone number (unique ID)"/>
+                    <Label fx:id="registerPhoneError" styleClass="error-label" 
+                           visible="false" managed="false"/>
+                </VBox>
+
+                <!-- Row 2: Display Name & Email -->
+                <HBox spacing="20">
+                    <VBox spacing="6" HBox.hgrow="ALWAYS">
+                        <Label text="DISPLAY NAME *" styleClass="field-label"/>
+                        <TextField fx:id="displayNameField" 
+                                   promptText="How should we call you?"/>
+                        <Label fx:id="displayNameError" styleClass="error-label" 
+                               visible="false" managed="false"/>
+                    </VBox>
+                    <VBox spacing="6" HBox.hgrow="ALWAYS">
+                        <Label text="EMAIL *" styleClass="field-label"/>
+                        <TextField fx:id="emailField" 
+                                   promptText="your@email.com"/>
+                        <Label fx:id="emailError" styleClass="error-label" 
+                               visible="false" managed="false"/>
+                    </VBox>
+                </HBox>
+
+                <!-- Row 3: Password & Confirm Password -->
+                <HBox spacing="20">
+                    <VBox spacing="6" HBox.hgrow="ALWAYS">
+                        <Label text="PASSWORD *" styleClass="field-label"/>
+                        <PasswordField fx:id="registerPasswordField" 
+                                       promptText="Create a strong password"/>
+                        <Label fx:id="registerPasswordError" styleClass="error-label" 
+                               visible="false" managed="false"/>
+                    </VBox>
+                    <VBox spacing="6" HBox.hgrow="ALWAYS">
+                        <Label text="CONFIRM PASSWORD *" styleClass="field-label"/>
+                        <PasswordField fx:id="confirmPasswordField" 
+                                       promptText="Confirm your password"/>
+                        <Label fx:id="confirmPasswordError" styleClass="error-label" 
+                               visible="false" managed="false"/>
+                    </VBox>
+                </HBox>
+
+                <!-- Row 4: Gender & Country -->
+                <HBox spacing="20">
+                    <VBox spacing="6" HBox.hgrow="ALWAYS">
+                        <Label text="GENDER *" styleClass="field-label"/>
+                        <ComboBox fx:id="genderCombo" 
+                                  promptText="Select gender"
+                                  maxWidth="Infinity"/>
+                        <Label fx:id="genderError" styleClass="error-label" 
+                               visible="false" managed="false"/>
+                    </VBox>
+                    <VBox spacing="6" HBox.hgrow="ALWAYS">
+                        <Label text="COUNTRY *" styleClass="field-label"/>
+                        <ComboBox fx:id="countryCombo" 
+                                  promptText="Select your country"
+                                  maxWidth="Infinity"/>
+                        <Label fx:id="countryError" styleClass="error-label" 
+                               visible="false" managed="false"/>
+                    </VBox>
+                </HBox>
+
+                <!-- Row 5: Date of Birth -->
+                <VBox spacing="6">
+                    <Label text="DATE OF BIRTH *" styleClass="field-label"/>
+                    <DatePicker fx:id="dobPicker" 
+                                promptText="Select your birth date"
+                                maxWidth="Infinity"/>
+                    <Label fx:id="dobError" styleClass="error-label" 
+                           visible="false" managed="false"/>
+                </VBox>
+
+                <!-- Row 6: Bio -->
+                <VBox spacing="6">
+                    <Label text="BIO" styleClass="field-label"/>
+                    <TextArea fx:id="bioField" 
+                              promptText="Tell us a bit about yourself..."
+                              prefRowCount="3"
+                              wrapText="true"/>
+                </VBox>
+
+            </VBox>
+        </ScrollPane>
+
+        <!-- Register Button -->
+        <Button fx:id="registerButton" text="Create Account" 
+                styleClass="btn-primary" 
+                maxWidth="Infinity"
+                onAction="#handleRegister"/>
+
+        <!-- Footer: Switch to Login -->
+        <HBox alignment="CENTER" spacing="4">
+            <Label text="Already have an account?" styleClass="footer-text"/>
+            <Button text="Sign In" styleClass="btn-link" 
+                    onAction="#showLogin"/>
+        </HBox>
+
+    </VBox>
+
+</StackPane>

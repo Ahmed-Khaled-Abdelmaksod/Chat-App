@@ -1,0 +1,398 @@
+package gov.iti.jets.controller;
+
+import gov.iti.jets.util.StageCoordinator;
+
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.fxml.Initializable;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
+import javafx.stage.Stage;
+
+import java.io.File;
+import java.io.IOException;
+import java.net.URL;
+import java.util.ResourceBundle;
+
+/**
+ * Controller for the Authentication screens (Login & Register).
+ * Handles user authentication UI interactions without backend logic.
+ */
+public class AuthController implements Initializable {
+
+    // ===== Login Components =====
+    @FXML
+    private VBox loginCard;
+    @FXML
+    private TextField loginPhoneField;
+    @FXML
+    private PasswordField loginPasswordField;
+    @FXML
+    private Label loginPhoneError;
+    @FXML
+    private Label loginPasswordError;
+    @FXML
+    private Button loginButton;
+
+    // ===== Register Components =====
+    @FXML
+    private VBox registerCard;
+    @FXML
+    private StackPane profilePicturePane;
+    @FXML
+    private ImageView profileImageView;
+    @FXML
+    private VBox profilePlaceholder;
+    @FXML
+    private TextField registerPhoneField;
+    @FXML
+    private TextField displayNameField;
+    @FXML
+    private TextField emailField;
+    @FXML
+    private PasswordField registerPasswordField;
+    @FXML
+    private PasswordField confirmPasswordField;
+    @FXML
+    private ComboBox<String> genderCombo;
+    @FXML
+    private ComboBox<String> countryCombo;
+    @FXML
+    private DatePicker dobPicker;
+    @FXML
+    private TextArea bioField;
+
+    // Error Labels for Register
+    @FXML
+    private Label registerPhoneError;
+    @FXML
+    private Label displayNameError;
+    @FXML
+    private Label emailError;
+    @FXML
+    private Label registerPasswordError;
+    @FXML
+    private Label confirmPasswordError;
+    @FXML
+    private Label genderError;
+    @FXML
+    private Label countryError;
+    @FXML
+    private Label dobError;
+
+    // Selected profile picture file
+    private File selectedProfilePicture;
+
+    // Countries list
+    private static final String[] COUNTRIES = {
+            "Egypt",
+            "United States",
+            "United Kingdom",
+            "Germany",
+            "France",
+            "United Arab Emirates",
+            "Saudi Arabia",
+            "India",
+            "China",
+            "Japan"
+    };
+
+    // Gender options
+    private static final String[] GENDERS = {
+            "Male",
+            "Female"
+    };
+
+    @Override
+    public void initialize(URL location, ResourceBundle resources) {
+        // Initialize combo boxes based on which view is loaded
+        initializeComboBoxes();
+
+        // Setup input validation listeners
+        setupValidationListeners();
+    }
+
+    private void initializeComboBoxes() {
+        // Gender combo
+        if (genderCombo != null) {
+            genderCombo.getItems().addAll(GENDERS);
+        }
+
+        // Country combo
+        if (countryCombo != null) {
+            countryCombo.getItems().addAll(COUNTRIES);
+            countryCombo.setValue(COUNTRIES[0]); // Default to Egypt
+        }
+    }
+
+    private void setupValidationListeners() {
+        // Clear error states when user starts typing
+        if (loginPhoneField != null) {
+            loginPhoneField.textProperty()
+                    .addListener((obs, oldVal, newVal) -> clearError(loginPhoneField, loginPhoneError));
+        }
+        if (loginPasswordField != null) {
+            loginPasswordField.textProperty()
+                    .addListener((obs, oldVal, newVal) -> clearError(loginPasswordField, loginPasswordError));
+        }
+        if (registerPhoneField != null) {
+            registerPhoneField.textProperty()
+                    .addListener((obs, oldVal, newVal) -> clearError(registerPhoneField, registerPhoneError));
+        }
+        if (displayNameField != null) {
+            displayNameField.textProperty()
+                    .addListener((obs, oldVal, newVal) -> clearError(displayNameField, displayNameError));
+        }
+        if (emailField != null) {
+            emailField.textProperty().addListener((obs, oldVal, newVal) -> clearError(emailField, emailError));
+        }
+        if (registerPasswordField != null) {
+            registerPasswordField.textProperty()
+                    .addListener((obs, oldVal, newVal) -> clearError(registerPasswordField, registerPasswordError));
+        }
+        if (confirmPasswordField != null) {
+            confirmPasswordField.textProperty()
+                    .addListener((obs, oldVal, newVal) -> clearError(confirmPasswordField, confirmPasswordError));
+        }
+    }
+
+    // ===== Event Handlers =====
+
+    @FXML
+    private void handleLogin() {
+        boolean isValid = validateLoginFields();
+
+        if (isValid) {
+            System.out.println("Login attempt with phone: " + loginPhoneField.getText());
+            // Navigate to main dashboard (for UI testing)
+            // TODO: Replace with actual server authentication
+            StageCoordinator.getInstance().switchToView(StageCoordinator.MAIN_CHAT_VIEW);
+        }
+    }
+
+    @FXML
+    private void handleRegister() {
+        boolean isValid = validateRegisterFields();
+
+        if (isValid) {
+            System.out.println("Registration attempt for: " + displayNameField.getText());
+            // TODO: Implement actual registration logic with server
+            showInfoAlert("Registration Clicked", "Registration functionality will be implemented later.");
+        }
+    }
+
+    @FXML
+    private void handleProfilePictureUpload() {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Select Profile Picture");
+        fileChooser.getExtensionFilters().addAll(
+                new FileChooser.ExtensionFilter("Image Files", "*.png", "*.jpg", "*.jpeg", "*.gif"));
+
+        Stage stage = (Stage) profilePicturePane.getScene().getWindow();
+        File file = fileChooser.showOpenDialog(stage);
+
+        if (file != null) {
+            selectedProfilePicture = file;
+            Image image = new Image(file.toURI().toString());
+            profileImageView.setImage(image);
+            profilePlaceholder.setVisible(false);
+            System.out.println("Profile picture selected: " + file.getName());
+        }
+    }
+
+    @FXML
+    private void showRegister() {
+        loadView("/views/auth/Register.fxml");
+    }
+
+    @FXML
+    private void showLogin() {
+        loadView("/views/auth/Login.fxml");
+    }
+
+    // ===== Validation Methods =====
+
+    private boolean validateLoginFields() {
+        boolean isValid = true;
+
+        // Validate phone
+        if (loginPhoneField.getText().trim().isEmpty()) {
+            showError(loginPhoneField, loginPhoneError, "Phone number is required");
+            isValid = false;
+        } else if (!loginPhoneField.getText().matches("\\d{10,}")) {
+            showError(loginPhoneField, loginPhoneError, "Please enter a valid phone number");
+            isValid = false;
+        }
+
+        // Validate password
+        if (loginPasswordField.getText().isEmpty()) {
+            showError(loginPasswordField, loginPasswordError, "Password is required");
+            isValid = false;
+        }
+
+        return isValid;
+    }
+
+    private boolean validateRegisterFields() {
+        boolean isValid = true;
+
+        // Phone validation
+        if (registerPhoneField.getText().trim().isEmpty()) {
+            showError(registerPhoneField, registerPhoneError, "Phone number is required");
+            isValid = false;
+        } else if (!registerPhoneField.getText().matches("\\d{10,}")) {
+            showError(registerPhoneField, registerPhoneError, "Enter a valid phone number (min 10 digits)");
+            isValid = false;
+        }
+
+        // Display name validation
+        if (displayNameField.getText().trim().isEmpty()) {
+            showError(displayNameField, displayNameError, "Display name is required");
+            isValid = false;
+        } else if (displayNameField.getText().trim().length() < 2) {
+            showError(displayNameField, displayNameError, "Name must be at least 2 characters");
+            isValid = false;
+        }
+
+        // Email validation
+        if (emailField.getText().trim().isEmpty()) {
+            showError(emailField, emailError, "Email is required");
+            isValid = false;
+        } else if (!emailField.getText().matches("^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$")) {
+            showError(emailField, emailError, "Please enter a valid email address");
+            isValid = false;
+        }
+
+        // Password validation
+        if (registerPasswordField.getText().isEmpty()) {
+            showError(registerPasswordField, registerPasswordError, "Password is required");
+            isValid = false;
+        } else if (registerPasswordField.getText().length() < 6) {
+            showError(registerPasswordField, registerPasswordError, "Password must be at least 6 characters");
+            isValid = false;
+        }
+
+        // Confirm password validation
+        if (confirmPasswordField.getText().isEmpty()) {
+            showError(confirmPasswordField, confirmPasswordError, "Please confirm your password");
+            isValid = false;
+        } else if (!confirmPasswordField.getText().equals(registerPasswordField.getText())) {
+            showError(confirmPasswordField, confirmPasswordError, "Passwords do not match");
+            isValid = false;
+        }
+
+        // Gender validation
+        if (genderCombo.getValue() == null) {
+            showComboError(genderCombo, genderError, "Please select your gender");
+            isValid = false;
+        }
+
+        // Country validation
+        if (countryCombo.getValue() == null) {
+            showComboError(countryCombo, countryError, "Please select your country");
+            isValid = false;
+        }
+
+        // Date of birth validation
+        if (dobPicker.getValue() == null) {
+            showDatePickerError(dobPicker, dobError, "Please select your date of birth");
+            isValid = false;
+        }
+
+        return isValid;
+    }
+
+    // ===== Helper Methods =====
+
+    private void showError(TextField field, Label errorLabel, String message) {
+        field.getStyleClass().add("error");
+        errorLabel.setText(message);
+        errorLabel.setVisible(true);
+        errorLabel.setManaged(true);
+    }
+
+    private void showError(PasswordField field, Label errorLabel, String message) {
+        field.getStyleClass().add("error");
+        errorLabel.setText(message);
+        errorLabel.setVisible(true);
+        errorLabel.setManaged(true);
+    }
+
+    private void showComboError(ComboBox<?> combo, Label errorLabel, String message) {
+        combo.getStyleClass().add("error");
+        errorLabel.setText(message);
+        errorLabel.setVisible(true);
+        errorLabel.setManaged(true);
+    }
+
+    private void showDatePickerError(DatePicker picker, Label errorLabel, String message) {
+        picker.getStyleClass().add("error");
+        errorLabel.setText(message);
+        errorLabel.setVisible(true);
+        errorLabel.setManaged(true);
+    }
+
+    private void clearError(TextField field, Label errorLabel) {
+        field.getStyleClass().remove("error");
+        if (errorLabel != null) {
+            errorLabel.setVisible(false);
+            errorLabel.setManaged(false);
+        }
+    }
+
+    private void clearError(PasswordField field, Label errorLabel) {
+        field.getStyleClass().remove("error");
+        if (errorLabel != null) {
+            errorLabel.setVisible(false);
+            errorLabel.setManaged(false);
+        }
+    }
+
+    private void loadView(String fxmlPath) {
+        try {
+            URL fxmlUrl = getClass().getResource(fxmlPath);
+            if (fxmlUrl == null) {
+                System.err.println("FXML file not found: " + fxmlPath);
+                return;
+            }
+
+            FXMLLoader loader = new FXMLLoader(fxmlUrl);
+            Parent root = loader.load();
+
+            Scene scene = loginCard != null ? loginCard.getScene() : registerCard.getScene();
+
+            if (scene != null) {
+                // Apply stylesheet
+                scene.getStylesheets().clear();
+                URL cssUrl = getClass().getResource("/styles/auth.css");
+                if (cssUrl != null) {
+                    scene.getStylesheets().add(cssUrl.toExternalForm());
+                }
+                scene.setRoot(root);
+            }
+        } catch (IOException e) {
+            System.err.println("Error loading view: " + fxmlPath);
+            e.printStackTrace();
+        }
+    }
+
+    private void showInfoAlert(String title, String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
+    // ===== Getters for Profile Picture (for future use) =====
+
+    public File getSelectedProfilePicture() {
+        return selectedProfilePicture;
+    }
+}

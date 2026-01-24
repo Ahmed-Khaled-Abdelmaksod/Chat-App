@@ -10,6 +10,12 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.*;
+
 
 public class UserDaoImpl implements UserDao {
 
@@ -329,5 +335,60 @@ public class UserDaoImpl implements UserDao {
     public boolean updateUserStatus(Long userId, UserStatus newStatus) {
         // Here we go...
         return false;
+    }
+
+    @Override
+    public long getCount() throws SQLException {
+        String sql = """
+                Select count(*) from users;
+            """;
+        long count = 0;
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement statement = conn.prepareStatement(sql)) {
+             ResultSet rs = statement.executeQuery();
+             if(rs.next()) {
+                 count = rs.getLong(1);
+             }
+        }
+        return count;
+    }
+
+    @Override
+    public Map<gov.iti.jets.enums.Gender, Long> getGenderCount() throws SQLException {
+        Map<gov.iti.jets.enums.Gender, Long> genderData = new HashMap<>();
+        String sql = """
+                SELECT gender,COUNT(*)
+                FROM users
+                GROUP BY gender;
+                """;
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)){
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                String genderStr = rs.getString("gender");
+                genderData.put(gov.iti.jets.enums.Gender.valueOf(genderStr.toUpperCase()),rs.getLong(2));
+            }
+        }
+        return genderData;
+    }
+
+
+    @Override
+    public Map<String, Long> getCountryCount() throws SQLException {
+        Map<String, Long> genderData = new HashMap<>();
+        String sql = """
+                SELECT country,COUNT(*)
+                FROM users
+                GROUP BY country;
+                """;
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)){
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                String countryStr = rs.getString("country");
+                genderData.put(countryStr,rs.getLong(2));
+            }
+        }
+        return genderData;
     }
 }
