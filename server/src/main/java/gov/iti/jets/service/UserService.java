@@ -27,7 +27,7 @@ public class UserService {
         this.userDao = userDao;
     }
 
-    public User findUserById(int id) {
+    public User findUserById(Long id) {
         try {
             Optional<User> userOptional = userDao.findById(id);
             if (userOptional.isPresent()) {
@@ -37,6 +37,49 @@ public class UserService {
             }
         } catch (SQLException e) {
             // Handle
+        }
+        return null;
+    }
+    public User findUserByPhoneNumber(String phoneNumber) {
+        try {
+            Optional<User> userOptional = userDao.findByPhoneNumber(phoneNumber);
+            if (userOptional.isPresent()) {
+                return userOptional.get();
+            } else {
+                throw new UserNotFoundException("User with PhoneNumber = " + phoneNumber + " is not found");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            // Handle
+        }
+        return null;
+    }
+
+    public User findUserByEmail(String email) {
+        try {
+            Optional<User> userOptional = userDao.findByEmail(email);
+            if (userOptional.isPresent()) {
+                return userOptional.get();
+            } else {
+                throw new UserNotFoundException("User with email = " + email + " is not found");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            // Handle
+        }
+        return null;
+    }
+    public User Save(User user) {
+        User savedUser;
+        try {
+           savedUser = userDao.save(user);
+            if (savedUser == null) {
+                throw new RuntimeException("Database error while saving user");
+            }
+            return savedUser;
+        } catch (SQLException e) {
+            e.printStackTrace();
+
         }
         return null;
     }

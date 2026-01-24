@@ -4,7 +4,7 @@ import java.sql.Timestamp;
 
 public class User {
 
-    private int id;
+    private Long id;
     private String firstName;
     private String lastName;
     private String phoneNumber;
@@ -20,8 +20,7 @@ public class User {
     public User() {
     }
 
-    public User(int id, String firstName, String lastName, String phoneNumber, String email, String pictureUrl, Gender gender, Timestamp dateOfBirth, String country, String bio, UserStatus status) {
-        this.id = id;
+    public User(String firstName, String lastName, String phoneNumber, String email, String pictureUrl, Gender gender, Timestamp dateOfBirth, String country, String bio, UserStatus status) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.phoneNumber = phoneNumber;
@@ -34,11 +33,11 @@ public class User {
         this.status = status;
     }
 
-    public int getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

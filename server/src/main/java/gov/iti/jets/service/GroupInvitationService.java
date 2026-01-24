@@ -47,10 +47,10 @@ public class GroupInvitationService {
     public void createInvitation(Long inviterId, Long inviteeId, Long groupId) {
         try {
             // Validate users exist
-            if (userDao.findById(inviterId.intValue()).isEmpty()) {
+            if (userDao.findById(inviterId.longValue()).isEmpty()) {
                 throw new UserNotFoundException("Inviter with ID " + inviterId + " not found");
             }
-            if (userDao.findById(inviteeId.intValue()).isEmpty()) {
+            if (userDao.findById(inviteeId.longValue()).isEmpty()) {
                 throw new UserNotFoundException("Invitee with ID " + inviteeId + " not found");
             }
 

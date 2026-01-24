@@ -11,12 +11,17 @@ import java.util.Optional;
 
 public interface UserDao {
 
-    Optional<User> findById(int id) throws SQLException;
+    Optional<User> findById(Long id) throws SQLException;
+
+    Optional<User> findByEmail(String email) throws SQLException;
+    Optional<User> findByPhoneNumber(String phoneNumber) throws SQLException;
+    User save(User user) throws SQLException;
 
     List<User> findAll() throws SQLException;
 
     boolean update(User user) throws SQLException;
 
+    boolean updateUserStatus(Long userId, UserStatus newStatus);
     boolean updateUserStatus(int userId, UserStatus newStatus);
     long getCount()throws SQLException;
     Map<Gender,Long> getGenderCount() throws SQLException;
