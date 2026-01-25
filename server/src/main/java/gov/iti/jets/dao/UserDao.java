@@ -22,7 +22,6 @@ public interface UserDao {
     boolean update(User user) throws SQLException;
 
     boolean updateUserStatus(Long userId, UserStatus newStatus);
-    boolean updateUserStatus(int userId, UserStatus newStatus);
     long getCount()throws SQLException;
     Map<Gender,Long> getGenderCount() throws SQLException;
     Map<String,Long> getCountryCount() throws SQLException;

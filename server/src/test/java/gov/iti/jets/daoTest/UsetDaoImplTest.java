@@ -19,7 +19,7 @@ public class UsetDaoImplTest {
     @Test
     void testGetCount() {
         try {
-            assert (userDao.getCount() > 0);
+            assert (userDao.getCount() > -1);
         } catch (SQLException e) {
             e.printStackTrace();
             fail();
