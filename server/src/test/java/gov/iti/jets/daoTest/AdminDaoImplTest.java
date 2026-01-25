@@ -3,15 +3,12 @@ package gov.iti.jets.daoTest;
 import gov.iti.jets.dao.AdminDaoImpl;
 import gov.iti.jets.entity.Admin;
 import gov.iti.jets.entity.Gender;
-import gov.iti.jets.exception.DatabaseOperationException;
 import gov.iti.jets.exception.EntityAlreadyExistsException;
 import gov.iti.jets.exception.EntityNotFoundException;
 import org.junit.jupiter.api.*;
 
-import javax.sql.DataSource;
 import java.sql.*;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 

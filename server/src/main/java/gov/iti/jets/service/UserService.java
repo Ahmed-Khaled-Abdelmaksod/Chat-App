@@ -3,7 +3,9 @@ package gov.iti.jets.service;
 import gov.iti.jets.dao.UserDao;
 import gov.iti.jets.dao.UserDaoImpl;
 import gov.iti.jets.entity.User;
+import gov.iti.jets.entity.UserStatus;
 import gov.iti.jets.exception.UserNotFoundException;
+import gov.iti.jets.exception.ValidationException;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -27,13 +29,51 @@ public class UserService {
         this.userDao = userDao;
     }
 
+    public User addUser(User user) {
+        if (user.getEmail() == null) {
+            throw new ValidationException("Email is required");
+        }
+
+        if (user.getPassword() == null) {
+            throw new ValidationException("Password is required");
+        }
+
+        if(user.getPhoneNumber() == null) {
+            throw new ValidationException("Phone is required");
+        }
+
+        if (findUserByPhone(user.getPhoneNumber()) != null) {
+            throw new ValidationException("Phone already exists!");
+        }
+
+        if (findUserByEmail(user.getEmail()) != null) {
+            throw new ValidationException("Email already exists!");
+        }
+
+        if(
+                user.getGender() == null ||
+                        (user.getGender().toString().toUpperCase() != "MALE" &&
+                                user.getGender().toString().toUpperCase() != "FEMALE")
+        ) {
+            throw new ValidationException("Invalid Gender!");
+        }
+
+        try{
+            return userDao.addUser(user);
+        }catch (SQLException e) {
+            // Handle
+        }
+        return null;
+    }
+
     public User findUserById(int id) {
         try {
             Optional<User> userOptional = userDao.findById(id);
             if (userOptional.isPresent()) {
                 return userOptional.get();
             } else {
-                throw new UserNotFoundException("User with id = " + id + " is not found");
+                return null;
+                //throw new UserNotFoundException("User with id = " + id + " is not found");
             }
         } catch (SQLException e) {
             // Handle
@@ -41,6 +81,34 @@ public class UserService {
         return null;
     }
 
+    public User findUserByEmail(String email) {
+        try {
+            Optional<User> userOptional = userDao.findByEmail(email);
+            if (userOptional.isPresent()) {
+                return userOptional.get();
+            } else {
+                return null;
+                //throw new UserNotFoundException("User with email = " + email + " is not found");
+            }
+        } catch (SQLException e) {
+            // Handle
+        }
+        return null;
+    }
+    public User findUserByPhone(String phone) {
+        try {
+            Optional<User> userOptional = userDao.findByPhone(phone);
+            if (userOptional.isPresent()) {
+                return userOptional.get();
+            } else {
+                return null;
+                //throw new UserNotFoundException("User with phone = " + phone + " is not found");
+            }
+        } catch (SQLException e) {
+            // Handle
+        }
+        return null;
+    }
     public List<User> findAllUsers() {
         try {
             return userDao.findAll();
@@ -48,5 +116,10 @@ public class UserService {
             // Handle
         }
         return null;
+    }
+
+    public void cleanDB()
+    {
+        userDao.clean();
     }
 }
