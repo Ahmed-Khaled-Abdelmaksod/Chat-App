@@ -63,8 +63,6 @@ public class AuthService {
         user.setFirstName(request.getFirstName());
         user.setLastName(request.getLastName());
         user.setEmail(request.getEmail());
-
-        // hash password (never store raw)
         String hashedPass = BCrypt.hashpw(request.getPassword(), BCrypt.gensalt());
         user.setPassword(hashedPass);
 
@@ -73,8 +71,7 @@ public class AuthService {
         user.setStatus(UserStatus.valueOf("ONLINE_AVAILABLE"));
         user.setCountry(request.getCountry());
 
-//        user.setDateOfBirth(request.getDateOfBirth());
-//        user.setCreatedAt(LocalDateTime.now());
+        user.setDateOfBirth(request.getDateOfBirth());
 
         try {
             return userService.addUser(user);
