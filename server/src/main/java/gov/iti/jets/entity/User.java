@@ -2,9 +2,9 @@ package gov.iti.jets.entity;
 
 import java.sql.Timestamp;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class User {
-
     private Long id;
     private String firstName;
     private String lastName;
@@ -20,10 +20,10 @@ public class User {
     private Timestamp createdAt;
 
     public User() {
+        this.createdAt = Timestamp.valueOf(LocalDateTime.now());
     }
 
-    public User(Long id, String firstName, String lastName, String phoneNumber, String email, String pictureUrl, Gender gender, LocalDate dateOfBirth, String country, String bio, UserStatus status, Timestamp createdAt) {
-        this.id = id;
+    public User(String firstName, String lastName, String phoneNumber, String email, String pictureUrl, Gender gender, LocalDate dateOfBirth, String country, String bio, UserStatus status) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.phoneNumber = phoneNumber;
@@ -34,7 +34,7 @@ public class User {
         this.country = country;
         this.bio = bio;
         this.status = status;
-        this.createdAt = createdAt;
+        this.createdAt = Timestamp.valueOf(LocalDateTime.now());
     }
 
     public Timestamp getCreatedAt() {
@@ -48,7 +48,6 @@ public class User {
     public void setId(Long id) {
         this.id = id;
     }
-
 
     public String getPassword() {
         return password;
