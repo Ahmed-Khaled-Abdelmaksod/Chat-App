@@ -1,26 +1,29 @@
 package gov.iti.jets.entity;
 
 import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class User {
-
     private Long id;
     private String firstName;
     private String lastName;
     private String phoneNumber;
     private String email;
     private String password;
-    private Timestamp dateOfBirth;
+    private LocalDate dateOfBirth;
     private Gender gender;
     private String country;
     private String pictureUrl;
     private String bio;
     private UserStatus status;
+    private Timestamp createdAt;
 
     public User() {
+        this.createdAt = Timestamp.valueOf(LocalDateTime.now());
     }
 
-    public User(String firstName, String lastName, String phoneNumber, String email, String pictureUrl, Gender gender, Timestamp dateOfBirth, String country, String bio, UserStatus status) {
+    public User(String firstName, String lastName, String phoneNumber, String email, String pictureUrl, Gender gender, LocalDate dateOfBirth, String country, String bio, UserStatus status) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.phoneNumber = phoneNumber;
@@ -31,6 +34,11 @@ public class User {
         this.country = country;
         this.bio = bio;
         this.status = status;
+        this.createdAt = Timestamp.valueOf(LocalDateTime.now());
+    }
+
+    public Timestamp getCreatedAt() {
+        return createdAt;
     }
 
     public Long getId() {
@@ -40,7 +48,6 @@ public class User {
     public void setId(Long id) {
         this.id = id;
     }
-
 
     public String getPassword() {
         return password;
@@ -99,11 +106,11 @@ public class User {
         this.gender = gender;
     }
 
-    public Timestamp getDateOfBirth() {
+    public LocalDate getDateOfBirth() {
         return dateOfBirth;
     }
 
-    public void setDateOfBirth(Timestamp dateOfBirth) {
+    public void setDateOfBirth(LocalDate dateOfBirth) {
         this.dateOfBirth = dateOfBirth;
     }
 
