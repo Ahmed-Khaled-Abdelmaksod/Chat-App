@@ -5,4 +5,5 @@ module gov.iti.jets.common {
 
     exports gov.iti.jets.dto;
     exports gov.iti.jets.helpers;
+    exports gov.iti.jets.exceptions;
 }
