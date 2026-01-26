@@ -30,8 +30,10 @@ public class ContactServiceImpl extends UnicastRemoteObject implements ContactSe
     }
 
     @Override
-    public List<ContactDto> getAllContacts(long ownerId) throws RemoteException {
-        List<Contact> contacts = new ArrayList<>();
+    public List<ContactDto> getAllContacts(long ownerId) throws RemoteException, SQLException {
+        List<Contact> contacts = contactDao.findAllContacts(ownerId);
+
+       // for(Contact c: contacts) System.out.println(c);
         List<ContactDto> contactDtos = new ArrayList<>();
         try {
             for (Contact c : contacts) {
