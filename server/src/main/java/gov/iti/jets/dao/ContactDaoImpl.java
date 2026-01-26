@@ -44,7 +44,7 @@ public class ContactDaoImpl implements ContactDao{
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setLong(1,ownerId);
             ResultSet rs = ps.executeQuery();
-            if(rs.next()){
+            while(rs.next()){
                 Contact contact = new Contact();
                 contact.setOwnerId(rs.getLong("owner_id"));
                 contact.setContactId(rs.getLong("contact_id"));
