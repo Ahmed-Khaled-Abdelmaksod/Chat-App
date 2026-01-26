@@ -21,4 +21,5 @@ public interface GroupParticipantsDao {
 
     boolean delete(Long id) throws SQLException;
 
+    List<GroupParticipant> findByUserId(Long userId) throws SQLException;
 }

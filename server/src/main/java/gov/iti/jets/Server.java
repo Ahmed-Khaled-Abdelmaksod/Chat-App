@@ -2,6 +2,7 @@ package gov.iti.jets;
 
 import gov.iti.jets.exceptions.ServerStopException;
 import gov.iti.jets.rmiservices.AdminServiceImpl;
+import gov.iti.jets.rmiservices.ChatServiceImpl;
 
 import java.rmi.NoSuchObjectException;
 import java.rmi.NotBoundException;
@@ -22,6 +23,7 @@ public class Server {
     private boolean serverStatus;
     private boolean adminFlag = true;
     private AdminServiceImpl adminService;
+    private ChatServiceImpl chatService;
 
     static {
         Server server1;
@@ -37,6 +39,7 @@ public class Server {
         servicesList = new ArrayList<>();
         serverStatus = false;
         adminService = new AdminServiceImpl();
+        chatService = new ChatServiceImpl();
     }
 
     public void startServer() throws ServerStartException{
@@ -62,6 +65,7 @@ public class Server {
             registry = LocateRegistry.createRegistry(serverPort);
             if(adminFlag) {
                 servicesList.add(adminService);
+                servicesList.add(chatService);
 
                 adminFlag = false;
             }
@@ -77,6 +81,7 @@ public class Server {
         // TODO use registry to rebind the services on the registry
         try {
             registry.rebind("AdminService",adminService);
+            registry.rebind("ChatService", chatService);
         } catch (RemoteException e) {
             e.printStackTrace();
         }

@@ -89,6 +89,31 @@ public class GroupMessageDaoImpl implements GroupMessageDao {
     }
 
     @Override
+    public Optional<GroupMessage> findLastMessageByGroupId(long groupId) throws SQLException {
+        String sql = "SELECT * FROM group_messages WHERE group_id = ? ORDER BY sent_at DESC LIMIT 1";
+
+        try (Connection conn = dataSource.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setLong(1, groupId);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    GroupMessage msg = new GroupMessage();
+                    msg.setId(rs.getLong("id"));
+                    msg.setGroupId(rs.getLong("group_id"));
+                    msg.setSenderId(rs.getLong("sender_id"));
+                    msg.setContent(rs.getString("content"));
+                    msg.setResourceId(rs.getLong("resource_id"));
+                    msg.setSentAt(rs.getTimestamp("sent_at"));
+                    return Optional.of(msg);
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    @Override
     public Optional<GroupMessage> findById(long id) throws SQLException {
         String sql = "SELECT * FROM group_messages WHERE id = ?";
 

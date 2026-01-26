@@ -110,6 +110,31 @@ public class GroupParticipantsDaoImpl implements GroupParticipantsDao {
     }
 
     @Override
+    public List<GroupParticipant> findByUserId(Long userId) throws SQLException {
+        String sql = "SELECT * FROM group_participants WHERE user_id = ?";
+        return getGroupParticipants(userId, sql);
+    }
+
+    private List<GroupParticipant> getGroupParticipants(Long id, String sql) throws SQLException {
+        List<GroupParticipant> groupParticipants = new ArrayList<>();
+        try (Connection conn = dataSource.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setLong(1, id);
+            ResultSet resultSet = stmt.executeQuery();
+            while (resultSet.next()) {
+                GroupParticipant groupParticipant = new GroupParticipant();
+                groupParticipant.setId(resultSet.getLong("id"));
+                groupParticipant.setGroupId(resultSet.getLong("group_id"));
+                groupParticipant.setRole(GroupParticipantRole.valueOf(resultSet.getString("role").toUpperCase()));
+                groupParticipant.setUserId(resultSet.getLong("user_id"));
+                groupParticipant.setJoinedAt(resultSet.getTimestamp("joined_at"));
+                groupParticipants.add(groupParticipant);
+            }
+        }
+        return groupParticipants;
+    }
+
+    @Override
     public boolean isUserParticipant(Long groupId, Long userId) throws SQLException {
         String sql = "SELECT 1 FROM group_participants WHERE group_id = ? AND user_id = ?";
         try (Connection conn = dataSource.getConnection();
