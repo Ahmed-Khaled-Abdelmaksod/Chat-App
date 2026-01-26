@@ -66,7 +66,7 @@ public class UserService {
         return null;
     }
 
-    public User findUserById(int id) {
+    public User findUserById(Long id) {
         try {
             Optional<User> userOptional = userDao.findById(id);
             if (userOptional.isPresent()) {

@@ -37,7 +37,7 @@ public class User {
         this.createdAt = createdAt;
     }
 
-    public Timestamp gercreatedAt() {
+    public Timestamp getCreatedAt() {
         return createdAt;
     }
 

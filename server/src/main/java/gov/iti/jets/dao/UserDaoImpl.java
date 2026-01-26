@@ -9,9 +9,8 @@ import gov.iti.jets.provider.DataSourceProvider;
 
 import javax.sql.DataSource;
 import java.sql.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.sql.Date;
+import java.util.*;
 
 public class UserDaoImpl implements UserDao {
 
@@ -104,7 +103,7 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
-    public Optional<User> findById(long id) throws SQLException {
+    public Optional<User> findById(Long id) throws SQLException {
         return findSingle("SELECT * FROM users WHERE id = ?", ps -> ps.setLong(1, id));
     }
 
@@ -174,7 +173,7 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
-    public boolean updateUserStatus(int userId, UserStatus newStatus) {
+    public boolean updateUserStatus(Long userId, UserStatus newStatus) {
 
         String sql = "UPDATE users SET status = ? WHERE id = ?";
 
@@ -182,7 +181,7 @@ public class UserDaoImpl implements UserDao {
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, newStatus.name());
-            stmt.setInt(2, userId);
+            stmt.setLong(2, userId);
 
             return stmt.executeUpdate() == 1;
         }
@@ -190,6 +189,61 @@ public class UserDaoImpl implements UserDao {
             throw new DatabaseOperationException(
                     "Error updating user status: " + e.getMessage(), e);
         }
+    }
+
+    @Override
+    public long getCount() throws SQLException {
+        String sql = """
+                Select count(*) from users;
+            """;
+        long count = 0;
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement statement = conn.prepareStatement(sql)) {
+            ResultSet rs = statement.executeQuery();
+            if(rs.next()) {
+                count = rs.getLong(1);
+            }
+        }
+        return count;
+    }
+
+    @Override
+    public Map<gov.iti.jets.enums.Gender, Long> getGenderCount() throws SQLException {
+        Map<gov.iti.jets.enums.Gender, Long> genderData = new HashMap<>();
+        String sql = """
+                SELECT gender,COUNT(*)
+                FROM users
+                GROUP BY gender;
+                """;
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)){
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                String genderStr = rs.getString("gender");
+                genderData.put(gov.iti.jets.enums.Gender.valueOf(genderStr.toUpperCase()),rs.getLong(2));
+            }
+        }
+        return genderData;
+    }
+
+
+    @Override
+    public Map<String, Long> getCountryCount() throws SQLException {
+        Map<String, Long> genderData = new HashMap<>();
+        String sql = """
+                SELECT country,COUNT(*)
+                FROM users
+                GROUP BY country;
+                """;
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)){
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                String countryStr = rs.getString("country");
+                genderData.put(countryStr,rs.getLong(2));
+            }
+        }
+        return genderData;
     }
 
     // ======================================================
@@ -234,7 +288,7 @@ public class UserDaoImpl implements UserDao {
 
         User user = new User();
 
-        user.setId(rs.getInt("id"));
+        user.setId(rs.getLong("id"));
         user.setFirstName(rs.getString("first_name"));
         user.setLastName(rs.getString("last_name"));
         user.setPhoneNumber(rs.getString("phone_number"));
