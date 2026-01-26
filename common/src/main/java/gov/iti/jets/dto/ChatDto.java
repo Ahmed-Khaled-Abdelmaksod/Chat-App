@@ -1,0 +1,109 @@
+package gov.iti.jets.dto;
+
+import gov.iti.jets.enums.UserStatus;
+import java.io.Serializable;
+import java.sql.Timestamp;
+
+public class ChatDto implements Serializable {
+    private Long chatId;
+    private String name;
+    private String image;
+    private String lastMessage;
+    private Timestamp timestamp;
+    private boolean isGroup;
+    private String status;
+    private UserStatus userStatus;
+
+    public ChatDto() {
+    }
+
+    public ChatDto(Long chatId, String name, String image, String lastMessage, Timestamp timestamp, boolean isGroup,
+            String status, UserStatus userStatus) {
+        this.chatId = chatId;
+        this.name = name;
+        this.image = image;
+        this.lastMessage = lastMessage;
+        this.timestamp = timestamp;
+        this.isGroup = isGroup;
+        this.status = status;
+        this.userStatus = userStatus;
+    }
+
+    public Long getChatId() {
+        return chatId;
+    }
+
+    public void setChatId(Long chatId) {
+        this.chatId = chatId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getImage() {
+        return image;
+    }
+
+    public void setImage(String image) {
+        this.image = image;
+    }
+
+    public String getLastMessage() {
+        return lastMessage;
+    }
+
+    public void setLastMessage(String lastMessage) {
+        this.lastMessage = lastMessage;
+    }
+
+    public Timestamp getTimestamp() {
+        return timestamp;
+    }
+
+    public void setTimestamp(Timestamp timestamp) {
+        this.timestamp = timestamp;
+    }
+
+    public boolean isGroup() {
+        return isGroup;
+    }
+
+    public void setGroup(boolean group) {
+        isGroup = group;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public UserStatus getUserStatus() {
+        return userStatus;
+    }
+
+    public void setUserStatus(UserStatus userStatus) {
+        this.userStatus = userStatus;
+    }
+
+    @Override
+    public String toString() {
+        return "ChatDto{" +
+                "chatId=" + chatId +
+                ", name='" + name + '\'' +
+                ", image='" + image + '\'' +
+                ", lastMessage='" + lastMessage + '\'' +
+                ", timestamp=" + timestamp +
+                ", isGroup=" + isGroup +
+                ", status='" + status + '\'' +
+                ", userStatus=" + userStatus +
+                '}';
+    }
+}
