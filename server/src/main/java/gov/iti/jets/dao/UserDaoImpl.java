@@ -79,13 +79,15 @@ public class UserDaoImpl implements UserDao {
                 user.setCountry(resultSet.getString("country"));
                 user.setPictureUrl(resultSet.getString("picture"));
                 user.setBio(resultSet.getString("bio"));
-                try {
-                    user.setStatus(UserStatus.valueOf(resultSet.getString("status")));
-                } catch (IllegalArgumentException e) {
-                    System.out.println("Warning: Invalid status '" + resultSet.getString("status") + "' for user id "
-                            + user.getId());
-                    user.setStatus(UserStatus.OFFLINE);
-                }
+                String statusStr = resultSet.getString("status");
+                user.setStatus(statusStr == null ? UserStatus.OFFLINE : UserStatus.valueOf(statusStr));
+//                try {
+//                    user.setStatus(UserStatus.valueOf(resultSet.getString("status")));
+//                } catch (IllegalArgumentException e) {
+//                    System.out.println("Warning: Invalid status '" + resultSet.getString("status") + "' for user id "
+//                            + user.getId());
+//                    user.setStatus(UserStatus.OFFLINE);
+//                }
                 return Optional.of(user);
             } else {
                 return Optional.empty();
