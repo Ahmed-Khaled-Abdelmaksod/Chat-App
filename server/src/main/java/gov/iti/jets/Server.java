@@ -22,8 +22,6 @@ public class Server {
     private final List<Remote> servicesList;
     private boolean serverStatus;
     private boolean adminFlag = true;
-    private boolean contactFlag = true;
-
     private AdminServiceImpl adminService;
     private ContactServiceImpl contactService;
 
@@ -67,11 +65,9 @@ public class Server {
             registry = LocateRegistry.createRegistry(serverPort);
             if(adminFlag) {
                 servicesList.add(adminService);
-                adminFlag = false;
-            }
-            if(contactFlag){
                 servicesList.add(contactService);
-                contactFlag = false;
+
+                adminFlag = false;
             }
             System.out.println("Registery created on port " + serverPort);
         }catch (RemoteException e) {
@@ -86,6 +82,7 @@ public class Server {
         try {
             registry.rebind("AdminService",adminService);
             registry.rebind("ContactService",contactService);
+
         } catch (RemoteException e) {
             e.printStackTrace();
         }
