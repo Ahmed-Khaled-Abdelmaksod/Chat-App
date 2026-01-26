@@ -8,6 +8,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.rmi.RemoteException;
+import java.sql.SQLException;
 import java.util.List;
 
 import static junit.framework.Assert.assertFalse;
@@ -19,17 +20,13 @@ public class ContactGetTest {
 
     @BeforeAll
     static void setUp() throws ServerStartException, InterruptedException {
-        Server server = Server.getInstance();
-        server.startServer();
-        Thread.sleep(1000);
-
         contactService = ContactServiceGetter.getContactService();
     }
 
 
 
     @Test
-    void ContactGet() throws RemoteException {
+    void ContactGet() throws RemoteException, SQLException {
         List<ContactDto> contactDtos = contactService.getAllContacts(4L);
         for(ContactDto c: contactDtos){
             System.out.println(c);
