@@ -275,7 +275,7 @@ public class AdminDaoImpl implements AdminDao{
              Statement stmt = conn.createStatement();){
             int rowsAffected = stmt.executeUpdate(sql);
         } catch (SQLException e) {
-            throw new DatabaseOperationException("Error counting admins: " + e.getMessage(), e);
+            throw new DatabaseOperationException("Error deleting admins: " + e.getMessage(), e);
         }
     }
 }
