@@ -1,8 +1,15 @@
 package gov.iti.jets;
 
+import gov.iti.jets.dto.ChatDto;
+import gov.iti.jets.model.UserSession;
+import gov.iti.jets.rmiservices.ServiceFactory;
 import gov.iti.jets.util.StageCoordinator;
 import javafx.application.Application;
 import javafx.stage.Stage;
+
+import java.rmi.NotBoundException;
+import java.rmi.RemoteException;
+import java.util.List;
 
 /**
  * JConnect Chat Application - Client Entry Point.
@@ -12,6 +19,16 @@ public class Client extends Application {
 
     @Override
     public void start(Stage primaryStage) {
+        // Initialize Network Connection
+        try {
+            ServiceFactory.getInstance().initializeConnection();
+        } catch (RemoteException e) {
+            System.err.println("Fatal Error: Could not connect to server.");
+            e.printStackTrace();
+            // Optional: Show Alert
+            return;
+        }
+
         // Initialize the stage coordinator
         StageCoordinator coordinator = StageCoordinator.getInstance();
         coordinator.init(primaryStage);
