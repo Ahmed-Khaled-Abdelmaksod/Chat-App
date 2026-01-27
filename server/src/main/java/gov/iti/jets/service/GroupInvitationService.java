@@ -5,9 +5,9 @@ import gov.iti.jets.entity.GroupInvitation;
 import gov.iti.jets.entity.GroupParticipant;
 import gov.iti.jets.entity.GroupParticipantRole;
 import gov.iti.jets.entity.InvitationStatus;
-import gov.iti.jets.exception.GroupInvitationNotFoundException;
-import gov.iti.jets.exception.GroupNotFoundException;
-import gov.iti.jets.exception.UserNotFoundException;
+import gov.iti.jets.exceptions.GroupInvitationNotFoundException;
+import gov.iti.jets.exceptions.GroupNotFoundException;
+import gov.iti.jets.exceptions.UserNotFoundException;
 
 import java.sql.SQLException;
 import java.sql.Timestamp;

@@ -3,8 +3,8 @@ package gov.iti.jets.daoTest;
 import gov.iti.jets.dao.AdminDaoImpl;
 import gov.iti.jets.entity.Admin;
 import gov.iti.jets.entity.Gender;
-import gov.iti.jets.exception.EntityAlreadyExistsException;
-import gov.iti.jets.exception.EntityNotFoundException;
+import gov.iti.jets.exceptions.EntityAlreadyExistsException;
+import gov.iti.jets.exceptions.EntityNotFoundException;
 import org.junit.jupiter.api.*;
 
 import java.sql.*;

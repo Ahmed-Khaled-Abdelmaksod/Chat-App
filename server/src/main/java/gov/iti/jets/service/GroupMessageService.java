@@ -7,9 +7,9 @@ import gov.iti.jets.dao.GroupMessageDaoImpl;
 import gov.iti.jets.dao.SeenGroupMessageDao;
 import gov.iti.jets.dao.SeenGroupMessageDaoImpl;
 import gov.iti.jets.entity.GroupMessage;
-import gov.iti.jets.exception.GroupNotFoundException;
-import gov.iti.jets.exception.GroupMessageNotFoundException;
-import gov.iti.jets.exception.GroupMessageSendException;
+import gov.iti.jets.exceptions.GroupNotFoundException;
+import gov.iti.jets.exceptions.GroupMessageNotFoundException;
+import gov.iti.jets.exceptions.GroupMessageSendException;
 
 import java.sql.SQLException;
 import java.util.ArrayList;

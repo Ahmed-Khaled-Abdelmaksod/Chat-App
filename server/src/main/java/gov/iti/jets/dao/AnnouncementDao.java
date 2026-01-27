@@ -2,7 +2,6 @@ package gov.iti.jets.dao;
 
 import gov.iti.jets.entity.Announcement;
 
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 

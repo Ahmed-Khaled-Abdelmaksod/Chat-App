@@ -1,4 +1,4 @@
-package gov.iti.jets.exception;
+package gov.iti.jets.exceptions;
 
 public class AttachmentNotFoundException extends RuntimeException{
     public AttachmentNotFoundException(String message){

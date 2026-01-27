@@ -3,8 +3,8 @@ package gov.iti.jets.dao;
 import gov.iti.jets.entity.Gender;
 import gov.iti.jets.entity.User;
 import gov.iti.jets.entity.UserStatus;
-import gov.iti.jets.exception.DatabaseOperationException;
-import gov.iti.jets.exception.EntityAlreadyExistsException;
+import gov.iti.jets.exceptions.DatabaseOperationException;
+import gov.iti.jets.exceptions.EntityAlreadyExistsException;
 import gov.iti.jets.provider.DataSourceProvider;
 
 import javax.sql.DataSource;

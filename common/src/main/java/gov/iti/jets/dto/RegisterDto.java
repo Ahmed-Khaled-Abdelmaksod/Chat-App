@@ -1,8 +1,9 @@
 package gov.iti.jets.dto;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 
-public class RegisterDto {
+public class RegisterDto implements Serializable {
 
     private String phoneNumber;
     private String firstName;
@@ -13,6 +14,7 @@ public class RegisterDto {
     private String country;
     private LocalDate dateOfBirth;
     private String bio;
+    private byte[] profilePicture;
 
     public RegisterDto() {}
 
@@ -25,7 +27,8 @@ public class RegisterDto {
             String gender,
             String country,
             LocalDate dateOfBirth,
-            String bio
+            String bio,
+            byte[] profilePicture
     ) {
         this.phoneNumber = phoneNumber;
         this.firstName = firstName;
@@ -36,6 +39,7 @@ public class RegisterDto {
         this.country = country;
         this.dateOfBirth = dateOfBirth;
         this.bio = bio;
+        this.profilePicture = profilePicture;
     }
 
     public String getPhoneNumber() {
@@ -109,4 +113,8 @@ public class RegisterDto {
     public void setBio(String bio) {
         this.bio = bio;
     }
+
+    public byte[] getProfilePicture() { return profilePicture; }
+    public void setProfilePicture(byte[] profilePicture) { this.profilePicture = profilePicture; }
+
 }

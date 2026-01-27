@@ -7,12 +7,7 @@ import gov.iti.jets.entity.Announcement;
 import gov.iti.jets.entity.Gender;
 import org.junit.jupiter.api.*;
 
-import javax.sql.DataSource;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.sql.Connection;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;

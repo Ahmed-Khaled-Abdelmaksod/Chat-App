@@ -1,22 +1,15 @@
 package gov.iti.jets.service;
 
-import gov.iti.jets.exception.AuthenticationException;
-import gov.iti.jets.dao.UserDao;
-import gov.iti.jets.dao.UserDaoImpl;
+import gov.iti.jets.exceptions.AuthenticationException;
 import gov.iti.jets.dto.LoginDto;
 import gov.iti.jets.dto.RegisterDto;
 import gov.iti.jets.entity.Gender;
 import gov.iti.jets.entity.User;
 import gov.iti.jets.entity.UserStatus;
-import gov.iti.jets.exception.AuthenticationException;
-import gov.iti.jets.exception.ValidationException;
-import jdk.jshell.Snippet;
+import gov.iti.jets.exceptions.ValidationException;
 import org.mindrot.jbcrypt.BCrypt;
 
-import java.util.Optional;
-
 public class AuthService {
-
     private static final AuthService instance;
     static {
         instance = new AuthService();
@@ -49,9 +42,10 @@ public class AuthService {
         }
 
         if(
-                request.getGender() == null ||
-                (request.getGender().toUpperCase() != "MALE" &&
-                request.getGender().toUpperCase() != "FEMALE")
+                (request.getGender() == null) ||
+                    (!request.getGender().equalsIgnoreCase("MALE") &&
+                    !request.getGender().equalsIgnoreCase("FEMALE")
+                    )
         ) {
             throw new ValidationException("Invalid Gender!");
         }
@@ -73,11 +67,7 @@ public class AuthService {
 
         user.setDateOfBirth(request.getDateOfBirth());
 
-        try {
-            return userService.addUser(user);
-        } catch (Exception e) {
-            return null;
-        }
+        return userService.addUser(user);
     }
 
 

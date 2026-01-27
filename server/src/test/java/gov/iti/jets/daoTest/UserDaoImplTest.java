@@ -5,7 +5,7 @@ import gov.iti.jets.dao.UserDaoImpl;
 import gov.iti.jets.entity.Gender;
 import gov.iti.jets.entity.User;
 import gov.iti.jets.entity.UserStatus;
-import gov.iti.jets.exception.EntityAlreadyExistsException;
+import gov.iti.jets.exceptions.EntityAlreadyExistsException;
 import org.junit.jupiter.api.*;
 
 import java.sql.SQLException;

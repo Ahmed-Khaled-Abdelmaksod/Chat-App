@@ -3,7 +3,7 @@ package gov.iti.jets.service;
 import gov.iti.jets.dao.AttachmentDao;
 import gov.iti.jets.dao.AttachmentDaoImpl;
 import gov.iti.jets.entity.Attachment;
-import gov.iti.jets.exception.AttachmentNotFoundException;
+import gov.iti.jets.exceptions.AttachmentNotFoundException;
 import java.sql.SQLException;
 import java.util.Optional;
 

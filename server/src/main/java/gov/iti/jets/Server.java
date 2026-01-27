@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import gov.iti.jets.exceptions.ServerStartException;
+import gov.iti.jets.rmiservices.AuthServiceImpl;
 
 public class Server {
     private final static Server server;
@@ -22,7 +23,7 @@ public class Server {
     private boolean serverStatus;
     private boolean adminFlag = true;
     private AdminServiceImpl adminService;
-
+    private AuthServiceImpl authService;
     static {
         Server server1;
         try {
@@ -37,6 +38,7 @@ public class Server {
         servicesList = new ArrayList<>();
         serverStatus = false;
         adminService = new AdminServiceImpl();
+        authService = new AuthServiceImpl();
     }
 
     public void startServer() throws ServerStartException{
@@ -62,9 +64,10 @@ public class Server {
             registry = LocateRegistry.createRegistry(serverPort);
             if(adminFlag) {
                 servicesList.add(adminService);
-
                 adminFlag = false;
             }
+            servicesList.add(authService);
+
             System.out.println("Registery created on port " + serverPort);
         }catch (RemoteException e) {
             System.out.println("Can't create the registery");
@@ -77,6 +80,7 @@ public class Server {
         // TODO use registry to rebind the services on the registry
         try {
             registry.rebind("AdminService",adminService);
+            registry.rebind("AuthService",authService);
         } catch (RemoteException e) {
             e.printStackTrace();
         }

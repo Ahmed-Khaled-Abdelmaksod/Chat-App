@@ -1,5 +1,7 @@
 package gov.iti.jets;
 
+import gov.iti.jets.interfaces.Authentication.AuthServiceInt;
+import gov.iti.jets.rmiservices.AuthServiceGetter;
 import gov.iti.jets.util.StageCoordinator;
 import javafx.application.Application;
 import javafx.stage.Stage;
@@ -32,6 +34,7 @@ public class Client extends Application {
 
     public static void main(String[] args) {
         System.out.println("Starting JConnect Client...");
+
         launch(args);
     }
 }

@@ -1,12 +1,11 @@
 package gov.iti.jets.dao;
 
 import gov.iti.jets.entity.Announcement;
-import gov.iti.jets.exception.DatabaseOperationException;
+import gov.iti.jets.exceptions.DatabaseOperationException;
 import gov.iti.jets.provider.DataSourceProvider;
 
 import javax.sql.DataSource;
 import java.sql.*;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;

@@ -2,14 +2,12 @@ package gov.iti.jets.daoTest;
 
 import gov.iti.jets.dto.LoginDto;
 import gov.iti.jets.dto.RegisterDto;
-import gov.iti.jets.entity.Gender;
 import gov.iti.jets.entity.User;
-import gov.iti.jets.exception.AuthenticationException;
-import gov.iti.jets.exception.ValidationException;
+import gov.iti.jets.exceptions.AuthenticationException;
+import gov.iti.jets.exceptions.ValidationException;
 import gov.iti.jets.service.AuthService;
 import gov.iti.jets.service.UserService;
 import org.junit.jupiter.api.*;
-import org.mindrot.jbcrypt.BCrypt;
 
 import java.time.LocalDate;
 

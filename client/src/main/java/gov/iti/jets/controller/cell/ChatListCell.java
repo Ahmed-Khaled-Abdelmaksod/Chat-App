@@ -17,7 +17,8 @@ import org.kordamp.ikonli.javafx.FontIcon;
  * Displays avatar, name, last message, timestamp, and unread badge.
  * Supports both direct chats and group chats with visual differentiation.
  */
-public class ChatListCell extends ListCell<ChatListCell.ChatItem> {
+public class
+ChatListCell extends ListCell<ChatListCell.ChatItem> {
 
     private final HBox container;
     private final StackPane avatarPane;

@@ -3,9 +3,9 @@ package gov.iti.jets.service;
 import gov.iti.jets.dao.UserDao;
 import gov.iti.jets.dao.UserDaoImpl;
 import gov.iti.jets.entity.User;
-import gov.iti.jets.entity.UserStatus;
-import gov.iti.jets.exception.UserNotFoundException;
-import gov.iti.jets.exception.ValidationException;
+import gov.iti.jets.exceptions.DatabaseOperationException;
+import gov.iti.jets.exceptions.UserNotFoundException;
+import gov.iti.jets.exceptions.ValidationException;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -61,9 +61,9 @@ public class UserService {
         try{
             return userDao.addUser(user);
         }catch (SQLException e) {
-            // Handle
+            //throw new DatabaseOperationException(e.getMessage());
+            return null;
         }
-        return null;
     }
 
     public User findUserById(Long id) {
@@ -72,13 +72,12 @@ public class UserService {
             if (userOptional.isPresent()) {
                 return userOptional.get();
             } else {
+//                throw new UserNotFoundException("User with id = " + id + " is not found");
                 return null;
-                //throw new UserNotFoundException("User with id = " + id + " is not found");
             }
         } catch (SQLException e) {
-            // Handle
+            throw new DatabaseOperationException(e.getMessage());
         }
-        return null;
     }
 
     public User findUserByEmail(String email) {
@@ -87,13 +86,12 @@ public class UserService {
             if (userOptional.isPresent()) {
                 return userOptional.get();
             } else {
+//                throw new UserNotFoundException("User with email = " + email + " is not found");
                 return null;
-                //throw new UserNotFoundException("User with email = " + email + " is not found");
             }
         } catch (SQLException e) {
-            // Handle
+            throw new DatabaseOperationException(e.getMessage());
         }
-        return null;
     }
     public User findUserByPhone(String phone) {
         try {
@@ -101,21 +99,19 @@ public class UserService {
             if (userOptional.isPresent()) {
                 return userOptional.get();
             } else {
+//                throw new UserNotFoundException("User with phone = " + phone + " is not found");
                 return null;
-                //throw new UserNotFoundException("User with phone = " + phone + " is not found");
             }
         } catch (SQLException e) {
-            // Handle
+            throw new DatabaseOperationException(e.getMessage());
         }
-        return null;
     }
     public List<User> findAllUsers() {
         try {
             return userDao.findAll();
         } catch (SQLException e) {
-            // Handle
+            throw new DatabaseOperationException(e.getMessage());
         }
-        return null;
     }
 
     public void cleanDB()
