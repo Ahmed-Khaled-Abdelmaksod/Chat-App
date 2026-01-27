@@ -2,7 +2,7 @@ package gov.iti.jets.dao;
 
 import gov.iti.jets.entity.Gender;
 import gov.iti.jets.entity.User;
-import gov.iti.jets.entity.UserStatus;
+import gov.iti.jets.enums.UserStatus;
 import gov.iti.jets.exceptions.DatabaseOperationException;
 import gov.iti.jets.exceptions.EntityAlreadyExistsException;
 import gov.iti.jets.provider.DataSourceProvider;
@@ -46,9 +46,9 @@ public class UserDaoImpl implements UserDao {
                 INSERT INTO users (
                     phone_number, first_name, last_name, email,
                     password_hash, picture, gender, country,
-                    date_of_birth, status
+                    date_of_birth, status, bio
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)
                 """;
 
         try (Connection conn = dataSource.getConnection();
@@ -68,6 +68,8 @@ public class UserDaoImpl implements UserDao {
                             ? Date.valueOf(user.getDateOfBirth())
                             : null);
             stmt.setString(10, user.getStatus().name());
+
+            stmt.setString(11, user.getBio());
 
             int affected = stmt.executeUpdate();
             if (affected == 0) {
@@ -188,6 +190,25 @@ public class UserDaoImpl implements UserDao {
         catch (SQLException e) {
             throw new DatabaseOperationException(
                     "Error updating user status: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public boolean updatePictureUrl(String url, Long id)
+    {
+        String sql = "UPDATE users SET picture = ? WHERE id = ?";
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, url);
+            stmt.setLong(2, id);
+
+            return stmt.executeUpdate() == 1;
+        }
+        catch (SQLException e) {
+            throw new DatabaseOperationException(
+                    "Error updating picture url: " + e.getMessage(), e);
         }
     }
 

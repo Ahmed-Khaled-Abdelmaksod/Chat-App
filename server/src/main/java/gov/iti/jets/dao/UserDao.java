@@ -1,7 +1,7 @@
 package gov.iti.jets.dao;
 
 import gov.iti.jets.entity.User;
-import gov.iti.jets.entity.UserStatus;
+import gov.iti.jets.enums.UserStatus;
 import gov.iti.jets.enums.Gender;
 
 import java.sql.SQLException;
@@ -18,7 +18,9 @@ public interface UserDao {
     boolean update(User user) throws SQLException;
     void clean();
     boolean updateUserStatus(Long userId, UserStatus newStatus);
+    public boolean updatePictureUrl(String url, Long id);
     long getCount() throws SQLException;
     Map<Gender,Long> getGenderCount() throws SQLException;
     Map<String,Long> getCountryCount() throws SQLException;
+
 }

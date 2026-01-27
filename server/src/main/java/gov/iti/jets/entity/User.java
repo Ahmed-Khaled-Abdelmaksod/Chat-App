@@ -1,11 +1,12 @@
 package gov.iti.jets.entity;
 
-import java.io.Serializable;
+import gov.iti.jets.enums.UserStatus;
+
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-public class User implements Serializable {
+public class User {
     private Long id;
     private String firstName;
     private String lastName;

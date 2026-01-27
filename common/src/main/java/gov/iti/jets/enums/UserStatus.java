@@ -1,4 +1,4 @@
-package gov.iti.jets.entity;
+package gov.iti.jets.enums;
 
 import java.io.Serializable;
 

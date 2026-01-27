@@ -8,7 +8,6 @@ module gov.iti.jets.common {
     exports gov.iti.jets.exceptions;
     exports gov.iti.jets.interfaces.admin;
     exports gov.iti.jets.enums;
-    exports gov.iti.jets.entity;
 
     opens gov.iti.jets.interfaces.Authentication;
 }

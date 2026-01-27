@@ -5,9 +5,12 @@ import gov.iti.jets.dto.LoginDto;
 import gov.iti.jets.dto.RegisterDto;
 import gov.iti.jets.entity.Gender;
 import gov.iti.jets.entity.User;
-import gov.iti.jets.entity.UserStatus;
+import gov.iti.jets.enums.UserStatus;
 import gov.iti.jets.exceptions.ValidationException;
+import gov.iti.jets.util.FileUtil;
 import org.mindrot.jbcrypt.BCrypt;
+
+import java.io.IOException;
 
 public class AuthService {
     private static final AuthService instance;
@@ -19,7 +22,7 @@ public class AuthService {
         return instance;
     }
     private final UserService userService = UserService.getInstance();
-    public User register(RegisterDto request){
+    public User register(RegisterDto request) {
 
         if (request.getEmail() == null) {
             throw new ValidationException("Email is required");
@@ -33,14 +36,6 @@ public class AuthService {
             throw new ValidationException("Phone is required");
         }
 
-        if (userService.findUserByPhone(request.getPhoneNumber()) != null) {
-            throw new ValidationException("Phone already exists!");
-        }
-
-        if (userService.findUserByEmail(request.getEmail()) != null) {
-            throw new ValidationException("Email already exists!");
-        }
-
         if(
                 (request.getGender() == null) ||
                     (!request.getGender().equalsIgnoreCase("MALE") &&
@@ -50,13 +45,13 @@ public class AuthService {
             throw new ValidationException("Invalid Gender!");
         }
 
-
         User user = new User();
 
         user.setPhoneNumber(request.getPhoneNumber());
         user.setFirstName(request.getFirstName());
         user.setLastName(request.getLastName());
         user.setEmail(request.getEmail());
+
         String hashedPass = BCrypt.hashpw(request.getPassword(), BCrypt.gensalt());
         user.setPassword(hashedPass);
 
@@ -64,12 +59,28 @@ public class AuthService {
         user.setGender(Gender.valueOf(request.getGender().toUpperCase()));
         user.setStatus(UserStatus.valueOf("ONLINE_AVAILABLE"));
         user.setCountry(request.getCountry());
-
         user.setDateOfBirth(request.getDateOfBirth());
 
-        return userService.addUser(user);
-    }
+        user = userService.addUser(user);
 
+        if(request.getProfilePicture() != null)
+        {
+            String url = null;
+            try {
+                url = FileUtil.saveProfilePicture(request.getProfilePicture());
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+
+            if(url != null) {
+                userService.updatePictureUrl(url, user.getId());
+                user.setPictureUrl(url);
+            }
+        }
+
+
+        return user;
+    }
 
     public User login(LoginDto loginDto) {
 

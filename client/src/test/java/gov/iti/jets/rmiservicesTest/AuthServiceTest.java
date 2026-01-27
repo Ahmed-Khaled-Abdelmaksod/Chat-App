@@ -2,7 +2,7 @@ package gov.iti.jets.rmiservicesTest;
 
 import gov.iti.jets.dto.LoginDto;
 import gov.iti.jets.dto.RegisterDto;
-import gov.iti.jets.entity.User;
+import gov.iti.jets.dto.UserDto;
 import gov.iti.jets.exceptions.AuthenticationException;
 import gov.iti.jets.exceptions.ValidationException;
 import gov.iti.jets.interfaces.Authentication.AuthServiceInt;
@@ -31,7 +31,7 @@ class AuthServiceTest {
 
         RegisterDto dto = validRegisterDto();
 
-        User user = authService.Register(dto);
+        UserDto user = authService.Register(dto);
 
         assertNotNull(user);
         assertNotNull(user.getId());
@@ -75,7 +75,7 @@ class AuthServiceTest {
         login.setPhoneNumber(dto.getPhoneNumber());
         login.setPassword(dto.getPassword());
 
-        User user = authService.Login(login);
+        UserDto user = authService.Login(login);
 
         assertNotNull(user);
         assertEquals(dto.getPhoneNumber(), user.getPhoneNumber());

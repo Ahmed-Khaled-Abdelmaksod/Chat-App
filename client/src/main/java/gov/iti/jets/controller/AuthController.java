@@ -2,7 +2,7 @@ package gov.iti.jets.controller;
 
 import gov.iti.jets.dto.LoginDto;
 import gov.iti.jets.dto.RegisterDto;
-import gov.iti.jets.entity.User;
+import gov.iti.jets.dto.UserDto;
 import gov.iti.jets.exceptions.AuthenticationException;
 import gov.iti.jets.interfaces.Authentication.AuthServiceInt;
 import gov.iti.jets.rmiservices.AuthServiceGetter;
@@ -27,7 +27,6 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.rmi.RemoteException;
-import java.time.LocalDate;
 import java.util.ResourceBundle;
 
 /**
@@ -183,7 +182,7 @@ public class AuthController implements Initializable {
         String password = loginPasswordField.getText();
 
         try {
-            User user = AuthServiceGetter.getAuthService()
+            UserDto user = AuthServiceGetter.getAuthService()
                                 .Login(new LoginDto(phone, password));
 
             if (user != null) {
@@ -254,7 +253,7 @@ public class AuthController implements Initializable {
 
             try {
                 // Call remote service (may throw RemoteException or a remote-wrapped exception)
-                var createdUser = authService.Register(registerDto);
+                UserDto createdUser = authService.Register(registerDto);
 
                 if (createdUser != null) {
                     AlertUtils.showInfo("Registration Successful", "Welcome, " + createdUser.getFirstName());

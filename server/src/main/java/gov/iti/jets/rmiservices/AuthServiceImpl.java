@@ -2,12 +2,17 @@ package gov.iti.jets.rmiservices;
 
 import gov.iti.jets.dto.LoginDto;
 import gov.iti.jets.dto.RegisterDto;
+import gov.iti.jets.dto.UserDto;
 import gov.iti.jets.entity.User;
+import gov.iti.jets.enums.UserStatus;
 import gov.iti.jets.exceptions.ValidationException;
 import gov.iti.jets.interfaces.Authentication.AuthServiceInt;
+import gov.iti.jets.util.FileUtil;
 
+import java.io.IOException;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
+import java.time.LocalDate;
 
 public class AuthServiceImpl extends UnicastRemoteObject implements AuthServiceInt {
 
@@ -15,14 +20,37 @@ public class AuthServiceImpl extends UnicastRemoteObject implements AuthServiceI
     }
 
     @Override
-    public User Register(RegisterDto registerDto) throws RemoteException, ValidationException {
+    public UserDto Register(RegisterDto registerDto) throws RemoteException, ValidationException {
         var auth = gov.iti.jets.service.AuthService.getInstance();
-        return auth.register(registerDto);
+        return MapUserToDto(auth.register(registerDto));
     }
 
     @Override
-    public User Login(LoginDto loginDto) throws RemoteException {
+    public UserDto Login(LoginDto loginDto) throws RemoteException {
         var auth = gov.iti.jets.service.AuthService.getInstance();
-        return auth.login(loginDto);
+        return MapUserToDto(auth.login(loginDto));
+    }
+    private UserDto MapUserToDto(User user)
+    {
+        byte [] image = new byte[0];
+        try{
+            image = FileUtil.loadProfilePicture(user.getPictureUrl()) ;
+        } catch (IOException ex) {
+            ex.printStackTrace();
+        }
+
+        return new UserDto(
+                user.getId(),
+                user.getFirstName(),
+                user.getLastName(),
+                user.getPhoneNumber(),
+                user.getEmail(),
+                image,
+                user.getGender().toString(),
+                user.getDateOfBirth(),
+                user.getCountry(),
+                user.getBio(),
+                user.getStatus()
+        );
     }
 }

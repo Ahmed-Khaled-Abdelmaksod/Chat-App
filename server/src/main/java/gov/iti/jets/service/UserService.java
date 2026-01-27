@@ -4,7 +4,6 @@ import gov.iti.jets.dao.UserDao;
 import gov.iti.jets.dao.UserDaoImpl;
 import gov.iti.jets.entity.User;
 import gov.iti.jets.exceptions.DatabaseOperationException;
-import gov.iti.jets.exceptions.UserNotFoundException;
 import gov.iti.jets.exceptions.ValidationException;
 
 import java.sql.SQLException;
@@ -66,6 +65,10 @@ public class UserService {
         }
     }
 
+    public boolean updatePictureUrl(String url, Long id)
+    {
+        return userDao.updatePictureUrl(url, id);
+    }
     public User findUserById(Long id) {
         try {
             Optional<User> userOptional = userDao.findById(id);
