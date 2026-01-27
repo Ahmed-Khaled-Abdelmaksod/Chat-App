@@ -1,7 +1,9 @@
 package gov.iti.jets.controller;
 
+import gov.iti.jets.dto.ChatDto;
+import gov.iti.jets.model.UserSession;
+import gov.iti.jets.rmiservices.ServiceFactory;
 import gov.iti.jets.controller.cell.ChatListCell;
-import gov.iti.jets.controller.cell.ChatListCell.ChatItem;
 import gov.iti.jets.util.StageCoordinator;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -59,7 +61,7 @@ public class MainDashboardController implements Initializable {
     @FXML
     private TextField searchField;
     @FXML
-    private ListView<ChatItem> chatListView;
+    private ListView<ChatDto> chatListView;
     @FXML
     private VBox contactsPane;
 
@@ -99,27 +101,22 @@ public class MainDashboardController implements Initializable {
         // Apply custom cell factory
         chatListView.setCellFactory(listView -> new ChatListCell());
 
-        // Add mock chat data with rich information
-        chatListView.getItems().addAll(
-                new ChatItem("1", "Ahmed Mohamed", "Hey, how are you doing? 👋", "2:45 PM",
-                        "#5865F2", false, true, "online", 2),
-                new ChatItem("2", "Family Group", "Mom: See you tomorrow!", "1:30 PM",
-                        "#3BA55C", true, false, "offline", 0),
-                new ChatItem("3", "Sara Ahmed", "Thanks for the help 👍", "12:15 PM",
-                        "#ED4245", false, true, "busy", 0),
-                new ChatItem("4", "Work Team", "Meeting scheduled at 3 PM", "11:00 AM",
-                        "#FAA61A", true, false, "offline", 5),
-                new ChatItem("5", "Omar Khaled", "Let's play tonight!", "Yesterday",
-                        "#9B59B6", false, false, "away", 1),
-                new ChatItem("6", "ITI Study Group", "Can someone share notes?", "Yesterday",
-                        "#1ABC9C", true, false, "offline", 12),
-                new ChatItem("7", "Khaled Hassan", "I'll call you later", "Monday",
-                        "#E74C3C", false, false, "offline", 0));
+        // Fetch chats from server
+        try {
+            Long userId = UserSession.getInstance().getUserId();
+            if (userId != null) {
+                ServiceFactory.getInstance().getChatService().getAllChats(userId)
+                        .forEach(chat -> chatListView.getItems().add(chat));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.err.println("Error fetching chats: " + e.getMessage());
+        }
 
         // Handle chat selection
         chatListView.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal != null) {
-                System.out.println("Chat selected: " + newVal.name);
+                System.out.println("Chat selected: " + newVal.getName());
                 // TODO: Load chat conversation
             }
         });

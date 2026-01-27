@@ -17,8 +17,17 @@ import org.kordamp.ikonli.javafx.FontIcon;
  * Displays avatar, name, last message, timestamp, and unread badge.
  * Supports both direct chats and group chats with visual differentiation.
  */
-public class
-ChatListCell extends ListCell<ChatListCell.ChatItem> {
+import gov.iti.jets.dto.ChatDto;
+import gov.iti.jets.enums.UserStatus;
+
+import java.text.SimpleDateFormat;
+
+/**
+ * Custom ListCell for chat list items.
+ * Displays avatar, name, last message, timestamp, and unread badge.
+ * Supports both direct chats and group chats with visual differentiation.
+ */
+public class ChatListCell extends ListCell<ChatDto> {
 
     private final HBox container;
     private final StackPane avatarPane;
@@ -100,67 +109,68 @@ ChatListCell extends ListCell<ChatListCell.ChatItem> {
     }
 
     @Override
-    protected void updateItem(ChatItem item, boolean empty) {
+    protected void updateItem(ChatDto item, boolean empty) {
         super.updateItem(item, empty);
 
         if (empty || item == null) {
             setGraphic(null);
         } else {
-            nameLabel.setText(item.name);
-            messageLabel.setText(item.lastMessage);
-            timeLabel.setText(item.timestamp);
+            nameLabel.setText(item.getName());
+            messageLabel.setText(item.getLastMessage());
 
-            // Set avatar color based on item
-            avatar.setFill(Color.web(item.avatarColor));
+            // Format timestamp
+            if (item.getTimestamp() != null) {
+                SimpleDateFormat sdf = new SimpleDateFormat("h:mm a");
+                timeLabel.setText(sdf.format(item.getTimestamp()));
+            } else {
+                timeLabel.setText("");
+            }
+
+            // Set avatar color (Deterministic generation based on name)
+            String color = "#" + Integer.toHexString(item.getName().hashCode()).substring(0, 6);
+            // Ensure it's a valid hex color, fallback if short
+            if (color.length() < 7)
+                color = "#5865F2";
+            avatar.setFill(Color.web(color));
 
             // Show/hide group badge
-            groupBadge.setVisible(item.isGroup);
+            groupBadge.setVisible(item.isGroup());
 
             // Status dot visibility (hide for groups)
-            statusDot.setVisible(!item.isGroup && item.isOnline);
+            boolean isOnline = item.getUserStatus() == UserStatus.ONLINE_AVAILABLE ||
+                    item.getUserStatus() == UserStatus.ONLINE_BUSY ||
+                    item.getUserStatus() == UserStatus.ONLINE_AWAY;
+
+            statusDot.setVisible(!item.isGroup() && isOnline);
 
             // Update status color
             statusDot.getStyleClass().removeAll("status-online", "status-busy", "status-away", "status-offline");
-            statusDot.getStyleClass().add("status-" + item.status);
-
-            // Unread badge
-            if (item.unreadCount > 0) {
-                unreadBadge.setText(item.unreadCount > 99 ? "99+" : String.valueOf(item.unreadCount));
-                unreadBadge.setVisible(true);
-            } else {
-                unreadBadge.setVisible(false);
+            if (!item.isGroup()) {
+                String statusClass = "status-offline";
+                if (item.getUserStatus() != null) {
+                    switch (item.getUserStatus()) {
+                        case ONLINE_AVAILABLE:
+                            statusClass = "status-online";
+                            break;
+                        case ONLINE_BUSY:
+                            statusClass = "status-busy";
+                            break;
+                        case ONLINE_AWAY:
+                            statusClass = "status-away";
+                            break;
+                        case OFFLINE:
+                        default:
+                            statusClass = "status-offline";
+                            break;
+                    }
+                }
+                statusDot.getStyleClass().add(statusClass);
             }
 
+            // Unread badge (Mocking for now as DTO doesn't have unread count yet)
+            unreadBadge.setVisible(false);
+
             setGraphic(container);
-        }
-    }
-
-    /**
-     * Data class for chat list items.
-     */
-    public static class ChatItem {
-        public final String id;
-        public final String name;
-        public final String lastMessage;
-        public final String timestamp;
-        public final String avatarColor;
-        public final boolean isGroup;
-        public final boolean isOnline;
-        public final String status; // online, busy, away, offline
-        public final int unreadCount;
-
-        public ChatItem(String id, String name, String lastMessage, String timestamp,
-                String avatarColor, boolean isGroup, boolean isOnline,
-                String status, int unreadCount) {
-            this.id = id;
-            this.name = name;
-            this.lastMessage = lastMessage;
-            this.timestamp = timestamp;
-            this.avatarColor = avatarColor;
-            this.isGroup = isGroup;
-            this.isOnline = isOnline;
-            this.status = status;
-            this.unreadCount = unreadCount;
         }
     }
 }

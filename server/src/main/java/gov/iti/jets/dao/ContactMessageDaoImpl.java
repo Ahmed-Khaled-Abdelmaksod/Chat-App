@@ -4,27 +4,24 @@ import gov.iti.jets.entity.ContactMessage;
 import gov.iti.jets.provider.DataSourceProvider;
 
 import javax.sql.DataSource;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.Optional;
 
-public class ContactMessageDaoImpl implements ContactMessageDao{
+public class ContactMessageDaoImpl implements ContactMessageDao {
 
-    /*Singleton*/
+    /* Singleton */
     private static final ContactMessageDao instance;
     static {
         instance = new ContactMessageDaoImpl(DataSourceProvider.getMysqlDataSource());
     }
 
-    public static ContactMessageDao getInstance(){
+    public static ContactMessageDao getInstance() {
         return instance;
     }
 
     private final DataSource dataSource;
 
-    public ContactMessageDaoImpl(DataSource dataSource){
+    public ContactMessageDaoImpl(DataSource dataSource) {
         this.dataSource = dataSource;
     }
 
@@ -42,19 +39,21 @@ public class ContactMessageDaoImpl implements ContactMessageDao{
                 from contact_messages
                 WHERE id=?
                 """;
-        try(Connection conn = dataSource.getConnection()){
+        try (Connection conn = dataSource.getConnection()) {
             PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setLong(1,id);
+            ps.setLong(1, id);
             ResultSet rs = ps.executeQuery();
-            if(rs.next()){
+            if (rs.next()) {
                 ContactMessage contactMessage = new ContactMessage();
                 contactMessage.setId(rs.getLong("id"));
                 contactMessage.setContactChatId(rs.getLong("contact_chat_id"));
                 contactMessage.setSenderId(rs.getLong("sender_id"));
                 contactMessage.setContent(rs.getString("content"));
                 long attachmentId = rs.getLong("attachment_id");
-                if (rs.wasNull()) contactMessage.setAttachmentId(null);
-                else contactMessage.setAttachmentId(attachmentId);
+                if (rs.wasNull())
+                    contactMessage.setAttachmentId(null);
+                else
+                    contactMessage.setAttachmentId(attachmentId);
                 contactMessage.setSentAt(rs.getTimestamp("sent_at"));
                 contactMessage.setSeen(rs.getBoolean("is_seen"));
                 contactMessage.setSeenAt(rs.getTimestamp("seen_at"));
@@ -77,6 +76,42 @@ public class ContactMessageDaoImpl implements ContactMessageDao{
                 seen_at
                 from contact_messages
                 WHERE contact_chat_id = ?
+                """;
+        try (Connection conn = dataSource.getConnection()) {
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setLong(1, id);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                ContactMessage contactMessage = new ContactMessage();
+                contactMessage.setId(rs.getLong("id"));
+                contactMessage.setContactChatId(rs.getLong("contact_chat_id"));
+                contactMessage.setSenderId(rs.getLong("sender_id"));
+                contactMessage.setContent(rs.getString("content"));
+                contactMessage.setAttachmentId(rs.getLong("attachment_id"));
+                contactMessage.setSentAt(rs.getTimestamp("sent_at"));
+                contactMessage.setSeen(rs.getBoolean("is_seen"));
+                contactMessage.setSeenAt(rs.getTimestamp("seen_at"));
+                return Optional.of(contactMessage);
+            }
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public Optional<ContactMessage> findLastMessageByChatId(long id) throws SQLException {
+        String sql = """
+                SELECT id,
+                contact_chat_id,
+                sender_id,
+                content,
+                attachment_id,
+                sent_at,
+                is_seen,
+                seen_at
+                from contact_messages
+                WHERE contact_chat_id = ?
+                ORDER BY sent_at DESC
+                LIMIT 1
                 """;
         try (Connection conn = dataSource.getConnection()) {
             PreparedStatement ps = conn.prepareStatement(sql);
@@ -139,13 +174,51 @@ public class ContactMessageDaoImpl implements ContactMessageDao{
                 SET is_seen = true
                 WHERE id=?
                 """;
-        try(Connection conn = dataSource.getConnection()){
+        try (Connection conn = dataSource.getConnection()) {
             PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setLong(1,messageId);
+            ps.setLong(1, messageId);
             int rowsAffected = ps.executeUpdate();
-            if(rowsAffected > 0) return true;
+            if (rowsAffected > 0)
+                return true;
 
         }
         return false;
+    }
+
+    /**
+     * @note : this save only handle text messages
+     * @param message
+     * @return
+     * @throws SQLException
+     */
+    @Override
+    public boolean save(ContactMessage message) throws SQLException {
+        String sql = """
+                    INSERT INTO contact_messages 
+                    (contact_chat_id, sender_id, content) VALUES (?, ?, ?);
+                    """;
+
+        // Notice the second argument: Statement.RETURN_GENERATED_KEYS
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            pstmt.setLong(1, message.getContactChatId());
+            pstmt.setLong(2, message.getSenderId());
+            pstmt.setString(3, message.getContent());
+
+            int affectedRows = pstmt.executeUpdate();
+
+            if (affectedRows > 0) {
+                // Retrieve the ID generated by MySQL
+                try (ResultSet generatedKeys = pstmt.getGeneratedKeys()) {
+                    if (generatedKeys.next()) {
+                        // Reassign the ID to the object
+                        message.setId(generatedKeys.getLong(1));
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
     }
 }

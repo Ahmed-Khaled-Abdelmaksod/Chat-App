@@ -11,6 +11,7 @@ public class UserSession {
 
     private static UserSession instance;
 
+    private Long userId = 1L;
     private String phoneNumber;
     private String displayName;
     private String email;
@@ -31,8 +32,8 @@ public class UserSession {
         return instance;
     }
 
-
     public void clear() {
+        userId = null;
         phoneNumber = null;
         displayName = null;
         email = null;
@@ -45,9 +46,16 @@ public class UserSession {
     }
 
     public boolean isLoggedIn() {
-        return phoneNumber != null && !phoneNumber.isEmpty();
+        return userId != null && phoneNumber != null && !phoneNumber.isEmpty();
     }
 
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
 
     public String getPhoneNumber() {
         return phoneNumber;

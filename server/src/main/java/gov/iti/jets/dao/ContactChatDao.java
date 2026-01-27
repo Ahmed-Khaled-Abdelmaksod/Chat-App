@@ -9,4 +9,6 @@ public interface ContactChatDao {
     Optional<ContactChat> findById(long chatId) throws SQLException;
 
     Optional<ContactChat> findByParticipant(long userId) throws SQLException;
+
+    java.util.List<ContactChat> findAllByParticipant(long userId) throws SQLException;
 }

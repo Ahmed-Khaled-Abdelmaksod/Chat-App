@@ -9,6 +9,7 @@ import gov.iti.jets.enums.Gender;
 import gov.iti.jets.exceptions.ServerStartException;
 import gov.iti.jets.exceptions.ServerStopException;
 import gov.iti.jets.interfaces.admin.AdminServiceInt;
+import gov.iti.jets.util.OnlineUserManager;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
@@ -35,7 +36,7 @@ public class AdminServiceImpl extends UnicastRemoteObject implements AdminServic
 
     @Override
     public long getAllOnlineUsersCount() throws RemoteException {
-        return 0;
+        return OnlineUserManager.getInstance().getOnlineUsersCount();
     }
 
     @Override
