@@ -40,6 +40,7 @@ public class App
                     }
             );
             System.out.println();
+            System.out.println("online users : " + adminService.getAllOnlineUsersCount());
         } catch (RemoteException e) {
             System.out.println("Error in service");
         }
