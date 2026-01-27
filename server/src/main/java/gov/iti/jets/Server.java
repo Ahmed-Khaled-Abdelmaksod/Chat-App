@@ -1,6 +1,7 @@
 package gov.iti.jets;
 
 import gov.iti.jets.exceptions.ServerStopException;
+import gov.iti.jets.interfaces.ConversationService;
 import gov.iti.jets.rmiservices.AdminServiceImpl;
 
 import java.rmi.NoSuchObjectException;
@@ -14,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import gov.iti.jets.exceptions.ServerStartException;
+import gov.iti.jets.rmiservices.ChatServiceImpl;
 import gov.iti.jets.rmiservices.ConversationServiceImpl;
 import gov.iti.jets.rmiservices.AuthServiceImpl;
 

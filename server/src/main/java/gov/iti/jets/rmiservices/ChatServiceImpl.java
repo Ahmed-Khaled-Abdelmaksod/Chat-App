@@ -119,7 +119,7 @@ public class ChatServiceImpl extends UnicastRemoteObject implements ChatServiceI
         return chatDtos;
     }
 
-    private UserStatus mapUserStatus(gov.iti.jets.entity.UserStatus entityStatus) {
+    private UserStatus mapUserStatus(gov.iti.jets.enums.UserStatus entityStatus) {
         if (entityStatus == null)
             return UserStatus.OFFLINE;
         switch (entityStatus) {
