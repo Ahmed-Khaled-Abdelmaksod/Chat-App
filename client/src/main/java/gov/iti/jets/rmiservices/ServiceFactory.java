@@ -67,4 +67,5 @@ public class ServiceFactory {
 
     // TODO: Add getters for other services (e.g., AuthService, AdminService) here.
     // public LoginServiceInt getLoginService() { ... }
+
 }

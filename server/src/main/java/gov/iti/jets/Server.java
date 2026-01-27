@@ -1,6 +1,7 @@
 package gov.iti.jets;
 
 import gov.iti.jets.exceptions.ServerStopException;
+import gov.iti.jets.interfaces.ConversationService;
 import gov.iti.jets.rmiservices.AdminServiceImpl;
 import gov.iti.jets.rmiservices.ChatServiceImpl;
 
@@ -15,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import gov.iti.jets.exceptions.ServerStartException;
+import gov.iti.jets.rmiservices.ConversationServiceImpl;
 
 public class Server {
     private final static Server server;
@@ -60,15 +62,18 @@ public class Server {
         Registry registry = null;
         // TODO create objects from rmi services
         //TODO  add them to servicesList
+        ConversationService conversationService = null;
 
         try {
             registry = LocateRegistry.createRegistry(serverPort);
+            conversationService = new ConversationServiceImpl();
             if(adminFlag) {
                 servicesList.add(adminService);
                 servicesList.add(chatService);
 
                 adminFlag = false;
             }
+            servicesList.add(conversationService);
             System.out.println("Registery created on port " + serverPort);
         }catch (RemoteException e) {
             System.out.println("Can't create the registery");
@@ -82,6 +87,7 @@ public class Server {
         try {
             registry.rebind("AdminService",adminService);
             registry.rebind("ChatService", chatService);
+            registry.rebind("ConversationService",conversationService);
         } catch (RemoteException e) {
             e.printStackTrace();
         }
