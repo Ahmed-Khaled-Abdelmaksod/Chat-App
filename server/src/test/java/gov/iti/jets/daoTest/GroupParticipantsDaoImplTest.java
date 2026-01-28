@@ -2,7 +2,6 @@ package gov.iti.jets.daoTest;
 
 import gov.iti.jets.dao.GroupParticipantsDao;
 import gov.iti.jets.dao.GroupParticipantsDaoImpl;
-import gov.iti.jets.entity.GroupChats;
 import gov.iti.jets.entity.GroupParticipant;
 import gov.iti.jets.entity.GroupParticipantRole;
 import org.junit.jupiter.api.BeforeAll;

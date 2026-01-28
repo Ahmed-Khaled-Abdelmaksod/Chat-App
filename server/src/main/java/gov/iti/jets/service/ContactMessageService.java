@@ -3,10 +3,8 @@ package gov.iti.jets.service;
 import gov.iti.jets.dao.ContactMessageDao;
 import gov.iti.jets.dao.ContactMessageDaoImpl;
 import gov.iti.jets.entity.ContactMessage;
-import gov.iti.jets.exception.ContactMessageNotFoundException;
-import gov.iti.jets.provider.DataSourceProvider;
+import gov.iti.jets.exceptions.ContactMessageNotFoundException;
 
-import javax.sql.DataSource;
 import java.sql.SQLException;
 import java.util.Optional;
 

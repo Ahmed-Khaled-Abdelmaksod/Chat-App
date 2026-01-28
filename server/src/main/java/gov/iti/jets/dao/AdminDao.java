@@ -1,7 +1,6 @@
 package gov.iti.jets.dao;
 
 import gov.iti.jets.entity.Admin;
-import gov.iti.jets.entity.Gender;
 
 import java.util.List;
 import java.util.Optional;

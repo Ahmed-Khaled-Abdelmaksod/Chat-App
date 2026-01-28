@@ -2,8 +2,8 @@ package gov.iti.jets.service;
 
 import gov.iti.jets.dao.AdminDaoImpl;
 import gov.iti.jets.entity.Admin;
-import gov.iti.jets.exception.EntityNotFoundException;
-import gov.iti.jets.exception.InvalidEntityException;
+import gov.iti.jets.exceptions.EntityNotFoundException;
+import gov.iti.jets.exceptions.InvalidEntityException;
 
 import java.util.List;
 import java.util.Objects;

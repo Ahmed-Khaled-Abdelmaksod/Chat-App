@@ -1,0 +1,66 @@
+package gov.iti.jets.dto;
+
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+public class BaseMessageDto implements Serializable {
+    protected Long senderId;
+    protected String senderPhone;
+    protected String content;
+    protected LocalDateTime sentAt;
+    public BaseMessageDto() {
+        senderId = -1L;
+        senderPhone = "";
+        content = "";
+        sentAt = null;
+    }
+    public BaseMessageDto(Long senderId, String senderPhone, String content, LocalDateTime sentAt) {
+
+        this.senderId = senderId;
+        this.senderPhone = senderPhone;
+        this.content = content;
+        this.sentAt = sentAt;
+    }
+
+    public Long getSenderId() {
+        return senderId;
+    }
+
+    public void setSenderId(Long senderId) {
+        this.senderId = senderId;
+    }
+
+    public String getSenderPhone() {
+        return senderPhone;
+    }
+
+    public void setSenderPhone(String senderPhone) {
+        this.senderPhone = senderPhone;
+    }
+
+    public String getContent() {
+        return content;
+    }
+
+    public void setContent(String content) {
+        this.content = content;
+    }
+
+    public LocalDateTime getSentAt() {
+        return sentAt;
+    }
+
+    public void setSentAt(LocalDateTime sentAt) {
+        this.sentAt = sentAt;
+    }
+
+    @Override
+    public String toString() {
+        return "BaseMessageDto{" +
+                "senderId=" + senderId +
+                ", senderPhone='" + senderPhone + '\'' +
+                ", content='" + content + '\'' +
+                ", sentAt=" + sentAt +
+                '}';
+    }
+}

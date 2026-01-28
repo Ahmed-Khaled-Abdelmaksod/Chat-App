@@ -11,5 +11,7 @@ public interface GroupMessageDao {
 
     List<GroupMessage> findByGroupId(long groupId) throws SQLException;
 
+    Optional<GroupMessage> findLastMessageByGroupId(long groupId) throws SQLException;
+
     Optional<GroupMessage> findById(long id) throws SQLException;
 }

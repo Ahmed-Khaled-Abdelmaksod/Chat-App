@@ -2,8 +2,8 @@ package gov.iti.jets.service;
 
 import gov.iti.jets.dao.AnnouncementDaoImpl;
 import gov.iti.jets.entity.Announcement;
-import gov.iti.jets.exception.EntityNotFoundException;
-import gov.iti.jets.exception.InvalidEntityException;
+import gov.iti.jets.exceptions.EntityNotFoundException;
+import gov.iti.jets.exceptions.InvalidEntityException;
 
 import java.time.LocalDateTime;
 import java.util.List;

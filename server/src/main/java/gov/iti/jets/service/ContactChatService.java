@@ -4,9 +4,8 @@ package gov.iti.jets.service;
 import gov.iti.jets.dao.ContactChatDao;
 import gov.iti.jets.dao.ContactChatDaoImpl;
 import gov.iti.jets.entity.ContactChat;
-import gov.iti.jets.exception.ContactChatNotFoundException;
+import gov.iti.jets.exceptions.ContactChatNotFoundException;
 
-import javax.swing.text.html.Option;
 import java.sql.SQLException;
 import java.util.Optional;
 

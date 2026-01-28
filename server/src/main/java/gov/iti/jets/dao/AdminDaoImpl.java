@@ -3,7 +3,7 @@ package gov.iti.jets.dao;
 import gov.iti.jets.entity.Admin;
 import gov.iti.jets.entity.Gender;
 import gov.iti.jets.provider.DataSourceProvider;
-import gov.iti.jets.exception.*;
+import gov.iti.jets.exceptions.*;
 
 import javax.sql.DataSource;
 import java.sql.*;
@@ -275,7 +275,7 @@ public class AdminDaoImpl implements AdminDao{
              Statement stmt = conn.createStatement();){
             int rowsAffected = stmt.executeUpdate(sql);
         } catch (SQLException e) {
-            throw new DatabaseOperationException("Error counting admins: " + e.getMessage(), e);
+            throw new DatabaseOperationException("Error deleting admins: " + e.getMessage(), e);
         }
     }
 }

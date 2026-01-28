@@ -1,5 +1,13 @@
 package gov.iti.jets.controller;
 
+import gov.iti.jets.dto.LoginDto;
+import gov.iti.jets.dto.RegisterDto;
+import gov.iti.jets.dto.UserDto;
+import gov.iti.jets.exceptions.AuthenticationException;
+import gov.iti.jets.interfaces.Authentication.AuthServiceInt;
+import gov.iti.jets.rmiservices.AuthServiceGetter;
+import gov.iti.jets.util.AlertUtils;
+import gov.iti.jets.util.ImageUtils;
 import gov.iti.jets.util.StageCoordinator;
 
 import javafx.fxml.FXML;
@@ -18,6 +26,7 @@ import javafx.stage.Stage;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
+import java.rmi.RemoteException;
 import java.util.ResourceBundle;
 
 /**
@@ -167,23 +176,100 @@ public class AuthController implements Initializable {
     @FXML
     private void handleLogin() {
         boolean isValid = validateLoginFields();
+        if (!isValid) return;
 
-        if (isValid) {
-            System.out.println("Login attempt with phone: " + loginPhoneField.getText());
-            // Navigate to main dashboard (for UI testing)
-            // TODO: Replace with actual server authentication
-            StageCoordinator.getInstance().switchToView(StageCoordinator.MAIN_CHAT_VIEW);
+        String phone = loginPhoneField.getText().trim();
+        String password = loginPasswordField.getText();
+
+        try {
+            UserDto user = AuthServiceGetter.getAuthService()
+                                .Login(new LoginDto(phone, password));
+
+            if (user != null) {
+                showInfoAlert("Login Successful", "Welcome back!");
+                StageCoordinator.getInstance()
+                        .switchToView(StageCoordinator.MAIN_CHAT_VIEW);
+            } else {
+                showError(loginPasswordField, loginPasswordError,
+                        "Invalid phone or password");
+            }
+        }
+        catch (AuthenticationException e) {
+            showError(loginPasswordField, loginPasswordError,
+                    "Invalid phone or password");
+        }
+        catch (Exception e) {
+            e.printStackTrace();
+            showInfoAlert("Server Error",
+                    "Unable to connect to server. Please try again later.");
         }
     }
+
 
     @FXML
     private void handleRegister() {
         boolean isValid = validateRegisterFields();
 
         if (isValid) {
-            System.out.println("Registration attempt for: " + displayNameField.getText());
-            // TODO: Implement actual registration logic with server
-            showInfoAlert("Registration Clicked", "Registration functionality will be implemented later.");
+
+            String displayName = displayNameField.getText().trim();
+            String firstName = displayName;
+            String lastName = "";
+            int idx = displayName.indexOf(' ');
+            if (idx > 0) {
+                firstName = displayName.substring(0, idx).trim();
+                lastName = displayName.substring(idx + 1).trim();
+            }
+
+            byte[] profileBytes = null;
+            if (selectedProfilePicture != null) {
+                try {
+                    profileBytes = ImageUtils.fileToBytes(selectedProfilePicture);
+                } catch (IOException e) {
+                    e.printStackTrace();
+                    AlertUtils.showError("Image Error", "Failed to read selected profile picture.");
+                    return;
+                }
+            }
+
+            RegisterDto registerDto = new RegisterDto(
+                    registerPhoneField.getText(),
+                    firstName,
+                    lastName,
+                    emailField.getText(),
+                    registerPasswordField.getText(),
+                    genderCombo.getValue().toString(),
+                    countryCombo.getValue().toString(),
+                    dobPicker.getValue(),
+                    bioField.getText(),
+                    profileBytes
+            );
+
+            AuthServiceInt authService = AuthServiceGetter.getAuthService();
+            if (authService == null) {
+                AlertUtils.showError("Server Error", "Cannot reach Auth service. Is the server running?");
+                return;
+            }
+
+            try {
+                // Call remote service (may throw RemoteException or a remote-wrapped exception)
+                UserDto createdUser = authService.Register(registerDto);
+
+                if (createdUser != null) {
+                    AlertUtils.showInfo("Registration Successful", "Welcome, " + createdUser.getFirstName());
+                    // Navigate to main view
+                    StageCoordinator.getInstance().switchToView(StageCoordinator.MAIN_CHAT_VIEW);
+                } else {
+                    AlertUtils.showError("Registration Failed", "Server returned null user.");
+                }
+            } catch (RemoteException re) {
+                re.printStackTrace();
+                AlertUtils.showError("Network Error", "Failed to communicate with server: " + re.getMessage());
+            } catch (Exception ex) {
+                // Could be ValidationException thrown from server, wrapped or rethrown. Show message.
+                ex.printStackTrace();
+                AlertUtils.showError("Registration Error", ex.getMessage() == null ? "Unknown error" : ex.getMessage());
+            }
         }
     }
 

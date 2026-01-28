@@ -1,4 +1,4 @@
-package gov.iti.jets.exception;
+package gov.iti.jets.exceptions;
 
 public class DatabaseOperationException extends RuntimeException {
     public DatabaseOperationException(String message) {

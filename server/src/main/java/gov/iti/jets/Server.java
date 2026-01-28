@@ -1,6 +1,7 @@
 package gov.iti.jets;
 
 import gov.iti.jets.exceptions.ServerStopException;
+import gov.iti.jets.interfaces.ConversationService;
 import gov.iti.jets.rmiservices.AdminServiceImpl;
 
 import java.rmi.NoSuchObjectException;
@@ -15,6 +16,9 @@ import java.util.Arrays;
 import java.util.List;
 import gov.iti.jets.exceptions.ServerStartException;
 import gov.iti.jets.rmiservices.ContactServiceImpl;
+import gov.iti.jets.rmiservices.ChatServiceImpl;
+import gov.iti.jets.rmiservices.ConversationServiceImpl;
+import gov.iti.jets.rmiservices.AuthServiceImpl;
 
 public class Server {
     private final static Server server;
@@ -24,6 +28,8 @@ public class Server {
     private boolean adminFlag = true;
     private AdminServiceImpl adminService;
     private ContactServiceImpl contactService;
+    private AuthServiceImpl authService;
+    private ChatServiceImpl chatService;
 
     static {
         Server server1;
@@ -40,6 +46,8 @@ public class Server {
         serverStatus = false;
         adminService = new AdminServiceImpl();
         contactService = new ContactServiceImpl();
+        chatService = new ChatServiceImpl();
+        authService = new AuthServiceImpl();
     }
 
     public void startServer() throws ServerStartException{
@@ -60,15 +68,21 @@ public class Server {
         Registry registry = null;
         // TODO create objects from rmi services
         //TODO  add them to servicesList
+        ConversationService conversationService = null;
 
         try {
             registry = LocateRegistry.createRegistry(serverPort);
+            conversationService = new ConversationServiceImpl();
             if(adminFlag) {
                 servicesList.add(adminService);
+                servicesList.add(chatService);
                 servicesList.add(contactService);
 
                 adminFlag = false;
             }
+            servicesList.add(authService);
+
+            servicesList.add(conversationService);
             System.out.println("Registery created on port " + serverPort);
         }catch (RemoteException e) {
             System.out.println("Can't create the registery");
@@ -83,6 +97,9 @@ public class Server {
             registry.rebind("AdminService",adminService);
             registry.rebind("ContactService",contactService);
 
+            registry.rebind("AuthService",authService);
+            registry.rebind("ChatService", chatService);
+            registry.rebind("ConversationService",conversationService);
         } catch (RemoteException e) {
             e.printStackTrace();
         }
