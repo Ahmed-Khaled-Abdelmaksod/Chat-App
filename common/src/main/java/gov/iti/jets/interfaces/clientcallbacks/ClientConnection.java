@@ -7,5 +7,4 @@ import java.rmi.RemoteException;
 
 public interface ClientConnection extends Remote {
     void receivePrivateMessage(PrivateMessageDto messageDto) throws RemoteException;
-
 }

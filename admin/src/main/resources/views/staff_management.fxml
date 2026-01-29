@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Use StackPane to center content if needed, though VBox alignment also works -->
+<StackPane styleClass="root-scroll-pane" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="gov.iti.jets.ui.controllers.StaffManagementController">
+    <children>
+        <VBox alignment="CENTER" spacing="20.0" styleClass="main-container">
+            <padding>
+                <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
+            </padding>
+            <children>
+                <!-- Header -->
+                <HBox alignment="CENTER_LEFT" maxWidth="800" styleClass="header">
+                    <children>
+                        <VBox>
+                            <Label styleClass="app-title" text="Staff Management" />
+                            <Label styleClass="app-subtitle" text="Create new admin accounts" />
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button onAction="#handleBack" styleClass="btn-danger" text="Back to Dashboard" />
+                    </children>
+                </HBox>
+
+                <!-- Form Card -->
+                <VBox maxWidth="800" styleClass="card">
+                    <padding>
+                        <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
+                    </padding>
+                    <children>
+                        <Label styleClass="section-title" text="New Staff Details" />
+                        <Region prefHeight="20.0" />
+
+                        <GridPane hgap="20.0" vgap="15.0">
+                            <!-- Column 1 -->
+                            <VBox spacing="5.0" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                <Label styleClass="field-label" text="First Name" />
+                                <TextField fx:id="firstNameField" promptText="First Name" styleClass="text-field-custom" />
+                            </VBox>
+
+                            <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                <Label styleClass="field-label" text="Last Name" />
+                                <TextField fx:id="lastNameField" promptText="Last Name" styleClass="text-field-custom" />
+                            </VBox>
+
+                            <VBox spacing="5.0" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                <Label styleClass="field-label" text="Phone Number" />
+                                <TextField fx:id="phoneField" promptText="Phone Number" styleClass="text-field-custom" />
+                            </VBox>
+
+                            <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                <Label styleClass="field-label" text="Email Address" />
+                                <TextField fx:id="emailField" promptText="Email" styleClass="text-field-custom" />
+                            </VBox>
+
+                            <VBox spacing="5.0" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                                <Label styleClass="field-label" text="Date of Birth" />
+                                <DatePicker fx:id="dobPicker" maxWidth="1.7976931348623157E308" styleClass="text-field-custom" />
+                            </VBox>
+
+                            <VBox spacing="5.0" GridPane.columnIndex="0" GridPane.rowIndex="3">
+                                <Label styleClass="field-label" text="Country" />
+                                <TextField fx:id="countryField" promptText="Country" styleClass="text-field-custom" />
+                            </VBox>
+
+                            <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                                <Label styleClass="field-label" text="Gender" />
+                                <ComboBox fx:id="genderCombo" maxWidth="1.7976931348623157E308" styleClass="text-field-custom" />
+                            </VBox>
+
+                            <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                                <Label styleClass="field-label" text="Role" />
+                                <ComboBox fx:id="roleCombo" maxWidth="1.7976931348623157E308" styleClass="text-field-custom" />
+                            </VBox>
+
+                        </GridPane>
+
+                        <Region prefHeight="30.0" />
+                        <HBox alignment="CENTER_RIGHT" spacing="15.0">
+                            <Button onAction="#handleClear" styleClass="btn-danger" text="Clear Form" />
+                            <Button onAction="#handleCreate" styleClass="btn-primary" text="Create Account" />
+                        </HBox>
+                    </children>
+                </VBox>
+            </children>
+        </VBox>
+    </children>
+</StackPane>
