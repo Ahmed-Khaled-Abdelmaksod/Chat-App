@@ -1,5 +1,7 @@
 package gov.iti.jets.dto;
 
+import gov.iti.jets.enums.UserStatus;
+
 import java.io.Serializable;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
@@ -12,18 +14,20 @@ public class ContactDto implements Serializable{
     private String picture;         // URL or base64 for profile pic
     private String phone;
     private Timestamp addedAt;      // when added as contact
+    private UserStatus status;
 
     public ContactDto(){
 
     }
 
-    public ContactDto(long contactId, String category, String displayName, String email, String picture, String phone) {
+    public ContactDto(long contactId, String category, String displayName, String email, String picture, String phone, UserStatus status) {
         this.contactId = contactId;
         this.category = category;
         this.displayName = displayName;
         this.email = email;
         this.picture = picture;
         this.phone = phone;
+        this.status = status;
         addedAt = Timestamp.valueOf(LocalDateTime.now());
     }
 
@@ -73,6 +77,10 @@ public class ContactDto implements Serializable{
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public UserStatus getStatus() {
+        return status;
     }
 
     public Timestamp getAddedAt() {
