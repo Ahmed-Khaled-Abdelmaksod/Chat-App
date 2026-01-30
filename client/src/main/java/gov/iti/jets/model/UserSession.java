@@ -1,5 +1,6 @@
 package gov.iti.jets.model;
 
+import gov.iti.jets.dto.UserDto;
 import java.io.File;
 import java.time.LocalDate;
 
@@ -11,7 +12,7 @@ public class UserSession {
 
     private static UserSession instance;
 
-    private Long userId = 1L;
+    private Long userId;
     private String phoneNumber;
     private String displayName;
     private String email;
@@ -30,6 +31,22 @@ public class UserSession {
             instance = new UserSession();
         }
         return instance;
+    }
+
+    public void setUserSessionFromUserDto(UserDto user) {
+        if (user == null)
+            return;
+        this.userId = user.getId();
+        this.phoneNumber = user.getPhoneNumber();
+        this.displayName = user.getFirstName() +
+                (user.getLastName() != null ? " " + user.getLastName() : "");
+        this.email = user.getEmail();
+        this.bio = user.getBio();
+        this.gender = user.getGender();
+        this.country = user.getCountry();
+        this.dateOfBirth = user.getDateOfBirth();
+        this.status = user.getStatus() != null ? user.getStatus().name() : null;
+        // TODO photo
     }
 
     public void clear() {
