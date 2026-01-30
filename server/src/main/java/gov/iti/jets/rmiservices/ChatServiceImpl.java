@@ -9,6 +9,9 @@ import gov.iti.jets.entity.GroupParticipant;
 import gov.iti.jets.entity.User;
 import gov.iti.jets.interfaces.ChatServiceInt;
 import gov.iti.jets.enums.UserStatus;
+import gov.iti.jets.mapper.ContactMessageMapper;
+import gov.iti.jets.service.ContactMessageService;
+import gov.iti.jets.dto.PrivateMessageDto;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
@@ -117,6 +120,50 @@ public class ChatServiceImpl extends UnicastRemoteObject implements ChatServiceI
         }
 
         return chatDtos;
+    }
+
+    @Override
+    public List<PrivateMessageDto> getMessagesByChatId(long chatId, long requesterId) throws RemoteException {
+        List<PrivateMessageDto> messageDtos = new ArrayList<>();
+
+        try {
+            // Get the chat to find both participants
+            Optional<ContactChat> chatOpt = contactChatDao.findById(chatId);
+            if (chatOpt.isEmpty()) {
+                throw new RemoteException("Chat not found: " + chatId);
+            }
+            ContactChat chat = chatOpt.get();
+
+            // Get phone numbers for both participants
+            long otherUserId = (chat.getFirstUserId() == requesterId)
+                    ? chat.getSecondUserId()
+                    : chat.getFirstUserId();
+
+            Optional<User> requesterOpt = userDao.findById(requesterId);
+            Optional<User> otherOpt = userDao.findById(otherUserId);
+
+            String requesterPhone = requesterOpt.map(User::getPhoneNumber).orElse("");
+            String otherPhone = otherOpt.map(User::getPhoneNumber).orElse("");
+
+            // Get all messages for this chat
+            List<ContactMessage> messages = ContactMessageService.getInstance()
+                    .findAllByChatId(chatId);
+
+            // Map each message to DTO
+            for (ContactMessage msg : messages) {
+                String senderPhone = (msg.getSenderId() == requesterId) ? requesterPhone : otherPhone;
+                String receiverPhone = (msg.getSenderId() == requesterId) ? otherPhone : requesterPhone;
+
+                PrivateMessageDto dto = ContactMessageMapper.toDto(msg, senderPhone, receiverPhone);
+                dto.setMessageId(msg.getId());
+                messageDtos.add(dto);
+            }
+
+        } catch (SQLException e) {
+            throw new RemoteException("Database error fetching messages", e);
+        }
+
+        return messageDtos;
     }
 
     private UserStatus mapUserStatus(gov.iti.jets.enums.UserStatus entityStatus) {
