@@ -13,7 +13,7 @@ public class UserSession {
 
     private static UserSession instance;
 
-    private Long userId = 1L;
+    private Long userId;
     private String phoneNumber;
     private String displayName;
     private String email;

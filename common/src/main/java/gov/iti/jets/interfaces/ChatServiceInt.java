@@ -10,4 +10,6 @@ public interface ChatServiceInt extends Remote {
     List<ChatDto> getAllChats(long userId) throws RemoteException;
 
     List<PrivateMessageDto> getMessagesByChatId(long chatId, long requesterId) throws RemoteException;
+
+    ChatDto getOrCreateChat(long userId, long contactId) throws RemoteException;
 }
