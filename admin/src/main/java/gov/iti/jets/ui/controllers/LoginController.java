@@ -9,6 +9,7 @@ import gov.iti.jets.interfaces.admin.AdminAuthServiceInt;
 import gov.iti.jets.rmiservices.AdminAuthServiceGetter;
 import gov.iti.jets.ui.helpers.AdminSession;
 import gov.iti.jets.ui.helpers.ServerStageCoordinator;
+import gov.iti.jets.ui.mappers.AdminSessionMapper;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
@@ -36,14 +37,12 @@ public class LoginController {
             if (validateInputs()) {
                 AdminLoginResultDto adminLoginResultDto = adminAuthService.login(loginDto);
                 if (adminLoginResultDto.getLoginStatus() == LoginStatus.ACCESSGRANT) {
-                    setAdminSessionData(adminLoginResultDto);
+                    AdminSessionMapper.setAdminSessionData(adminLoginResultDto.getAdminDto());
                     if(adminLoginResultDto.isFirstLogin()) {
                         ServerStageCoordinator.getInstance().switchToResetPassword();
                     }else {
                         ServerStageCoordinator.getInstance().switchToDashboard();
                     }
-                } else if (adminLoginResultDto.getLoginStatus() == LoginStatus.USERNOTFOUND) {
-                    showError("Admin not found");
                 } else {
                     showError("Invalid phone number or password.");
                 }
@@ -87,16 +86,6 @@ public class LoginController {
             return false;
         }
 
-        // Must have 1 Uppercase, 1 Number, and min 8 characters
-        String passwordRegex = "^(?=.*[A-Z])(?=.*\\d).{8,}$";
-        if (!password.matches(passwordRegex)) {
-            showErrorPopup("Security Restriction",
-                    "Password must contain:\n" +
-                            "- At least 8 characters\n" +
-                            "- At least one uppercase letter\n" +
-                            "- At least one numeric digit");
-            return false;
-        }
 
         return true;
     }
@@ -113,13 +102,6 @@ public class LoginController {
 
         alert.showAndWait(); // Pauses execution until admin clicks 'OK'
     }
-    private void setAdminSessionData(AdminLoginResultDto adminLoginResultDto) {
-        AdminSession adminSession = AdminSession.getInstance();
-        adminSession.setRole(adminLoginResultDto.getAdminDto().getRole());
-        adminSession.setFirstName(adminLoginResultDto.getAdminDto().getFirstName());
-        adminSession.setLastName(adminLoginResultDto.getAdminDto().getLastName());
-        adminSession.setPhoneNumber(adminLoginResultDto.getAdminDto().getPhoneNumber());
-        adminSession.setUserId(adminLoginResultDto.getAdminDto().getAdminId());
-    }
+
 }
 

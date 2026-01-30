@@ -31,7 +31,7 @@ public class App extends Application {
         AdminAuthServiceInt adminAuthService = AdminAuthServiceGetter.getAdminAuthService();
         AdminDto adminDto = new AdminDto(1L,"01112872037","Ahmed","Khaled","aaa@email.com",null, Gender.MALE,"Egypt", LocalDate.now(), AdminStatus.PENDING, LocalDateTime.now(), AdminRole.ADMIN);
         try {
-            adminAuthService.register(adminDto);
+           // adminAuthService.register(adminDto);
 //            AdminLoginResultDto adminLoginResultDto = adminAuthService.login(new LoginDto("01112872037","ahmed123"));
 //            System.out.println("Admin login status : " + adminLoginResultDto.getLoginStatus());
 //            System.out.println("is first login : " + adminLoginResultDto.isFirstLogin());
@@ -42,6 +42,7 @@ public class App extends Application {
 //            }else {
 //                System.out.println("pass not changed");
 //            }
+            throw new RemoteException();
         }catch (RemoteException e) {
             System.err.println("Server Connection Error");
         }

@@ -1,7 +1,22 @@
 package gov.iti.jets.ui.helpers;
 
 import gov.iti.jets.enums.AdminRole;
+import gov.iti.jets.enums.Gender;
 
+/*
+ private long adminId;
+    private String phoneNumber;
+    private String firstName;
+    private String lastName;
+    private String email;
+    private byte[] picture;
+    private Gender gender;
+    private String country;
+    private LocalDate dateOfBirth;
+    private AdminStatus status;
+    private LocalDateTime createdAT;
+    private AdminRole role;
+ */
 public class AdminSession {
     private static AdminSession instance;
 
@@ -10,6 +25,8 @@ public class AdminSession {
     private String firstName;
     private String lastName;
     private AdminRole role; // "Admin" or "Super Admin"
+    private String email;
+    private byte[] picture;
 
     private AdminSession() {
     }
@@ -83,5 +100,21 @@ public class AdminSession {
 
     public void setRole(AdminRole role) {
         this.role = role;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public byte[] getPicture() {
+        return picture;
+    }
+
+    public void setPicture(byte[] picture) {
+        this.picture = picture;
     }
 }
