@@ -180,4 +180,49 @@ public class ChatServiceImpl extends UnicastRemoteObject implements ChatServiceI
                 return UserStatus.OFFLINE;
         }
     }
+
+    @Override
+    public ChatDto getOrCreateChat(long userId, long contactId) throws RemoteException {
+        try {
+            // Find existing chat between these two users
+            Optional<ContactChat> existingChat = contactChatDao.findByBothUsers(userId, contactId);
+
+            ContactChat chat;
+            if (existingChat.isPresent()) {
+                chat = existingChat.get();
+            } else {
+                // Create new chat
+                chat = contactChatDao.create(userId, contactId);
+            }
+
+            // Get contact user info to build ChatDto
+            Optional<User> contactOpt = userDao.findById(contactId);
+            if (contactOpt.isEmpty()) {
+                throw new RemoteException("Contact user not found: " + contactId);
+            }
+            User contact = contactOpt.get();
+
+            // Build ChatDto
+            ChatDto dto = new ChatDto();
+            dto.setChatId(chat.getContactChatId());
+            dto.setName(contact.getFirstName() + " " + contact.getLastName());
+            dto.setImage(contact.getPictureUrl());
+            dto.setGroup(false);
+            dto.setTimestamp(chat.getCreatedAt());
+            dto.setStatus(contact.getBio());
+            dto.setUserStatus(mapUserStatus(contact.getStatus()));
+
+            // Get last message if any
+            Optional<ContactMessage> lastMsgOpt = contactMessageDao.findLastMessageByChatId(chat.getContactChatId());
+            if (lastMsgOpt.isPresent()) {
+                dto.setLastMessage(lastMsgOpt.get().getContent());
+            } else {
+                dto.setLastMessage("No messages yet");
+            }
+
+            return dto;
+        } catch (SQLException e) {
+            throw new RemoteException("Database error getting or creating chat", e);
+        }
+    }
 }
