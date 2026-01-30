@@ -1,5 +1,6 @@
 package gov.iti.jets.model;
 
+import gov.iti.jets.dto.ChatDto;
 import gov.iti.jets.dto.UserDto;
 import java.io.File;
 import java.time.LocalDate;
@@ -22,6 +23,7 @@ public class UserSession {
     private LocalDate dateOfBirth;
     private File profilePicture;
     private String status;
+    private ChatDto pendingChatToOpen; // Used to pass chat between views
 
     private UserSession() {
     }
@@ -60,6 +62,7 @@ public class UserSession {
         dateOfBirth = null;
         profilePicture = null;
         status = null;
+        pendingChatToOpen = null;
     }
 
     public boolean isLoggedIn() {
@@ -144,5 +147,19 @@ public class UserSession {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public ChatDto getPendingChatToOpen() {
+        return pendingChatToOpen;
+    }
+
+    public void setPendingChatToOpen(ChatDto chat) {
+        this.pendingChatToOpen = chat;
+    }
+
+    public ChatDto consumePendingChat() {
+        ChatDto chat = pendingChatToOpen;
+        pendingChatToOpen = null;
+        return chat;
     }
 }
