@@ -278,4 +278,16 @@ public class AdminDaoImpl implements AdminDao{
             throw new DatabaseOperationException("Error deleting admins: " + e.getMessage(), e);
         }
     }
+    public boolean updateSecurityDetails(Long id, String newHash, String newStatus) {
+        String sql = "UPDATE admins SET password_hash = ?, status = ? WHERE id = ?";
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, newHash);
+            stmt.setString(2, newStatus);
+            stmt.setLong(3, id);
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new DatabaseOperationException("Update security failed", e);
+        }
+    }
 }

@@ -75,4 +75,15 @@ public class AdminAuthServiceImpl extends UnicastRemoteObject implements AdminAu
             throw new RemoteException("Server Error: " + e.getMessage());
         }
     }
+
+    @Override
+    public boolean updatePassword(AdminDto adminDto, String plainPassword) throws RemoteException {
+        AdminDao adminDao = AdminDaoImpl.getInstance();
+        String hashed = PasswordUtil.hashPassword(plainPassword);
+        return adminDao.updateSecurityDetails(
+                adminDto.getAdminId(),
+                hashed,
+                AdminStatus.ACTIVE.toString()
+        );
+    }
 }

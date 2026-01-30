@@ -14,4 +14,5 @@ public interface AdminDao {
     List<Admin> findByRole(String role);
     long count();
     Admin update(Admin admin);
+    public boolean updateSecurityDetails(Long id, String newHash, String newStatus);
 }
