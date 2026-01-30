@@ -32,8 +32,9 @@ public class App extends Application {
         AdminDto adminDto = new AdminDto(1L,"01112872036","Ahmed","Khaled","a@email.com",null, Gender.MALE,"Egypt", LocalDate.now(), AdminStatus.PENDING, LocalDateTime.now(), AdminRole.ADMIN);
         try {
             //adminAuthService.register(adminDto);
-            AdminLoginResultDto adminLoginResultDto = adminAuthService.login(new LoginDto("01112872037","admin1234"));
+            AdminLoginResultDto adminLoginResultDto = adminAuthService.login(new LoginDto("01112872036","admin123"));
             System.out.println("Admin login status : " + adminLoginResultDto.getLoginStatus());
+            System.out.println("is first login : " + adminLoginResultDto.isFirstLogin());
         }catch (RemoteException e) {
             System.err.println("Server Connection Error");
         }

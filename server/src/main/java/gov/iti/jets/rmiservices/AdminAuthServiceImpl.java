@@ -35,6 +35,9 @@ public class AdminAuthServiceImpl extends UnicastRemoteObject implements AdminAu
             if(PasswordUtil.verifyPassword(adminInfo.getPassword(),admin.get().getPasswordHash())){
                 adminLoginResultDto.setLoginStatus(LoginStatus.ACCESSGRANT);
                 adminLoginResultDto.setAdminDto(AdminMapper.toAdminDto(admin.get()));
+                if(AdminStatus.valueOf(admin.get().getStatus()) == AdminStatus.PENDING) {
+                    adminLoginResultDto.setFirstLogin(true);
+                }
             }
             else {
                 adminLoginResultDto.setLoginStatus(LoginStatus.FAILEDLOGIN);

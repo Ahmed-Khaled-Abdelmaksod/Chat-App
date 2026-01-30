@@ -3,5 +3,6 @@ package gov.iti.jets.enums;
 public enum LoginStatus {
     USERNOTFOUND,
     FAILEDLOGIN,
-    ACCESSGRANT
+    ACCESSGRANT,
+    RESETPASS
 }
