@@ -5,6 +5,7 @@ import gov.iti.jets.dto.RegisterDto;
 import gov.iti.jets.dto.UserDto;
 import gov.iti.jets.exceptions.AuthenticationException;
 import gov.iti.jets.interfaces.Authentication.AuthServiceInt;
+import gov.iti.jets.model.UserSession;
 import gov.iti.jets.rmiservices.AuthServiceGetter;
 import gov.iti.jets.util.AlertUtils;
 import gov.iti.jets.util.ImageUtils;
@@ -186,6 +187,8 @@ public class AuthController implements Initializable {
                                 .Login(new LoginDto(phone, password));
 
             if (user != null) {
+                UserSession.getInstance().setUserSessionFromUserDto(user);
+
                 showInfoAlert("Login Successful", "Welcome back!");
                 StageCoordinator.getInstance()
                         .switchToView(StageCoordinator.MAIN_CHAT_VIEW);
@@ -204,7 +207,6 @@ public class AuthController implements Initializable {
                     "Unable to connect to server. Please try again later.");
         }
     }
-
 
     @FXML
     private void handleRegister() {
@@ -242,8 +244,7 @@ public class AuthController implements Initializable {
                     countryCombo.getValue().toString(),
                     dobPicker.getValue(),
                     bioField.getText(),
-                    profileBytes
-            );
+                    profileBytes);
 
             AuthServiceInt authService = AuthServiceGetter.getAuthService();
             if (authService == null) {
@@ -256,6 +257,9 @@ public class AuthController implements Initializable {
                 UserDto createdUser = authService.Register(registerDto);
 
                 if (createdUser != null) {
+                    // Populate user session with registered user data
+                    UserSession.getInstance().setUserSessionFromUserDto(createdUser);
+
                     AlertUtils.showInfo("Registration Successful", "Welcome, " + createdUser.getFirstName());
                     // Navigate to main view
                     StageCoordinator.getInstance().switchToView(StageCoordinator.MAIN_CHAT_VIEW);
@@ -266,7 +270,8 @@ public class AuthController implements Initializable {
                 re.printStackTrace();
                 AlertUtils.showError("Network Error", "Failed to communicate with server: " + re.getMessage());
             } catch (Exception ex) {
-                // Could be ValidationException thrown from server, wrapped or rethrown. Show message.
+                // Could be ValidationException thrown from server, wrapped or rethrown. Show
+                // message.
                 ex.printStackTrace();
                 AlertUtils.showError("Registration Error", ex.getMessage() == null ? "Unknown error" : ex.getMessage());
             }
