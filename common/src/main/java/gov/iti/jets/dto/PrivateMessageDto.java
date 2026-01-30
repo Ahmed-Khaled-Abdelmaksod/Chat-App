@@ -1,8 +1,17 @@
 package gov.iti.jets.dto;
 
-public class PrivateMessageDto extends BaseMessageDto{
+public class PrivateMessageDto extends BaseMessageDto {
+    private Long messageId;
     private Long chatId;
     private String reciverPhone;
+
+    public Long getMessageId() {
+        return messageId;
+    }
+
+    public void setMessageId(Long messageId) {
+        this.messageId = messageId;
+    }
 
     public Long getChatId() {
         return chatId;
@@ -23,7 +32,8 @@ public class PrivateMessageDto extends BaseMessageDto{
     @Override
     public String toString() {
         return "PrivateDto{" +
-                "chatId=" + chatId +
+                "messageId=" + messageId +
+                ", chatId=" + chatId +
                 ", reciverPhone='" + reciverPhone + '\'' +
                 ", sentAt=" + sentAt +
                 ", content='" + content + '\'' +
