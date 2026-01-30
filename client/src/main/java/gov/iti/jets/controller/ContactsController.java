@@ -2,9 +2,14 @@ package gov.iti.jets.controller;
 
 import gov.iti.jets.controller.cell.ContactSelectCell;
 import gov.iti.jets.controller.cell.ContactSelectCell.ContactItem;
+import gov.iti.jets.dto.ChatDto;
 import gov.iti.jets.dto.ContactDto;
+import gov.iti.jets.dto.PrivateMessageDto;
 import gov.iti.jets.interfaces.contact.ContactServiceInt;
+import gov.iti.jets.model.UserSession;
 import gov.iti.jets.rmiservices.ContactServiceGetter;
+import gov.iti.jets.rmiservices.ServiceFactory;
+import gov.iti.jets.util.StageCoordinator;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -49,13 +54,44 @@ public class ContactsController implements Initializable {
     }
 
     private void initializeContactsList() throws SQLException, RemoteException {
-        // Apply custom cell factory
-        contactsListView.setCellFactory(listView -> new ContactListCell());
+        // Apply custom cell factory with chat callback
+        contactsListView.setCellFactory(listView -> new ContactListCell(this::openChat));
+
+        Long userId = UserSession.getInstance().getUserId();
+        if (userId == null) {
+            System.err.println("User not logged in");
+            return;
+        }
+
         ContactServiceInt contactService = ContactServiceGetter.getContactService();
-        List<ContactDto> contactDtos = contactService.getAllContacts(4L);
-        // Add mock contacts
+        List<ContactDto> contactDtos = contactService.getAllContacts(userId);
         for (ContactDto contactDto : contactDtos) {
             contactsListView.getItems().add(new ContactItem(contactDto));
+        }
+    }
+
+    private void openChat(ContactItem contact) {
+        try {
+            Long userId = UserSession.getInstance().getUserId();
+            if (userId == null) {
+                System.err.println("User not logged in");
+                return;
+            }
+
+            long contactId = Long.parseLong(contact.id);
+
+            // Get or create chat with this contact
+            ChatDto chat = ServiceFactory.getInstance()
+                    .getChatService()
+                    .getOrCreateChat(userId, contactId);
+
+            // Store the chat to open and switch views
+            UserSession.getInstance().setPendingChatToOpen(chat);
+            StageCoordinator.getInstance().switchToView(StageCoordinator.MAIN_CHAT_VIEW);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.err.println("Error opening chat: " + e.getMessage());
         }
     }
 
@@ -104,8 +140,11 @@ public class ContactsController implements Initializable {
         private final Label nameLabel;
         private final Label phoneLabel;
         private final Button chatBtn;
+        private final java.util.function.Consumer<ContactItem> onChatClick;
 
-        public ContactListCell() {
+        public ContactListCell(java.util.function.Consumer<ContactItem> onChatClick) {
+            this.onChatClick = onChatClick;
+
             // Avatar
             avatar = new Circle(22);
 
@@ -134,9 +173,8 @@ public class ContactsController implements Initializable {
             chatBtn = new Button("Chat");
             chatBtn.getStyleClass().add("contact-chat-btn");
             chatBtn.setOnAction(e -> {
-                if (getItem() != null) {
-                    System.out.println("Starting chat with: " + getItem().name);
-                    // TODO: Open chat with this contact
+                if (getItem() != null && onChatClick != null) {
+                    onChatClick.accept(getItem());
                 }
             });
 
