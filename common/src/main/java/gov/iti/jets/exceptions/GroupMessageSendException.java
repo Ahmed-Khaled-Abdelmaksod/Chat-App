@@ -1,6 +1,8 @@
 package gov.iti.jets.exceptions;
 
-public class GroupMessageSendException extends RuntimeException {
+import java.io.Serializable;
+
+public class GroupMessageSendException extends RuntimeException implements Serializable {
     public GroupMessageSendException(String message) {
         super(message);
     }

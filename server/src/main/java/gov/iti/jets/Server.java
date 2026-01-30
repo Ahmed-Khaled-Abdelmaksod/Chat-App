@@ -2,7 +2,7 @@ package gov.iti.jets;
 
 import gov.iti.jets.exceptions.ServerStopException;
 import gov.iti.jets.interfaces.ConversationService;
-import gov.iti.jets.rmiservices.AdminServiceImpl;
+import gov.iti.jets.rmiservices.*;
 
 import java.rmi.NoSuchObjectException;
 import java.rmi.NotBoundException;
@@ -15,10 +15,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import gov.iti.jets.exceptions.ServerStartException;
-import gov.iti.jets.rmiservices.ContactServiceImpl;
-import gov.iti.jets.rmiservices.ChatServiceImpl;
-import gov.iti.jets.rmiservices.ConversationServiceImpl;
-import gov.iti.jets.rmiservices.AuthServiceImpl;
+import gov.iti.jets.service.UserService;
 
 public class Server {
     private final static Server server;
@@ -30,6 +27,7 @@ public class Server {
     private ContactServiceImpl contactService;
     private AuthServiceImpl authService;
     private ChatServiceImpl chatService;
+    private UserServiceImp userService;
 
     static {
         Server server1;
@@ -48,6 +46,7 @@ public class Server {
         contactService = new ContactServiceImpl();
         chatService = new ChatServiceImpl();
         authService = new AuthServiceImpl();
+        userService = UserServiceImp.getInstance();
     }
 
     public void startServer() throws ServerStartException{
@@ -81,6 +80,7 @@ public class Server {
                 adminFlag = false;
             }
             servicesList.add(authService);
+            servicesList.add(userService);
 
             servicesList.add(conversationService);
             System.out.println("Registery created on port " + serverPort);
@@ -100,6 +100,7 @@ public class Server {
             registry.rebind("AuthService",authService);
             registry.rebind("ChatService", chatService);
             registry.rebind("ConversationService",conversationService);
+            registry.rebind("UserService",userService);
         } catch (RemoteException e) {
             e.printStackTrace();
         }

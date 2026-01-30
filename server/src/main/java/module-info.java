@@ -6,5 +6,4 @@ module gov.iti.jets.server {
     requires jbcrypt;
     requires mysql.connector.j;
     requires java.naming;
-
 }

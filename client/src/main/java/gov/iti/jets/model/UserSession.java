@@ -23,6 +23,7 @@ public class UserSession {
     private LocalDate dateOfBirth;
     private File profilePicture;
     private String status;
+    private String profilePictureUrl;
     private ChatDto pendingChatToOpen; // Used to pass chat between views
 
     private UserSession() {
@@ -35,20 +36,29 @@ public class UserSession {
         return instance;
     }
 
-    public void setUserSessionFromUserDto(UserDto user) {
-        if (user == null)
-            return;
-        this.userId = user.getId();
-        this.phoneNumber = user.getPhoneNumber();
-        this.displayName = user.getFirstName() +
-                (user.getLastName() != null ? " " + user.getLastName() : "");
-        this.email = user.getEmail();
-        this.bio = user.getBio();
-        this.gender = user.getGender();
-        this.country = user.getCountry();
-        this.dateOfBirth = user.getDateOfBirth();
-        this.status = user.getStatus() != null ? user.getStatus().name() : null;
-        // TODO photo
+    public void setAll(UserDto userDto){
+        setUserId(userDto.getId());
+        setPhoneNumber(userDto.getPhoneNumber());
+        setDisplayName(userDto.getFirstName() + " " + userDto.getLastName());
+        setEmail(userDto.getEmail());
+        setBio(userDto.getBio());
+        setGender(userDto.getGender());
+        setCountry(userDto.getCountry());
+        setDateOfBirth(userDto.getDateOfBirth());
+        setStatus(userDto.getStatus().toString());
+    }
+
+    public void setAll(UserDto userDto, File picture){
+        setAll(userDto);
+        setProfilePicture(picture);
+        setProfilePictureUrl(picture.getAbsolutePath());
+    }
+
+    public void setProfilePictureUrl(String url){
+        profilePictureUrl = url;
+    }
+    public String getProfilePictureUrl() {
+        return profilePictureUrl;
     }
 
     public void clear() {

@@ -24,6 +24,9 @@ public class UserService {
 
     private final UserDao userDao;
 
+    public UserService(){
+        userDao = UserDaoImpl.getInstance();
+    }
     public UserService(UserDao userDao) {
         this.userDao = userDao;
     }

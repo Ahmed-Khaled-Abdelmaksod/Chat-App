@@ -13,7 +13,6 @@ public class UserDto implements Serializable {
     private String lastName;
     private String phoneNumber;
     private String email;
-    private String password;
     private LocalDate dateOfBirth;
     private String gender;
     private String country;
@@ -51,14 +50,6 @@ public class UserDto implements Serializable {
 
     public void setId(Long id) {
         this.id = id;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
     }
 
     public String getFirstName() {

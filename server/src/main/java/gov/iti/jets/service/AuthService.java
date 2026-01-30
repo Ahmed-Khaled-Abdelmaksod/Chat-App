@@ -7,7 +7,7 @@ import gov.iti.jets.entity.Gender;
 import gov.iti.jets.entity.User;
 import gov.iti.jets.enums.UserStatus;
 import gov.iti.jets.exceptions.ValidationException;
-import gov.iti.jets.util.FileUtil;
+import gov.iti.jets.commonutil.FileUtil;
 import org.mindrot.jbcrypt.BCrypt;
 
 import java.io.IOException;
