@@ -2,6 +2,9 @@ package gov.iti.jets.controller;
 
 import gov.iti.jets.controller.cell.ContactSelectCell;
 import gov.iti.jets.controller.cell.ContactSelectCell.ContactItem;
+import gov.iti.jets.dto.ContactDto;
+import gov.iti.jets.interfaces.contact.ContactServiceInt;
+import gov.iti.jets.rmiservices.ContactServiceGetter;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -21,6 +24,9 @@ import javafx.stage.StageStyle;
 
 import java.io.IOException;
 import java.net.URL;
+import java.rmi.RemoteException;
+import java.sql.SQLException;
+import java.util.List;
 import java.util.ResourceBundle;
 
 /**
@@ -35,23 +41,22 @@ public class ContactsController implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        initializeContactsList();
+        try {
+            initializeContactsList();
+        } catch (SQLException | RemoteException e) {
+            throw new RuntimeException(e);
+        }
     }
 
-    private void initializeContactsList() {
+    private void initializeContactsList() throws SQLException, RemoteException {
         // Apply custom cell factory
         contactsListView.setCellFactory(listView -> new ContactListCell());
-
+        ContactServiceInt contactService = ContactServiceGetter.getContactService();
+        List<ContactDto> contactDtos = contactService.getAllContacts(4L);
         // Add mock contacts
-        contactsListView.getItems().addAll(
-                new ContactItem("1", "Ahmed Mohamed", "01012345678", "#5865F2", true),
-                new ContactItem("2", "Sara Ahmed", "01098765432", "#E74C3C", true),
-                new ContactItem("3", "Omar Khaled", "01155556666", "#9B59B6", false),
-                new ContactItem("4", "Mom", "01011112222", "#3BA55C", true),
-                new ContactItem("5", "Dad", "01033334444", "#E67E22", false),
-                new ContactItem("6", "Khaled Hassan", "01077778888", "#1ABC9C", false),
-                new ContactItem("7", "Nour Ibrahim", "01099990000", "#E91E63", true),
-                new ContactItem("8", "Youssef Ali", "01066667777", "#673AB7", false));
+        for (ContactDto contactDto : contactDtos) {
+            contactsListView.getItems().add(new ContactItem(contactDto));
+        }
     }
 
     @FXML
@@ -154,7 +159,6 @@ public class ContactsController implements Initializable {
                 nameLabel.setText(item.name);
                 phoneLabel.setText(item.phone);
                 avatar.setFill(Color.web(item.avatarColor));
-
                 // Status
                 statusDot.setFill(item.isOnline ? Color.web("#3BA55C") : Color.web("#747F8D"));
 

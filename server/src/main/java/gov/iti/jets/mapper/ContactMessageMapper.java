@@ -1,7 +1,10 @@
 package gov.iti.jets.mapper;
 
+import gov.iti.jets.dto.GroupMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
 import gov.iti.jets.entity.ContactMessage;
+import gov.iti.jets.entity.GroupMessage;
+
 import java.sql.Timestamp;
 
 public class ContactMessageMapper {
@@ -32,6 +35,27 @@ public class ContactMessageMapper {
         entity.setSeen(false); // Default for new messages
 
         return entity;
+    }
+    public static GroupMessage toEntity(GroupMessageDto dto) {
+        if (dto == null) return null;
+
+        GroupMessage groupMessage = new GroupMessage();
+
+        // Map common fields
+        groupMessage.setGroupId(dto.getGroupChatId());
+        groupMessage.setSenderId(dto.getSenderId());
+        groupMessage.setContent(dto.getContent());
+
+        // Convert LocalDateTime/sentAt to SQL Timestamp
+        if (dto.getSentAt() != null) {
+            groupMessage.setSentAt(Timestamp.valueOf(dto.getSentAt()));
+        } else {
+            groupMessage.setSentAt(new Timestamp(System.currentTimeMillis()));
+        }
+
+        //handle attachment,seen
+
+        return groupMessage;
     }
 
     /**
