@@ -22,7 +22,6 @@ import javafx.stage.StageStyle;
 
 import java.io.IOException;
 import java.net.URL;
-import java.rmi.RemoteException;
 import java.util.List;
 import java.util.ResourceBundle;
 

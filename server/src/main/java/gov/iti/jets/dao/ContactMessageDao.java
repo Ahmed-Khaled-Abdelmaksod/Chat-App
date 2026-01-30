@@ -1,7 +1,6 @@
 package gov.iti.jets.dao;
 
 import gov.iti.jets.entity.ContactMessage;
-import gov.iti.jets.entity.GroupChats;
 
 import java.util.List;
 import java.util.Optional;
