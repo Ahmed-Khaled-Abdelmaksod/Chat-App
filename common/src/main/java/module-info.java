@@ -11,6 +11,7 @@ module gov.iti.jets.common {
     opens gov.iti.jets.interfaces;
     exports gov.iti.jets.interfaces;
     exports gov.iti.jets.interfaces.clientcallbacks;
+    exports gov.iti.jets.interfaces.contact;
     exports gov.iti.jets.commonutil;
     exports gov.iti.jets.interfaces.User;
 }

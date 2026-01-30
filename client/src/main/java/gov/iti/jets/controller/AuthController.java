@@ -303,8 +303,7 @@ public class AuthController implements Initializable {
                     countryCombo.getValue().toString(),
                     dobPicker.getValue(),
                     bioField.getText(),
-                    profileBytes
-            );
+                    profileBytes);
 
             AuthServiceInt authService = AuthServiceGetter.getAuthService();
             if (authService == null) {
@@ -327,7 +326,7 @@ public class AuthController implements Initializable {
                 re.printStackTrace();
                 AlertUtils.showError("Network Error", "Failed to communicate with server: " + re.getMessage());
             } catch (Exception ex) {
-                // Could be ValidationException thrown from server, wrapped or rethrown. Show message.
+                // Could be ValidationException thrown from server, wrapped or rethrown. Show
                 ex.printStackTrace();
                 AlertUtils.showError("Registration Error", ex.getMessage() == null ? "Unknown error" : ex.getMessage());
             }
@@ -503,7 +502,6 @@ public class AuthController implements Initializable {
             errorLabel.setManaged(false);
         }
     }
-
 
     private void loadView(String fxmlPath) {
         try {

@@ -24,6 +24,7 @@ public class Server {
     private boolean serverStatus;
     private boolean adminFlag = true;
     private AdminServiceImpl adminService;
+    private ContactServiceImpl contactService;
     private AuthServiceImpl authService;
     private ChatServiceImpl chatService;
     private UserServiceImp userService;
@@ -42,6 +43,7 @@ public class Server {
         servicesList = new ArrayList<>();
         serverStatus = false;
         adminService = new AdminServiceImpl();
+        contactService = new ContactServiceImpl();
         chatService = new ChatServiceImpl();
         authService = new AuthServiceImpl();
         userService = UserServiceImp.getInstance();
@@ -73,6 +75,7 @@ public class Server {
             if(adminFlag) {
                 servicesList.add(adminService);
                 servicesList.add(chatService);
+                servicesList.add(contactService);
 
                 adminFlag = false;
             }
@@ -92,6 +95,8 @@ public class Server {
         // TODO use registry to rebind the services on the registry
         try {
             registry.rebind("AdminService",adminService);
+            registry.rebind("ContactService",contactService);
+
             registry.rebind("AuthService",authService);
             registry.rebind("ChatService", chatService);
             registry.rebind("ConversationService",conversationService);

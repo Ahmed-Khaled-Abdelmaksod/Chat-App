@@ -1,12 +1,16 @@
 package gov.iti.jets.controller;
 
+import gov.iti.jets.dto.PrivateMessageDto;
+import gov.iti.jets.enums.UserStatus;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
@@ -15,6 +19,7 @@ import java.io.File;
 import java.net.URL;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.ResourceBundle;
 
 /**
@@ -65,16 +70,15 @@ public class ChatViewController implements Initializable {
     private ContextMenu moreOptionsMenu;
 
     // Current chat info
-    private String currentChatId;
+    private Long currentChatId;
     private boolean isGroupChat;
+    private Long currentUserId;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         initializeMoreOptionsMenu();
         setupInputListeners();
-
-        // Add some mock messages for demonstration
-        addMockMessages();
+        // Show empty state by default - messages will be loaded when a chat is selected
     }
 
     private void initializeMoreOptionsMenu() {
@@ -267,19 +271,85 @@ public class ChatViewController implements Initializable {
 
     // ===== Public Methods (Called from MainDashboard) =====
 
-    public void loadChat(String chatId, String name, boolean isOnline, boolean isGroup) {
+    public void loadChat(Long chatId, String name, String imagePath, UserStatus status,
+            List<PrivateMessageDto> messages, Long userId) {
         this.currentChatId = chatId;
-        this.isGroupChat = isGroup;
+        this.isGroupChat = false;
+        this.currentUserId = userId;
 
+        // Set header info
         contactName.setText(name);
-        contactStatus.setText(isOnline ? "Online" : "Offline");
-        contactStatus.setStyle(isOnline ? "-fx-text-fill: #3BA55C;" : "-fx-text-fill: #747F8D;");
+        updateStatusDisplay(status);
+        loadContactImage(imagePath, name);
 
-        // Clear and load messages
+        // Clear existing messages
         messageContainer.getChildren().clear();
-        emptyState.setVisible(false);
-        emptyState.setManaged(false);
 
-        // TODO: Load messages from server/cache
+        // Load messages or show empty state
+        if (messages == null || messages.isEmpty()) {
+            emptyState.setVisible(true);
+            emptyState.setManaged(true);
+        } else {
+            emptyState.setVisible(false);
+            emptyState.setManaged(false);
+            for (PrivateMessageDto msg : messages) {
+                boolean isOutgoing = msg.getSenderId().equals(userId);
+                String timestamp = formatTimestamp(msg.getSentAt());
+                addMessageBubble(msg.getContent(), isOutgoing, timestamp);
+            }
+        }
+    }
+
+    private void updateStatusDisplay(UserStatus status) {
+        String text = "Offline";
+        String color = "#747F8D";
+        if (status != null) {
+            switch (status) {
+                case ONLINE_AVAILABLE:
+                    text = "Available";
+                    color = "#3BA55C";
+                    break;
+                case ONLINE_BUSY:
+                    text = "Busy";
+                    color = "#ED4245";
+                    break;
+                case ONLINE_AWAY:
+                    text = "Away";
+                    color = "#FAA61A";
+                    break;
+                default:
+                    break;
+            }
+        }
+        contactStatus.setText(text);
+        contactStatus.setStyle("-fx-text-fill: " + color + ";");
+    }
+
+    private void loadContactImage(String imagePath, String name) {
+        if (imagePath != null && !imagePath.isEmpty()) {
+            try {
+                File imageFile = new File(imagePath);
+                if (imageFile.exists()) {
+                    Image img = new Image(imageFile.toURI().toString());
+                    contactAvatarImage.setImage(img);
+                    contactAvatarImage.setVisible(true);
+                    return;
+                }
+            } catch (Exception e) {
+                // Fallback to color circle
+            }
+        }
+        // Generate color from name for avatar
+        String hexColor = "#" + Integer.toHexString(name.hashCode()).substring(0, 6);
+        if (hexColor.length() < 7)
+            hexColor = "#5865F2";
+        contactAvatar.setFill(Color.web(hexColor));
+        contactAvatarImage.setVisible(false);
+    }
+
+    private String formatTimestamp(LocalDateTime time) {
+        if (time == null)
+            return "";
+        return time.format(DateTimeFormatter.ofPattern("h:mm a"));
     }
 }

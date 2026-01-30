@@ -12,6 +12,7 @@ import java.sql.*;
 import java.sql.Date;
 import java.util.*;
 
+
 public class UserDaoImpl implements UserDao {
 
     private static final UserDao instance;
@@ -29,6 +30,7 @@ public class UserDaoImpl implements UserDao {
     public UserDaoImpl(DataSource dataSource) {
         this.dataSource = dataSource;
     }
+
     @Override
     public User addUser(User user) throws SQLException {
 

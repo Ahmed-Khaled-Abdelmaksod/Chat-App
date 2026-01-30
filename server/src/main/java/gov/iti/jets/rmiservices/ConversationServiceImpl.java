@@ -1,8 +1,12 @@
 package gov.iti.jets.rmiservices;
 
-import gov.iti.jets.dao.ContactMessageDaoImpl;
+import gov.iti.jets.dao.*;
+import gov.iti.jets.dto.GroupMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
 import gov.iti.jets.entity.ContactMessage;
+import gov.iti.jets.entity.GroupMessage;
+import gov.iti.jets.entity.GroupParticipant;
+import gov.iti.jets.entity.User;
 import gov.iti.jets.interfaces.ConversationService;
 import gov.iti.jets.interfaces.clientcallbacks.ClientConnection;
 import gov.iti.jets.mapper.ContactMessageMapper;
@@ -11,6 +15,8 @@ import gov.iti.jets.util.OnlineUserManager;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.sql.SQLException;
+import java.util.List;
+import java.util.Optional;
 
 public class ConversationServiceImpl extends UnicastRemoteObject implements ConversationService {
     public ConversationServiceImpl() throws RemoteException {
@@ -40,4 +46,47 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
             System.err.println("Error in database in saving a contact message method");
         }
     }
+
+    @Override
+    public void sendGroupMessage(GroupMessageDto groupMessageDto) throws RemoteException, SQLException {
+        System.out.println("reached here");
+        long groupId = groupMessageDto.getGroupChatId();
+        System.out.println("group id" + groupId);
+
+        GroupParticipantsDao groupParticipantsDao = GroupParticipantsDaoImpl.getInstance();
+        List<GroupParticipant> groupParticipants = groupParticipantsDao.findGroupParticipants(groupId);
+        UserDao userDao = UserDaoImpl.getInstance();
+        Long senderId = groupMessageDto.getSenderId();
+        System.out.println("sender id" + senderId);
+
+
+
+        for(GroupParticipant groupParticipant: groupParticipants) {
+            //Solve N+1 Query problem and optimize it
+            Long receiverId = groupParticipant.getUserId();
+            System.out.println("receiver id" + receiverId);
+
+            if(receiverId.equals(senderId)) continue;
+            Optional<User> user = userDao.findById(receiverId);
+            if(user.isEmpty()){
+                System.out.println("Can't Retreive GroupParticipant User");
+                continue;
+            }
+            String receiverPhone = user.get().getPhoneNumber();
+            ClientConnection receiver = OnlineUserManager.getInstance().getClient(receiverPhone);
+            if (receiver != null) {
+                receiver.receiveGroupMessage(groupMessageDto);
+            }
+        }
+            GroupMessage groupMessage = ContactMessageMapper.toEntity(groupMessageDto);
+            try {
+                GroupMessageDaoImpl.getInstance().save(groupMessage);
+            } catch (SQLException e) {
+                System.err.println("Error in database in saving a group message method");
+            }
+        }
+
+
+
+
 }

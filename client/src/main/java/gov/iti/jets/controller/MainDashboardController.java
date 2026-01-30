@@ -1,6 +1,7 @@
 package gov.iti.jets.controller;
 
 import gov.iti.jets.dto.ChatDto;
+import gov.iti.jets.dto.PrivateMessageDto;
 import gov.iti.jets.model.UserSession;
 import gov.iti.jets.rmiservices.ServiceFactory;
 import gov.iti.jets.controller.cell.ChatListCell;
@@ -21,6 +22,7 @@ import javafx.stage.StageStyle;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
 
 /**
@@ -64,6 +66,10 @@ public class MainDashboardController implements Initializable {
     private ListView<ChatDto> chatListView;
     @FXML
     private VBox contactsPane;
+
+    // Injected from fx:include - the ChatView controller
+    @FXML
+    private ChatViewController chatViewController;
 
     // Status context menu
     private ContextMenu statusMenu;
@@ -115,11 +121,39 @@ public class MainDashboardController implements Initializable {
 
         // Handle chat selection
         chatListView.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
-            if (newVal != null) {
-                System.out.println("Chat selected: " + newVal.getName());
-                // TODO: Load chat conversation
+            if (newVal != null && !newVal.isGroup()) {
+                openContactChat(newVal);
             }
         });
+    }
+
+    private void openContactChat(ChatDto chat) {
+        try {
+            Long userId = UserSession.getInstance().getUserId();
+            if (userId == null) {
+                System.err.println("User not logged in");
+                return;
+            }
+
+            // Fetch messages from server
+            List<PrivateMessageDto> messages = ServiceFactory.getInstance()
+                    .getChatService()
+                    .getMessagesByChatId(chat.getChatId(), userId);
+
+            // Load chat view with data
+            if (chatViewController != null) {
+                chatViewController.loadChat(
+                        chat.getChatId(),
+                        chat.getName(),
+                        chat.getImage(),
+                        chat.getUserStatus(),
+                        messages,
+                        userId);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.err.println("Error loading chat messages: " + e.getMessage());
+        }
     }
 
     private void setupSearchListener() {

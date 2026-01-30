@@ -4,10 +4,7 @@ import gov.iti.jets.entity.GroupMessage;
 import gov.iti.jets.provider.DataSourceProvider;
 
 import javax.sql.DataSource;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -136,5 +133,31 @@ public class GroupMessageDaoImpl implements GroupMessageDao {
             }
         }
         return Optional.empty();
+    }
+
+    @Override
+    public boolean save(GroupMessage message) throws SQLException {
+        String sql = """
+                INSERT INTO group_messages (group_id , sender_id, content)
+                VALUES (?,?,?)
+                """;
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                pstmt.setLong(1, message.getGroupId());
+                pstmt.setLong(2, message.getSenderId());
+                pstmt.setString(3, message.getContent());
+
+            int affectedRows = pstmt.executeUpdate();
+
+            if (affectedRows > 0) {
+                try (ResultSet generatedKeys = pstmt.getGeneratedKeys()) {
+                    if (generatedKeys.next()) {
+                        message.setId(generatedKeys.getLong(1));
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 }

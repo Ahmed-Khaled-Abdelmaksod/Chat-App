@@ -32,6 +32,23 @@ CREATE TABLE contact_chats (
     UNIQUE KEY uq_contact_chats (first_user_id, second_user_id)
 ) ENGINE=InnoDB;
 
+CREATE TABLE contacts (
+    owner_id BIGINT NOT NULL,
+    contact_id BIGINT NOT NULL,
+    category VARCHAR(50),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (owner_id, contact_id),
+
+    CONSTRAINT fk_owner FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_contact FOREIGN KEY (contact_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE INDEX idx_contacts_owner_id
+ON contacts (owner_id);
+
+
+
 CREATE TABLE attachments (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     owner_id BIGINT,
@@ -42,6 +59,8 @@ CREATE TABLE attachments (
 	
     CONSTRAINT fk_attachments_owner FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
+
+
 
 CREATE TABLE contact_messages (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -110,17 +129,7 @@ CREATE TABLE seen_group_messages (
 ) ENGINE=InnoDB;
 
 
-CREATE TABLE contact_invitations (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    inviter_id BIGINT NOT NULL,
-    invitee_id BIGINT NOT NULL,
-    status ENUM('PENDING', 'ACCEPTED', 'REJECTED', 'CANCELLED') DEFAULT 'PENDING',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    responded_at TIMESTAMP NULL,
 
-    CONSTRAINT fk_inviter FOREIGN KEY (inviter_id) REFERENCES users(id) ON DELETE CASCADE,
-    CONSTRAINT fk_invitee FOREIGN KEY (invitee_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
 
 CREATE TABLE group_invitations (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
