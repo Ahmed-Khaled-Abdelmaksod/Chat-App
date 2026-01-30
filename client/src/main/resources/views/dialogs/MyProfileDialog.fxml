@@ -61,7 +61,7 @@
             >
                 <graphic>
                     <!-- small text icon; replace with FontIcon if you use Ikonli -->
-                    <Label text="✎" style="-fx-font-size: 12px;"/>
+                    <Label text="✎" style="-fx-font-size: 15px;"/>
                 </graphic>
                 <tooltip>
                     <Tooltip text="Edit name"/>

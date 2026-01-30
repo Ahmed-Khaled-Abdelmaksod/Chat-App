@@ -77,8 +77,6 @@ public class AuthService {
                 user.setPictureUrl(url);
             }
         }
-
-
         return user;
     }
 

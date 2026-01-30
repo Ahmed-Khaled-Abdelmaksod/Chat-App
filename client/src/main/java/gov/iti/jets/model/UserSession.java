@@ -51,10 +51,11 @@ public class UserSession {
     public void setAll(UserDto userDto, File picture){
         setAll(userDto);
         setProfilePicture(picture);
-        setProfilePictureUrl(picture.getAbsolutePath());
+        if(picture != null) setProfilePictureUrl(picture.getAbsolutePath());
     }
 
     public void setProfilePictureUrl(String url){
+        if(url == null || url.isBlank()) return;
         profilePictureUrl = url;
     }
     public String getProfilePictureUrl() {
@@ -73,6 +74,7 @@ public class UserSession {
         profilePicture = null;
         status = null;
         pendingChatToOpen = null;
+        profilePictureUrl = null;
     }
 
     public boolean isLoggedIn() {
@@ -148,6 +150,7 @@ public class UserSession {
     }
 
     public void setProfilePicture(File profilePicture) {
+        if(profilePicture == null) return;
         this.profilePicture = profilePicture;
     }
 

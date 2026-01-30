@@ -71,19 +71,20 @@ public class MyProfileDialogController implements Initializable {
         newPictureUrl = userSession.getProfilePictureUrl();
         profileBytes = null;
         currentStatus = userSession.getStatus();
+        displayNameField.setText(userSession.getDisplayName());
         updateStatusButtons();
     }
 
     private void loadUserData() {
-        UserSession session = UserSession.getInstance();
 
-        if (session.isLoggedIn()) {
-            nameLabel.setText(session.getDisplayName());
-            phoneLabel.setText(formatPhone(session.getPhoneNumber()));
-            emailLabel.setText(session.getEmail());
-            bioField.setText(session.getBio() != null ? session.getBio() : "");
-            currentStatus = session.getStatus() != null ? session.getStatus() : "Available";
-            initialsLabel.setText(getInitials(session.getDisplayName()));
+        if (userSession.isLoggedIn()) {
+            nameLabel.setText(userSession.getDisplayName());
+            phoneLabel.setText(formatPhone(userSession.getPhoneNumber()));
+            emailLabel.setText(userSession.getEmail());
+            bioField.setText(userSession.getBio() != null ? userSession.getBio() : "");
+            currentStatus = userSession.getStatus() != null ? userSession.getStatus() : "Available";
+            initialsLabel.setText(getInitials(userSession.getDisplayName()));
+
             loadProfilePictureIfExists();
         } else {
             // Demo data
@@ -171,11 +172,9 @@ public class MyProfileDialogController implements Initializable {
 
     @FXML
     private void handleEditName() {
-        if (displayNameField == null || nameLabel == null) return;
 
         boolean editing = displayNameField.isVisible();
         if (!editing) {
-            // enter edit mode
             displayNameField.setText(nameLabel.getText());
             displayNameField.setVisible(true);
             displayNameField.setManaged(true);
@@ -293,6 +292,7 @@ public class MyProfileDialogController implements Initializable {
         }
 
         if(displayNameField.getText() != null &&
+                !displayNameField.getText().isBlank() &&
             !displayNameField.getText().equals(nameLabel)){
             try {
                 userService.updateName(displayNameField.getText(), userSession.getUserId());
