@@ -1,5 +1,6 @@
 package gov.iti.jets.model;
 
+import gov.iti.jets.dto.ChatDto;
 import gov.iti.jets.dto.UserDto;
 import java.io.File;
 import java.time.LocalDate;
@@ -23,6 +24,7 @@ public class UserSession {
     private File profilePicture;
     private String status;
     private String profilePictureUrl;
+    private ChatDto pendingChatToOpen; // Used to pass chat between views
 
     private UserSession() {
     }
@@ -47,15 +49,7 @@ public class UserSession {
     }
 
     public void setAll(UserDto userDto, File picture){
-        setUserId(userDto.getId());
-        setPhoneNumber(userDto.getPhoneNumber());
-        setDisplayName(userDto.getFirstName() + " " + userDto.getLastName());
-        setEmail(userDto.getEmail());
-        setBio(userDto.getBio());
-        setGender(userDto.getGender());
-        setCountry(userDto.getCountry());
-        setDateOfBirth(userDto.getDateOfBirth());
-        setStatus(userDto.getStatus().toString());
+        setAll(userDto);
         setProfilePicture(picture);
         setProfilePictureUrl(picture.getAbsolutePath());
     }
@@ -78,6 +72,7 @@ public class UserSession {
         dateOfBirth = null;
         profilePicture = null;
         status = null;
+        pendingChatToOpen = null;
     }
 
     public boolean isLoggedIn() {
@@ -162,5 +157,19 @@ public class UserSession {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public ChatDto getPendingChatToOpen() {
+        return pendingChatToOpen;
+    }
+
+    public void setPendingChatToOpen(ChatDto chat) {
+        this.pendingChatToOpen = chat;
+    }
+
+    public ChatDto consumePendingChat() {
+        ChatDto chat = pendingChatToOpen;
+        pendingChatToOpen = null;
+        return chat;
     }
 }
