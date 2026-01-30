@@ -1,6 +1,8 @@
 package gov.iti.jets.exceptions;
 
-public class ContactChatNotFoundException extends RuntimeException{
+import java.io.Serializable;
+
+public class ContactChatNotFoundException extends RuntimeException implements Serializable {
     public ContactChatNotFoundException(String message){
         super(message);
     }

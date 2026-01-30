@@ -1,6 +1,8 @@
 package gov.iti.jets.exceptions;
 
-public class EntityAlreadyExistsException extends RuntimeException {
+import java.io.Serializable;
+
+public class EntityAlreadyExistsException extends RuntimeException implements Serializable {
     public EntityAlreadyExistsException(String message) {
         super(message);
     }

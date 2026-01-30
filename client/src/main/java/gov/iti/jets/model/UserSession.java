@@ -1,5 +1,7 @@
 package gov.iti.jets.model;
 
+import gov.iti.jets.dto.UserDto;
+
 import java.io.File;
 import java.time.LocalDate;
 
@@ -21,6 +23,7 @@ public class UserSession {
     private LocalDate dateOfBirth;
     private File profilePicture;
     private String status;
+    private String profilePictureUrl;
 
     private UserSession() {
     }
@@ -30,6 +33,39 @@ public class UserSession {
             instance = new UserSession();
         }
         return instance;
+    }
+
+    public void setAll(UserDto userDto){
+        setUserId(userDto.getId());
+        setPhoneNumber(userDto.getPhoneNumber());
+        setDisplayName(userDto.getFirstName() + " " + userDto.getLastName());
+        setEmail(userDto.getEmail());
+        setBio(userDto.getBio());
+        setGender(userDto.getGender());
+        setCountry(userDto.getCountry());
+        setDateOfBirth(userDto.getDateOfBirth());
+        setStatus(userDto.getStatus().toString());
+    }
+
+    public void setAll(UserDto userDto, File picture){
+        setUserId(userDto.getId());
+        setPhoneNumber(userDto.getPhoneNumber());
+        setDisplayName(userDto.getFirstName() + " " + userDto.getLastName());
+        setEmail(userDto.getEmail());
+        setBio(userDto.getBio());
+        setGender(userDto.getGender());
+        setCountry(userDto.getCountry());
+        setDateOfBirth(userDto.getDateOfBirth());
+        setStatus(userDto.getStatus().toString());
+        setProfilePicture(picture);
+        setProfilePictureUrl(picture.getAbsolutePath());
+    }
+
+    public void setProfilePictureUrl(String url){
+        profilePictureUrl = url;
+    }
+    public String getProfilePictureUrl() {
+        return profilePictureUrl;
     }
 
     public void clear() {

@@ -1,4 +1,4 @@
-package gov.iti.jets.util;
+package gov.iti.jets.commonutil;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -22,7 +22,7 @@ public final class FileUtil {
 
         if (profilePicture == null || profilePicture.length == 0) {
             return null;
-            //throw new IllegalArgumentException("Profile picture data is empty.");
+//            throw new IllegalArgumentException("Profile picture data is empty.");
         }
 
         Path directory = Paths.get(PROFILE_DIR);
@@ -35,7 +35,7 @@ public final class FileUtil {
 
         Files.write(filePath, profilePicture);
 
-        return filePath.toAbsolutePath().toString();
+        return filePath.toString();
     }
 
     /**

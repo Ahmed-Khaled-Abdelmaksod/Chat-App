@@ -4,15 +4,13 @@ import gov.iti.jets.dto.LoginDto;
 import gov.iti.jets.dto.RegisterDto;
 import gov.iti.jets.dto.UserDto;
 import gov.iti.jets.entity.User;
-import gov.iti.jets.enums.UserStatus;
 import gov.iti.jets.exceptions.ValidationException;
 import gov.iti.jets.interfaces.Authentication.AuthServiceInt;
-import gov.iti.jets.util.FileUtil;
+import gov.iti.jets.commonutil.FileUtil;
 
 import java.io.IOException;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
-import java.time.LocalDate;
 
 public class AuthServiceImpl extends UnicastRemoteObject implements AuthServiceInt {
 

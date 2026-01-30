@@ -1,6 +1,8 @@
 package gov.iti.jets.exceptions;
 
-public class AuthenticationException extends RuntimeException{
+import java.io.Serializable;
+
+public class AuthenticationException extends RuntimeException implements Serializable {
 
     public AuthenticationException(String message){
         super(message);

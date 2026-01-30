@@ -267,6 +267,48 @@ public class UserDaoImpl implements UserDao {
         return genderData;
     }
 
+    @Override
+    public boolean updateName(Long id, String firstName, String lastName) {
+        String sql = "UPDATE users " +
+                "SET first_name = ? , last_name = ?" +
+                "WHERE id = ?";
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, firstName);
+            stmt.setString(2, lastName);
+            stmt.setLong(3, id);
+
+            return stmt.executeUpdate() == 1;
+        }
+        catch (SQLException e) {
+            throw new DatabaseOperationException(
+                    "Error updating user Name: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public boolean updateBio(Long id, String bio){
+
+        String sql = "UPDATE users " +
+                "SET bio = ?" +
+                "WHERE id = ?";
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, bio);
+            stmt.setLong(2, id);
+
+            return stmt.executeUpdate() == 1;
+        }
+        catch (SQLException e) {
+            throw new DatabaseOperationException(
+                    "Error updating user bio: " + e.getMessage(), e);
+        }
+    }
+
     // ======================================================
     // ====================== UTIL ==========================
     // ======================================================

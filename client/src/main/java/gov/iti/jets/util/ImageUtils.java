@@ -1,9 +1,8 @@
 package gov.iti.jets.util;
 
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
+import javafx.scene.image.Image;
+
+import java.io.*;
 
 public final class ImageUtils {
 
@@ -20,5 +19,9 @@ public final class ImageUtils {
             }
             return bos.toByteArray();
         }
+    }
+
+    public static Image bytesToImage(byte[] bytes) {
+        return new Image(new ByteArrayInputStream(bytes));
     }
 }
