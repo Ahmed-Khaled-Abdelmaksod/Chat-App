@@ -83,6 +83,18 @@ public class MainDashboardController implements Initializable {
         initializeStatusMenu();
         initializeChatList();
         setupSearchListener();
+
+        // check if ther are pending chats, from the contacts screen
+        ChatDto pendingChat = UserSession.getInstance().consumePendingChat();
+        if (pendingChat != null) {
+            System.out.println("MainDashboard: Opening pending chat: " + pendingChat.getName());
+            openContactChat(pendingChat);
+            // Optionally select it in the list if it exists
+            chatListView.getItems().stream()
+                    .filter(c -> c.getChatId().equals(pendingChat.getChatId()))
+                    .findFirst()
+                    .ifPresent(c -> chatListView.getSelectionModel().select(c));
+        }
     }
 
     private void initializeStatusMenu() {
