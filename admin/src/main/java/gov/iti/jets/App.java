@@ -29,13 +29,13 @@ public class App extends Application {
         primaryStage.setMinWidth(1280);
         primaryStage.setMinHeight(800);
         AdminAuthServiceInt adminAuthService = AdminAuthServiceGetter.getAdminAuthService();
-        AdminDto adminDto = new AdminDto(1L,"01112872037","Ahmed","Khaled","aa@email.com",null, Gender.MALE,"Egypt", LocalDate.now(), AdminStatus.PENDING, LocalDateTime.now(), AdminRole.ADMIN);
+        AdminDto adminDto = new AdminDto(1L,"01112872037","Ahmed","Khaled","aaa@email.com",null, Gender.MALE,"Egypt", LocalDate.now(), AdminStatus.PENDING, LocalDateTime.now(), AdminRole.ADMIN);
         try {
             adminAuthService.register(adminDto);
-            AdminLoginResultDto adminLoginResultDto = adminAuthService.login(new LoginDto("01112872037","ahmed123"));
-            System.out.println("Admin login status : " + adminLoginResultDto.getLoginStatus());
-            System.out.println("is first login : " + adminLoginResultDto.isFirstLogin());
-            System.out.println("Updating password to ahmed123");
+//            AdminLoginResultDto adminLoginResultDto = adminAuthService.login(new LoginDto("01112872037","ahmed123"));
+//            System.out.println("Admin login status : " + adminLoginResultDto.getLoginStatus());
+//            System.out.println("is first login : " + adminLoginResultDto.isFirstLogin());
+//            System.out.println("Updating password to ahmed123");
 //            boolean st = adminAuthService.updatePassword(adminLoginResultDto.getAdminDto(),"ahmed123");
 //            if(st) {
 //                System.out.println("pass changed to ahmed123");

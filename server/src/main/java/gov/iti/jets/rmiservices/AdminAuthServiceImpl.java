@@ -55,7 +55,7 @@ public class AdminAuthServiceImpl extends UnicastRemoteObject implements AdminAu
         try {
             Admin admin = AdminMapper.toEntity(adminDto);
 
-            admin.setPasswordHash(PasswordUtil.hashPassword("admin123"));
+            admin.setPasswordHash(PasswordUtil.hashPassword("Admin123"));
             admin.setStatus(AdminStatus.PENDING.toString());
 
             adminDao.add(admin);

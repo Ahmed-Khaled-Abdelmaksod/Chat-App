@@ -1,12 +1,15 @@
 package gov.iti.jets.ui.helpers;
+
+import gov.iti.jets.enums.AdminRole;
+
 public class AdminSession {
     private static AdminSession instance;
 
-    private String userId;
+    private long userId;
     private String phoneNumber;
     private String firstName;
     private String lastName;
-    private String role; // "Admin" or "Super Admin"
+    private AdminRole role; // "Admin" or "Super Admin"
 
     private AdminSession() {
     }
@@ -18,7 +21,7 @@ public class AdminSession {
         return instance;
     }
 
-    public void login(String userId, String phoneNumber, String firstName, String lastName, String role) {
+    public void login(long userId, String phoneNumber, String firstName, String lastName, AdminRole role) {
         this.userId = userId;
         this.phoneNumber = phoneNumber;
         this.firstName = firstName;
@@ -27,7 +30,7 @@ public class AdminSession {
     }
 
     public void logout() {
-        this.userId = null;
+        this.userId = -1;
         this.phoneNumber = null;
         this.firstName = null;
         this.lastName = null;
@@ -35,14 +38,14 @@ public class AdminSession {
     }
 
     public boolean isLoggedIn() {
-        return userId != null;
+        return userId != -1;
     }
 
     public boolean isSuperAdmin() {
-        return "Super Admin".equalsIgnoreCase(role);
+        return role == AdminRole.SUPERADMIN;
     }
 
-    public String getUserId() {
+    public long getUserId() {
         return userId;
     }
 
@@ -58,7 +61,27 @@ public class AdminSession {
         return lastName;
     }
 
-    public String getRole() {
+    public AdminRole getRole() {
         return role;
+    }
+
+    public void setUserId(long userId) {
+        this.userId = userId;
+    }
+
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public void setRole(AdminRole role) {
+        this.role = role;
     }
 }
