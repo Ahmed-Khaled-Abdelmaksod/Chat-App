@@ -6,6 +6,7 @@ module gov.iti.jets.client {
     requires org.kordamp.ikonli.fontawesome5;
     requires java.rmi;
     requires gov.iti.jets.common;
+    requires java.sql;
 
     // Open packages to JavaFX for FXML reflection
     opens gov.iti.jets to javafx.fxml;
