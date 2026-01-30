@@ -2,7 +2,8 @@ package gov.iti.jets;
 
 import gov.iti.jets.exceptions.ServerStopException;
 import gov.iti.jets.interfaces.ConversationService;
-import gov.iti.jets.rmiservices.AdminServiceImpl;
+import gov.iti.jets.interfaces.admin.AdminAuthServiceInt;
+import gov.iti.jets.rmiservices.*;
 
 import java.rmi.NoSuchObjectException;
 import java.rmi.NotBoundException;
@@ -15,9 +16,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import gov.iti.jets.exceptions.ServerStartException;
-import gov.iti.jets.rmiservices.ChatServiceImpl;
-import gov.iti.jets.rmiservices.ConversationServiceImpl;
-import gov.iti.jets.rmiservices.AuthServiceImpl;
 
 public class Server {
     private final static Server server;
@@ -66,10 +64,11 @@ public class Server {
         // TODO create objects from rmi services
         //TODO  add them to servicesList
         ConversationService conversationService = null;
-
+        AdminAuthServiceInt adminAuthService = null;
         try {
             registry = LocateRegistry.createRegistry(serverPort);
             conversationService = new ConversationServiceImpl();
+            adminAuthService = new AdminAuthServiceImpl();
             if(adminFlag) {
                 servicesList.add(adminService);
                 servicesList.add(chatService);
@@ -77,8 +76,8 @@ public class Server {
                 adminFlag = false;
             }
             servicesList.add(authService);
-
             servicesList.add(conversationService);
+            servicesList.add(adminAuthService);
             System.out.println("Registery created on port " + serverPort);
         }catch (RemoteException e) {
             System.out.println("Can't create the registery");
@@ -94,6 +93,7 @@ public class Server {
             registry.rebind("AuthService",authService);
             registry.rebind("ChatService", chatService);
             registry.rebind("ConversationService",conversationService);
+            registry.rebind("AdminAuthService",adminAuthService);
         } catch (RemoteException e) {
             e.printStackTrace();
         }
