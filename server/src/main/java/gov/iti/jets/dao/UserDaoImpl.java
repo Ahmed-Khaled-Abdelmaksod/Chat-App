@@ -361,23 +361,25 @@ public class UserDaoImpl implements UserDao {
         user.setPassword(rs.getString("password_hash"));
 
         Date dob = rs.getDate("date_of_birth");
-        if (dob != null) {
-            user.setDateOfBirth(dob.toLocalDate());
-        }
+        if (dob != null) user.setDateOfBirth(dob.toLocalDate());
+
 
         String gender = rs.getString("gender");
-        if (gender != null) {
-            user.setGender(Gender.valueOf(gender));
-        }
+        if (gender != null) user.setGender(Gender.valueOf(gender));
 
-        user.setCountry(rs.getString("country"));
-        user.setPictureUrl(rs.getString("picture"));
-        user.setBio(rs.getString("bio"));
+        String country = rs.getString("country");
+        if(country != null) user.setCountry(country);
+
+        String url = rs.getString("picture");
+        if(url != null) user.setPictureUrl(url);
+
+        String bio = rs.getString("bio");
+        if(bio != null)  user.setBio(bio);
+
 
         try {
             user.setStatus(UserStatus.valueOf(rs.getString("status")));
         } catch (Exception e) {
-            System.out.println("⚠ Invalid status for user id " + user.getId());
             user.setStatus(UserStatus.OFFLINE);
         }
 

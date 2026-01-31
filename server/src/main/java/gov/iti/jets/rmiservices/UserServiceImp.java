@@ -113,11 +113,14 @@ public class UserServiceImp
 
     private UserDto MapUserToDto(User user)
     {
-        byte [] image = new byte[0];
-        try{
-            image = FileUtil.loadProfilePicture(user.getPictureUrl()) ;
-        } catch (IOException ex) {
-            ex.printStackTrace();
+        byte [] image = null;
+        if(user.getPictureUrl() != null)
+        {
+            try{
+                image = FileUtil.loadProfilePicture(user.getPictureUrl()) ;
+            } catch (IOException ex) {
+                ex.printStackTrace();
+            }
         }
 
         return new UserDto(
