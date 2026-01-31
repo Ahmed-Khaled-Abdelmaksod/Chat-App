@@ -1,6 +1,8 @@
 package gov.iti.jets.exceptions;
 
-public class DatabaseOperationException extends RuntimeException {
+import java.io.Serializable;
+
+public class DatabaseOperationException extends RuntimeException implements Serializable {
     public DatabaseOperationException(String message) {
         super(message);
     }

@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import gov.iti.jets.exceptions.ServerStartException;
+import gov.iti.jets.service.UserService;
 
 public class Server {
     private final static Server server;
@@ -24,8 +25,10 @@ public class Server {
     private boolean serverStatus;
     private boolean adminFlag = true;
     private AdminServiceImpl adminService;
+    private ContactServiceImpl contactService;
     private AuthServiceImpl authService;
     private ChatServiceImpl chatService;
+    private UserServiceImp userService;
     private ConversationService conversationService;
     private AdminAuthServiceInt adminAuthService;;
     static {
@@ -42,8 +45,10 @@ public class Server {
         servicesList = new ArrayList<>();
         serverStatus = false;
         adminService = new AdminServiceImpl();
+        contactService = new ContactServiceImpl();
         chatService = new ChatServiceImpl();
         authService = new AuthServiceImpl();
+        userService = UserServiceImp.getInstance();
         conversationService = new ConversationServiceImpl();
         adminAuthService = new AdminAuthServiceImpl();
     }
@@ -77,9 +82,10 @@ public class Server {
             exportServiceIfNecessary(chatService);
             exportServiceIfNecessary(authService);
             exportServiceIfNecessary(conversationService);
-
+            exportServiceIfNecessary(userService);
+            exportServiceIfNecessary(contactService);
             servicesList.clear();
-            servicesList.addAll(List.of(adminService, adminAuthService, chatService, authService, conversationService));
+            servicesList.addAll(List.of(adminService, adminAuthService, chatService, authService, conversationService,userService,contactService));
 
             // Rebind everything
             registry.rebind("AdminService", adminService);
@@ -88,10 +94,13 @@ public class Server {
             registry.rebind("ConversationService", conversationService);
             registry.rebind("AdminAuthService", adminAuthService);
 
+            registry.rebind("ConversationService",conversationService);
+            registry.rebind("UserService",userService);
             System.out.println("Server is up and services are re-exported.");
         } catch (RemoteException e) {
             throw new ServerStartException("Failed to re-bind services: " + e.getMessage());
         }
+        System.out.println("Server is up on port " + serverPort);
     }
     private void exportServiceIfNecessary(Remote service) throws RemoteException {
         try {

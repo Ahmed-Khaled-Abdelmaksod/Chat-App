@@ -1,5 +1,10 @@
 package gov.iti.jets.controller.cell;
 
+import gov.iti.jets.dto.ContactDto;
+import gov.iti.jets.enums.UserStatus;
+import gov.iti.jets.util.ColorsUtil;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -127,19 +132,24 @@ public class ContactSelectCell extends ListCell<ContactSelectCell.ContactItem> {
      * Data class for contact items.
      */
     public static class ContactItem {
+        private final ContactDto dto;
         public final String id;
         public final String name;
         public final String phone;
         public final String avatarColor;
-        public final boolean isOnline;
+        //public BooleanProperty isOnline = new SimpleBooleanProperty();
+        public boolean isOnline = true;
         public boolean selected;
 
-        public ContactItem(String id, String name, String phone, String avatarColor, boolean isOnline) {
-            this.id = id;
-            this.name = name;
-            this.phone = phone;
-            this.avatarColor = avatarColor;
-            this.isOnline = isOnline;
+
+
+        public ContactItem(ContactDto dto) {
+            this.dto = dto;
+            this.id = String.valueOf(dto.getContactId());
+            this.name = String.valueOf(dto.getDisplayName());
+            this.phone = String.valueOf(dto.getPhone());
+            this.avatarColor = ColorsUtil.generateColor(id);
+           // isOnline.set(dto.getStatus() != UserStatus.OFFLINE);
             this.selected = false;
         }
     }

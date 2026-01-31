@@ -12,6 +12,7 @@ import java.sql.*;
 import java.sql.Date;
 import java.util.*;
 
+
 public class UserDaoImpl implements UserDao {
 
     private static final UserDao instance;
@@ -29,6 +30,7 @@ public class UserDaoImpl implements UserDao {
     public UserDaoImpl(DataSource dataSource) {
         this.dataSource = dataSource;
     }
+
     @Override
     public User addUser(User user) throws SQLException {
 
@@ -267,6 +269,48 @@ public class UserDaoImpl implements UserDao {
         return genderData;
     }
 
+    @Override
+    public boolean updateName(Long id, String firstName, String lastName) {
+        String sql = "UPDATE users " +
+                "SET first_name = ? , last_name = ?" +
+                "WHERE id = ?";
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, firstName);
+            stmt.setString(2, lastName);
+            stmt.setLong(3, id);
+
+            return stmt.executeUpdate() == 1;
+        }
+        catch (SQLException e) {
+            throw new DatabaseOperationException(
+                    "Error updating user Name: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public boolean updateBio(Long id, String bio){
+
+        String sql = "UPDATE users " +
+                "SET bio = ?" +
+                "WHERE id = ?";
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, bio);
+            stmt.setLong(2, id);
+
+            return stmt.executeUpdate() == 1;
+        }
+        catch (SQLException e) {
+            throw new DatabaseOperationException(
+                    "Error updating user bio: " + e.getMessage(), e);
+        }
+    }
+
     // ======================================================
     // ====================== UTIL ==========================
     // ======================================================
@@ -317,23 +361,25 @@ public class UserDaoImpl implements UserDao {
         user.setPassword(rs.getString("password_hash"));
 
         Date dob = rs.getDate("date_of_birth");
-        if (dob != null) {
-            user.setDateOfBirth(dob.toLocalDate());
-        }
+        if (dob != null) user.setDateOfBirth(dob.toLocalDate());
+
 
         String gender = rs.getString("gender");
-        if (gender != null) {
-            user.setGender(Gender.valueOf(gender));
-        }
+        if (gender != null) user.setGender(Gender.valueOf(gender));
 
-        user.setCountry(rs.getString("country"));
-        user.setPictureUrl(rs.getString("picture"));
-        user.setBio(rs.getString("bio"));
+        String country = rs.getString("country");
+        if(country != null) user.setCountry(country);
+
+        String url = rs.getString("picture");
+        if(url != null) user.setPictureUrl(url);
+
+        String bio = rs.getString("bio");
+        if(bio != null)  user.setBio(bio);
+
 
         try {
             user.setStatus(UserStatus.valueOf(rs.getString("status")));
         } catch (Exception e) {
-            System.out.println("⚠ Invalid status for user id " + user.getId());
             user.setStatus(UserStatus.OFFLINE);
         }
 

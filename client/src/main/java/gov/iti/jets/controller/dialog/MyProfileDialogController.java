@@ -1,14 +1,24 @@
 package gov.iti.jets.controller.dialog;
 
+import gov.iti.jets.commonutil.FileUtil;
+import gov.iti.jets.enums.UserStatus;
+import gov.iti.jets.interfaces.User.UserServiceInt;
 import gov.iti.jets.model.UserSession;
+import gov.iti.jets.rmiservices.UserServiceGetter;
+import gov.iti.jets.util.AlertUtils;
+import gov.iti.jets.util.ImageUtils;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
+import javafx.scene.shape.Circle;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 import java.io.File;
+import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 
@@ -27,6 +37,8 @@ public class MyProfileDialogController implements Initializable {
     @FXML
     private Label phoneLabel;
     @FXML
+    private Label emailLabel;
+    @FXML
     private TextArea bioField;
     @FXML
     private Button btnAvailable;
@@ -34,24 +46,46 @@ public class MyProfileDialogController implements Initializable {
     private Button btnBusy;
     @FXML
     private Button btnAway;
+    @FXML
+    private TextField displayNameField;
+    @FXML
+    private Button editNameBtn;
 
-    private String currentStatus = "Available";
+    private String currentStatus;
+    private UserServiceInt userService;
+    private UserSession userSession;
+    private String newPictureUrl;
+    private byte[] profileBytes;
+
+    // Avatar sizing
+    private static final double AVATAR_DIAMETER = 100.0; // px
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        userService = UserServiceGetter.getUserService();
+        userSession = UserSession.getInstance();
+
         loadUserData();
+        loadProfilePictureIfExists();
+        updateStatusButtons();
+        newPictureUrl = userSession.getProfilePictureUrl();
+        profileBytes = null;
+        currentStatus = userSession.getStatus();
+        displayNameField.setText(userSession.getDisplayName());
         updateStatusButtons();
     }
 
     private void loadUserData() {
-        UserSession session = UserSession.getInstance();
 
-        if (session.isLoggedIn()) {
-            nameLabel.setText(session.getDisplayName());
-            phoneLabel.setText(formatPhone(session.getPhoneNumber()));
-            bioField.setText(session.getBio() != null ? session.getBio() : "");
-            currentStatus = session.getStatus() != null ? session.getStatus() : "Available";
-            initialsLabel.setText(getInitials(session.getDisplayName()));
+        if (userSession.isLoggedIn()) {
+            nameLabel.setText(userSession.getDisplayName());
+            phoneLabel.setText(formatPhone(userSession.getPhoneNumber()));
+            emailLabel.setText(userSession.getEmail());
+            bioField.setText(userSession.getBio() != null ? userSession.getBio() : "");
+            currentStatus = userSession.getStatus() != null ? userSession.getStatus() : "Available";
+            initialsLabel.setText(getInitials(userSession.getDisplayName()));
+
+            loadProfilePictureIfExists();
         } else {
             // Demo data
             nameLabel.setText("John Doe");
@@ -77,6 +111,79 @@ public class MyProfileDialogController implements Initializable {
         return "+20 " + phone;
     }
 
+    /**
+     * Load profile picture from session (if path exists) and set avatar.
+     * If no image found, show initials.
+     */
+    private void loadProfilePictureIfExists() {
+        try {
+            String savedPath = userSession.getProfilePictureUrl();
+            if (savedPath != null && !savedPath.isBlank()) {
+                byte[] bytes = FileUtil.loadProfilePicture(savedPath);
+                setAvatarImage(bytes);
+            } else {
+                showInitialsAvatar();
+            }
+        } catch (Exception e) {
+            // fallback to initials on any error
+            showInitialsAvatar();
+        }
+    }
+
+    /**
+     * Show initials (circle + initials label). Clears any ImageView.
+     */
+    private void showInitialsAvatar() {
+        avatarPane.getChildren().clear();
+
+        // circle base
+        javafx.scene.shape.Circle circle = new javafx.scene.shape.Circle(AVATAR_DIAMETER / 2.0);
+        circle.setStyle("-fx-fill: #5865F2;");
+
+        // initials label
+        initialsLabel.setText(getInitials(userSession.getDisplayName()));
+        initialsLabel.setStyle("-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: white;");
+
+        avatarPane.getChildren().addAll(circle, initialsLabel);
+    }
+
+    /**
+     * Create a circular ImageView from bytes and place into avatarPane.
+     */
+    private void setAvatarImage(byte[] imageBytes) {
+        if (imageBytes == null || imageBytes.length == 0) {
+            showInitialsAvatar();
+            return;
+        }
+
+        Image image = ImageUtils.bytesToImage(imageBytes);
+        ImageView iv = new ImageView(image);
+        iv.setPreserveRatio(true);
+        iv.setFitWidth(AVATAR_DIAMETER);
+        iv.setFitHeight(AVATAR_DIAMETER);
+
+        // Clip to circle
+        Circle clip = new Circle(AVATAR_DIAMETER / 2.0, AVATAR_DIAMETER / 2.0, AVATAR_DIAMETER / 2.0);
+        iv.setClip(clip);
+
+        avatarPane.getChildren().clear();
+        avatarPane.getChildren().add(iv);
+    }
+
+    @FXML
+    private void handleEditName() {
+
+        boolean editing = displayNameField.isVisible();
+        if (!editing) {
+            displayNameField.setText(nameLabel.getText());
+            displayNameField.setVisible(true);
+            displayNameField.setManaged(true);
+            nameLabel.setVisible(false);
+            nameLabel.setManaged(false);
+            displayNameField.requestFocus();
+            displayNameField.selectAll();
+        }
+    }
     @FXML
     private void handleChangePhoto() {
         FileChooser chooser = new FileChooser();
@@ -87,27 +194,42 @@ public class MyProfileDialogController implements Initializable {
         Stage stage = (Stage) avatarPane.getScene().getWindow();
         File file = chooser.showOpenDialog(stage);
 
-        if (file != null) {
-            System.out.println("Selected photo: " + file.getName());
-            // TODO: Update avatar display and save to session
+        if (file == null) return;
+
+        try {
+            profileBytes = ImageUtils.fileToBytes(file);
+
+            newPictureUrl = FileUtil.saveProfilePicture(profileBytes);
+
+            setAvatarImage(profileBytes);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            AlertUtils.showError("Image Error", "Failed to process selected image.");
+        } catch (IllegalArgumentException iae) {
+            // thrown by FileUtil for invalid path or empty bytes
+            AlertUtils.showError("File Error", iae.getMessage());
+        } catch (Exception e) {
+            e.printStackTrace();
+            AlertUtils.showError("Error", "Unexpected error while updating profile picture.");
         }
     }
 
     @FXML
     private void setAvailable() {
-        currentStatus = "Available";
+        currentStatus = UserStatus.ONLINE_AVAILABLE.toString();
         updateStatusButtons();
     }
 
     @FXML
     private void setBusy() {
-        currentStatus = "Busy";
+        currentStatus = UserStatus.ONLINE_BUSY.toString();
         updateStatusButtons();
     }
 
     @FXML
     private void setAway() {
-        currentStatus = "Away";
+        currentStatus = UserStatus.ONLINE_AWAY.toString();
         updateStatusButtons();
     }
 
@@ -120,9 +242,9 @@ public class MyProfileDialogController implements Initializable {
         // Highlight selected
         String activeStyle = "-fx-background-color: #5865F2; -fx-text-fill: white;";
         switch (currentStatus) {
-            case "Available" -> btnAvailable.setStyle(activeStyle);
-            case "Busy" -> btnBusy.setStyle(activeStyle);
-            case "Away" -> btnAway.setStyle(activeStyle);
+            case "ONLINE_AVAILABLE" -> btnAvailable.setStyle(activeStyle);
+            case "ONLINE_BUSY" -> btnBusy.setStyle(activeStyle);
+            case "ONLINE_AWAY" -> btnAway.setStyle(activeStyle);
         }
     }
 
@@ -135,20 +257,51 @@ public class MyProfileDialogController implements Initializable {
     private void handleSave() {
         String bio = bioField.getText().trim();
 
-        // Save to session
-        UserSession session = UserSession.getInstance();
-        session.setBio(bio);
-        session.setStatus(currentStatus);
+        if(bio != null &&
+            !userSession.getBio().equals(bio)) {
+            try {
+                userService.updateBio(userSession.getUserId(), bio);
+            } catch (Exception serverEx) {
+                serverEx.printStackTrace();
+                AlertUtils.showError("Server Error", "Failed to update bio: " + serverEx.getMessage());
+            }
+            userSession.setBio(bio);
+        }
 
-        System.out.println("Profile saved - Bio: " + bio + ", Status: " + currentStatus);
+        if(profileBytes != null &&
+                !userSession.getProfilePictureUrl().equals(newPictureUrl) ){
+            try {
+                userService.updatePicture(profileBytes, userSession.getUserId());
+            } catch (Exception serverEx) {
+                serverEx.printStackTrace();
+                AlertUtils.showError("Server Error", "Failed to upload picture to server: " + serverEx.getMessage());
+            }
+            userSession.setProfilePictureUrl(newPictureUrl);
+        }
 
-        // Show confirmation
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Saved");
-        alert.setHeaderText(null);
-        alert.setContentText("Profile updated successfully!");
-        alert.showAndWait();
+        if(currentStatus != null &&
+                !currentStatus.equals(userSession.getStatus())) {
+            try {
+                userService.updateUserStatus(userSession.getUserId(), UserStatus.valueOf(currentStatus));
+            } catch (Exception serverEx) {
 
+                serverEx.printStackTrace();
+                AlertUtils.showError("Server Error", "Failed to update status: " + serverEx.getMessage());
+            }
+            userSession.setStatus(currentStatus);
+        }
+
+        if(displayNameField.getText() != null &&
+                !displayNameField.getText().isBlank() &&
+            !displayNameField.getText().equals(nameLabel)){
+            try {
+                userService.updateName(displayNameField.getText(), userSession.getUserId());
+            } catch (Exception serverEx) {
+                serverEx.printStackTrace();
+                AlertUtils.showError("Server Error", "Failed to update Name: " + serverEx.getMessage());
+            }
+            userSession.setDisplayName(displayNameField.getText());
+        }
         closeDialog();
     }
 

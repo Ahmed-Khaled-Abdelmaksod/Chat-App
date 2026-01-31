@@ -1,6 +1,8 @@
 package gov.iti.jets.exceptions;
 
-public class ContactMessageNotFoundException extends RuntimeException{
+import java.io.Serializable;
+
+public class ContactMessageNotFoundException extends RuntimeException implements Serializable {
     public ContactMessageNotFoundException(String message){
         super(message);
     }

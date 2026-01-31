@@ -9,6 +9,9 @@ import gov.iti.jets.entity.GroupParticipant;
 import gov.iti.jets.entity.User;
 import gov.iti.jets.interfaces.ChatServiceInt;
 import gov.iti.jets.enums.UserStatus;
+import gov.iti.jets.mapper.ContactMessageMapper;
+import gov.iti.jets.service.ContactMessageService;
+import gov.iti.jets.dto.PrivateMessageDto;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
@@ -60,6 +63,7 @@ public class ChatServiceImpl extends UnicastRemoteObject implements ChatServiceI
                     // Map Status
                     dto.setStatus(otherUser.getBio());
                     dto.setUserStatus(mapUserStatus(otherUser.getStatus()));
+                    dto.setReceiverPhone(otherUser.getPhoneNumber());
 
                     // Fetch last message
                     Optional<ContactMessage> lastMsgOpt = contactMessageDao
@@ -119,6 +123,50 @@ public class ChatServiceImpl extends UnicastRemoteObject implements ChatServiceI
         return chatDtos;
     }
 
+    @Override
+    public List<PrivateMessageDto> getMessagesByChatId(long chatId, long requesterId) throws RemoteException {
+        List<PrivateMessageDto> messageDtos = new ArrayList<>();
+
+        try {
+            // Get the chat to find both participants
+            Optional<ContactChat> chatOpt = contactChatDao.findById(chatId);
+            if (chatOpt.isEmpty()) {
+                throw new RemoteException("Chat not found: " + chatId);
+            }
+            ContactChat chat = chatOpt.get();
+
+            // Get phone numbers for both participants
+            long otherUserId = (chat.getFirstUserId() == requesterId)
+                    ? chat.getSecondUserId()
+                    : chat.getFirstUserId();
+
+            Optional<User> requesterOpt = userDao.findById(requesterId);
+            Optional<User> otherOpt = userDao.findById(otherUserId);
+
+            String requesterPhone = requesterOpt.map(User::getPhoneNumber).orElse("");
+            String otherPhone = otherOpt.map(User::getPhoneNumber).orElse("");
+
+            // Get all messages for this chat
+            List<ContactMessage> messages = ContactMessageService.getInstance()
+                    .findAllByChatId(chatId);
+
+            // Map each message to DTO
+            for (ContactMessage msg : messages) {
+                String senderPhone = (msg.getSenderId() == requesterId) ? requesterPhone : otherPhone;
+                String receiverPhone = (msg.getSenderId() == requesterId) ? otherPhone : requesterPhone;
+
+                PrivateMessageDto dto = ContactMessageMapper.toDto(msg, senderPhone, receiverPhone);
+                dto.setMessageId(msg.getId());
+                messageDtos.add(dto);
+            }
+
+        } catch (SQLException e) {
+            throw new RemoteException("Database error fetching messages", e);
+        }
+
+        return messageDtos;
+    }
+
     private UserStatus mapUserStatus(gov.iti.jets.enums.UserStatus entityStatus) {
         if (entityStatus == null)
             return UserStatus.OFFLINE;
@@ -131,6 +179,52 @@ public class ChatServiceImpl extends UnicastRemoteObject implements ChatServiceI
                 return UserStatus.ONLINE_BUSY;
             default:
                 return UserStatus.OFFLINE;
+        }
+    }
+
+    @Override
+    public ChatDto getOrCreateChat(long userId, long contactId) throws RemoteException {
+        try {
+            // Find existing chat between these two users
+            Optional<ContactChat> existingChat = contactChatDao.findByBothUsers(userId, contactId);
+
+            ContactChat chat;
+            if (existingChat.isPresent()) {
+                chat = existingChat.get();
+            } else {
+                // Create new chat
+                chat = contactChatDao.create(userId, contactId);
+            }
+
+            // Get contact user info to build ChatDto
+            Optional<User> contactOpt = userDao.findById(contactId);
+            if (contactOpt.isEmpty()) {
+                throw new RemoteException("Contact user not found: " + contactId);
+            }
+            User contact = contactOpt.get();
+
+            // Build ChatDto
+            ChatDto dto = new ChatDto();
+            dto.setChatId(chat.getContactChatId());
+            dto.setName(contact.getFirstName() + " " + contact.getLastName());
+            dto.setImage(contact.getPictureUrl());
+            dto.setGroup(false);
+            dto.setTimestamp(chat.getCreatedAt());
+            dto.setStatus(contact.getBio());
+            dto.setUserStatus(mapUserStatus(contact.getStatus()));
+            dto.setReceiverPhone(contact.getPhoneNumber());
+
+            // Get last message if any
+            Optional<ContactMessage> lastMsgOpt = contactMessageDao.findLastMessageByChatId(chat.getContactChatId());
+            if (lastMsgOpt.isPresent()) {
+                dto.setLastMessage(lastMsgOpt.get().getContent());
+            } else {
+                dto.setLastMessage("No messages yet");
+            }
+
+            return dto;
+        } catch (SQLException e) {
+            throw new RemoteException("Database error getting or creating chat", e);
         }
     }
 }

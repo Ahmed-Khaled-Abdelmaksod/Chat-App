@@ -1,5 +1,7 @@
 package gov.iti.jets.model;
 
+import gov.iti.jets.dto.ChatDto;
+import gov.iti.jets.dto.UserDto;
 import java.io.File;
 import java.time.LocalDate;
 
@@ -11,7 +13,7 @@ public class UserSession {
 
     private static UserSession instance;
 
-    private Long userId = 1L;
+    private Long userId;
     private String phoneNumber;
     private String displayName;
     private String email;
@@ -21,6 +23,8 @@ public class UserSession {
     private LocalDate dateOfBirth;
     private File profilePicture;
     private String status;
+    private String profilePictureUrl;
+    private ChatDto pendingChatToOpen; // Used to pass chat between views
 
     private UserSession() {
     }
@@ -30,6 +34,32 @@ public class UserSession {
             instance = new UserSession();
         }
         return instance;
+    }
+
+    public void setAll(UserDto userDto){
+        setUserId(userDto.getId());
+        setPhoneNumber(userDto.getPhoneNumber());
+        setDisplayName(userDto.getFirstName() + " " + userDto.getLastName());
+        setEmail(userDto.getEmail());
+        setBio(userDto.getBio());
+        setGender(userDto.getGender());
+        setCountry(userDto.getCountry());
+        setDateOfBirth(userDto.getDateOfBirth());
+        setStatus(userDto.getStatus().toString());
+    }
+
+    public void setAll(UserDto userDto, File picture){
+        setAll(userDto);
+        setProfilePicture(picture);
+        if(picture != null) setProfilePictureUrl(picture.getAbsolutePath());
+    }
+
+    public void setProfilePictureUrl(String url){
+        if(url == null || url.isBlank()) return;
+        profilePictureUrl = url;
+    }
+    public String getProfilePictureUrl() {
+        return profilePictureUrl;
     }
 
     public void clear() {
@@ -43,6 +73,8 @@ public class UserSession {
         dateOfBirth = null;
         profilePicture = null;
         status = null;
+        pendingChatToOpen = null;
+        profilePictureUrl = null;
     }
 
     public boolean isLoggedIn() {
@@ -118,6 +150,7 @@ public class UserSession {
     }
 
     public void setProfilePicture(File profilePicture) {
+        if(profilePicture == null) return;
         this.profilePicture = profilePicture;
     }
 
@@ -127,5 +160,19 @@ public class UserSession {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public ChatDto getPendingChatToOpen() {
+        return pendingChatToOpen;
+    }
+
+    public void setPendingChatToOpen(ChatDto chat) {
+        this.pendingChatToOpen = chat;
+    }
+
+    public ChatDto consumePendingChat() {
+        ChatDto chat = pendingChatToOpen;
+        pendingChatToOpen = null;
+        return chat;
     }
 }

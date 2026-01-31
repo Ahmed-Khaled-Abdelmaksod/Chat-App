@@ -5,6 +5,8 @@ import gov.iti.jets.provider.DataSourceProvider;
 
 import javax.sql.DataSource;
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public class ContactMessageDaoImpl implements ContactMessageDao {
@@ -64,7 +66,7 @@ public class ContactMessageDaoImpl implements ContactMessageDao {
     }
 
     @Override
-    public Optional<ContactMessage> findByChatId(long id) throws SQLException {
+    public List<ContactMessage> findAllByChatId(long chatId) throws SQLException {
         String sql = """
                 SELECT id,
                 contact_chat_id,
@@ -76,25 +78,28 @@ public class ContactMessageDaoImpl implements ContactMessageDao {
                 seen_at
                 from contact_messages
                 WHERE contact_chat_id = ?
+                ORDER BY sent_at ASC
                 """;
-        try (Connection conn = dataSource.getConnection()) {
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setLong(1, id);
+        List<ContactMessage> messages = new ArrayList<>();
+        try (Connection conn = dataSource.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, chatId);
             ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
+            while (rs.next()) {
                 ContactMessage contactMessage = new ContactMessage();
                 contactMessage.setId(rs.getLong("id"));
                 contactMessage.setContactChatId(rs.getLong("contact_chat_id"));
                 contactMessage.setSenderId(rs.getLong("sender_id"));
                 contactMessage.setContent(rs.getString("content"));
-                contactMessage.setAttachmentId(rs.getLong("attachment_id"));
+                long attachmentId = rs.getLong("attachment_id");
+                contactMessage.setAttachmentId(rs.wasNull() ? null : attachmentId);
                 contactMessage.setSentAt(rs.getTimestamp("sent_at"));
                 contactMessage.setSeen(rs.getBoolean("is_seen"));
                 contactMessage.setSeenAt(rs.getTimestamp("seen_at"));
-                return Optional.of(contactMessage);
+                messages.add(contactMessage);
             }
         }
-        return Optional.empty();
+        return messages;
     }
 
     @Override
@@ -194,13 +199,13 @@ public class ContactMessageDaoImpl implements ContactMessageDao {
     @Override
     public boolean save(ContactMessage message) throws SQLException {
         String sql = """
-                    INSERT INTO contact_messages 
-                    (contact_chat_id, sender_id, content) VALUES (?, ?, ?);
-                    """;
+                INSERT INTO contact_messages
+                (contact_chat_id, sender_id, content) VALUES (?, ?, ?);
+                """;
 
         // Notice the second argument: Statement.RETURN_GENERATED_KEYS
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             pstmt.setLong(1, message.getContactChatId());
             pstmt.setLong(2, message.getSenderId());

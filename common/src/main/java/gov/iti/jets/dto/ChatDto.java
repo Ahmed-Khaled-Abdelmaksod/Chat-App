@@ -13,6 +13,7 @@ public class ChatDto implements Serializable {
     private boolean isGroup;
     private String status;
     private UserStatus userStatus;
+    private String receiverPhone;
 
     public ChatDto() {
     }
@@ -91,6 +92,14 @@ public class ChatDto implements Serializable {
 
     public void setUserStatus(UserStatus userStatus) {
         this.userStatus = userStatus;
+    }
+
+    public String getReceiverPhone() {
+        return receiverPhone;
+    }
+
+    public void setReceiverPhone(String receiverPhone) {
+        this.receiverPhone = receiverPhone;
     }
 
     @Override

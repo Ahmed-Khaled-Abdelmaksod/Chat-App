@@ -6,6 +6,7 @@ import gov.iti.jets.entity.ContactMessage;
 import gov.iti.jets.exceptions.ContactMessageNotFoundException;
 
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Optional;
 
 public class ContactMessageService {
@@ -20,7 +21,6 @@ public class ContactMessageService {
     }
 
     public final ContactMessageDao contactMessageDao;
-
 
     public ContactMessageService(ContactMessageDao contactMessageDao) {
         this.contactMessageDao = contactMessageDao;
@@ -40,18 +40,12 @@ public class ContactMessageService {
         return null;
     }
 
-    public ContactMessage findByChatId(long id) throws SQLException {
+    public List<ContactMessage> findAllByChatId(long chatId) {
         try {
-            Optional<ContactMessage> contactMessageOptional = contactMessageDao.findByChatId(id);
-            if (contactMessageOptional.isPresent()) {
-                return contactMessageOptional.get();
-            } else {
-                throw new ContactMessageNotFoundException("Contact Message with ChatId= " + id + "is not found");
-            }
+            return contactMessageDao.findAllByChatId(chatId);
         } catch (SQLException e) {
-
+            throw new RuntimeException("Database error fetching messages for chat " + chatId, e);
         }
-        return null;
     }
 
     public ContactMessage findByContent(String keyword) throws SQLException {
@@ -68,12 +62,15 @@ public class ContactMessageService {
 
         return null;
     }
+
     public boolean markAsSeen(long messageId) throws SQLException {
         try {
             boolean marked = contactMessageDao.markAsSeen(messageId);
-            if(marked) return true;
+            if (marked)
+                return true;
             else {
-                throw new ContactMessageNotFoundException("Contact Message with messageId " + messageId + "is not found");
+                throw new ContactMessageNotFoundException(
+                        "Contact Message with messageId " + messageId + "is not found");
             }
         } catch (SQLException e) {
 
@@ -82,5 +79,4 @@ public class ContactMessageService {
         return false;
     }
 
-
-    }
+}

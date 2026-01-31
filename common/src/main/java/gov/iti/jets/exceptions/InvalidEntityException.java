@@ -1,6 +1,8 @@
 package gov.iti.jets.exceptions;
 
-public class InvalidEntityException extends RuntimeException {
+import java.io.Serializable;
+
+public class InvalidEntityException extends RuntimeException implements Serializable {
     public InvalidEntityException(String message) {
         super(message);
     }

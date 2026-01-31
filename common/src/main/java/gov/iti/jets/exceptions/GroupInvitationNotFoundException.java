@@ -1,6 +1,8 @@
 package gov.iti.jets.exceptions;
 
-public class GroupInvitationNotFoundException extends RuntimeException {
+import java.io.Serializable;
+
+public class GroupInvitationNotFoundException extends RuntimeException implements Serializable {
     public GroupInvitationNotFoundException(String message) {
         super(message);
     }

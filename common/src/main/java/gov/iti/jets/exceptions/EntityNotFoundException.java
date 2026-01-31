@@ -1,6 +1,8 @@
 package gov.iti.jets.exceptions;
 
-public class EntityNotFoundException extends RuntimeException {
+import java.io.Serializable;
+
+public class EntityNotFoundException extends RuntimeException implements Serializable {
     public EntityNotFoundException(String message) {
         super(message);
     }

@@ -7,6 +7,7 @@ import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.Statement;
 import java.sql.SQLException;
 import java.util.Optional;
 
@@ -107,5 +108,51 @@ public class ContactChatDaoImpl implements ContactChatDao {
             }
         }
         return chats;
+    }
+
+    @Override
+    public Optional<ContactChat> findByBothUsers(long userId1, long userId2) throws SQLException {
+        String sql = """
+                SELECT id,
+                first_user_id,
+                second_user_id,
+                created_at
+                from contact_chats
+                WHERE (first_user_id = ? AND second_user_id = ?)
+                   OR (first_user_id = ? AND second_user_id = ?)
+                """;
+        try (Connection conn = dataSource.getConnection()) {
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setLong(1, userId1);
+            ps.setLong(2, userId2);
+            ps.setLong(3, userId2);
+            ps.setLong(4, userId1);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                ContactChat contactChat = new ContactChat();
+                contactChat.setContactChatId(rs.getLong("id"));
+                contactChat.setFirstUserId(rs.getLong("first_user_id"));
+                contactChat.setSecondUserId(rs.getLong("second_user_id"));
+                contactChat.setCreatedAt(rs.getTimestamp("created_at"));
+                return Optional.of(contactChat);
+            }
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public ContactChat create(long firstUserId, long secondUserId) throws SQLException {
+        String sql = "INSERT INTO contact_chats (first_user_id, second_user_id) VALUES (?, ?)";
+        try (Connection conn = dataSource.getConnection()) {
+            PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            ps.setLong(1, firstUserId);
+            ps.setLong(2, secondUserId);
+            ps.executeUpdate();
+            ResultSet rs = ps.getGeneratedKeys();
+            if (rs.next()) {
+                return findById(rs.getLong(1)).orElseThrow();
+            }
+        }
+        throw new SQLException("Failed to create contact chat");
     }
 }

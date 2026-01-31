@@ -6,12 +6,16 @@ import gov.iti.jets.dto.RegisterDto;
 import gov.iti.jets.dto.UserDto;
 import gov.iti.jets.exceptions.AuthenticationException;
 import gov.iti.jets.interfaces.Authentication.AuthServiceInt;
+import gov.iti.jets.model.UserSession;
 import gov.iti.jets.rmiservices.AuthServiceGetter;
 import gov.iti.jets.rmiservices.ConversationServiceGetter;
 import gov.iti.jets.util.AlertUtils;
+import gov.iti.jets.commonutil.FileUtil;
 import gov.iti.jets.util.ImageUtils;
 import gov.iti.jets.util.StageCoordinator;
 
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -24,12 +28,14 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.rmi.RemoteException;
 import java.util.ResourceBundle;
+import java.util.Timer;
 
 /**
  * Controller for the Authentication screens (Login & Register).
@@ -50,6 +56,10 @@ public class AuthController implements Initializable {
     private Label loginPasswordError;
     @FXML
     private Button loginButton;
+    @FXML
+    private TextField loginPasswordVisibleField;   // NEW
+    @FXML
+    private Button showPasswordButton;             // NEW
 
     // ===== Register Components =====
     @FXML
@@ -99,6 +109,7 @@ public class AuthController implements Initializable {
 
     // Selected profile picture file
     private File selectedProfilePicture;
+    UserSession userSession = UserSession.getInstance();
 
     // Countries list
     private static final String[] COUNTRIES = {
@@ -127,6 +138,20 @@ public class AuthController implements Initializable {
 
         // Setup input validation listeners
         setupValidationListeners();
+
+        // keep password fields in sync and prepare toggle
+        if (loginPasswordField != null && loginPasswordVisibleField != null) {
+            // bidirectional bind text so both fields share same value
+            loginPasswordVisibleField.textProperty().bindBidirectional(loginPasswordField.textProperty());
+
+            // ensure visible property influences layout (TextField has managed=false when hidden)
+            loginPasswordVisibleField.managedProperty().bind(loginPasswordVisibleField.visibleProperty());
+
+            // start hidden (masked)
+            loginPasswordVisibleField.setVisible(false);
+            loginPasswordField.setVisible(true);
+        }
+
     }
 
     private void initializeComboBoxes() {
@@ -188,7 +213,13 @@ public class AuthController implements Initializable {
                                 .Login(new LoginDto(phone, password));
 
             if (user != null) {
-                showInfoAlert("Login Successful", "Welcome back!");
+                //showInfoAlert("Login Successful", "Welcome back!");
+
+                userSession.setAll(user);
+
+                String url = FileUtil.saveProfilePicture(user.getPicture());
+                userSession.setProfilePictureUrl(url);
+
                 StageCoordinator.getInstance()
                         .switchToView(StageCoordinator.MAIN_CHAT_VIEW);
                 ConversationServiceGetter.getConversationService().registerClient(user.getPhoneNumber(),
@@ -209,6 +240,36 @@ public class AuthController implements Initializable {
         }
     }
 
+    @FXML
+    private void togglePasswordVisibility() {
+        if (loginPasswordVisibleField == null || loginPasswordField == null || showPasswordButton == null) {
+            return;
+        }
+
+        boolean currentlyVisible = loginPasswordVisibleField.isVisible();
+        if (currentlyVisible) {
+            // Hide plain text -> show masked
+            loginPasswordVisibleField.setVisible(false);
+            loginPasswordField.setVisible(true);
+            // change icon back to eye
+            ((Label) showPasswordButton.getGraphic()).setText("👁");
+        } else {
+            // Show plain text -> hide masked
+            loginPasswordVisibleField.setVisible(true);
+            loginPasswordField.setVisible(false);
+            // change icon to crossed/closed eye
+            ((Label) showPasswordButton.getGraphic()).setText("🙈");
+        }
+
+        // keep focus on the visible control and place caret at end
+        if (loginPasswordVisibleField.isVisible()) {
+            loginPasswordVisibleField.requestFocus();
+            loginPasswordVisibleField.positionCaret(loginPasswordVisibleField.getText() == null ? 0 : loginPasswordVisibleField.getText().length());
+        } else {
+            loginPasswordField.requestFocus();
+            loginPasswordField.positionCaret(loginPasswordField.getText() == null ? 0 : loginPasswordField.getText().length());
+        }
+    }
 
     @FXML
     private void handleRegister() {
@@ -246,8 +307,7 @@ public class AuthController implements Initializable {
                     countryCombo.getValue().toString(),
                     dobPicker.getValue(),
                     bioField.getText(),
-                    profileBytes
-            );
+                    profileBytes);
 
             AuthServiceInt authService = AuthServiceGetter.getAuthService();
             if (authService == null) {
@@ -261,7 +321,7 @@ public class AuthController implements Initializable {
 
                 if (createdUser != null) {
                     AlertUtils.showInfo("Registration Successful", "Welcome, " + createdUser.getFirstName());
-                    // Navigate to main view
+                    userSession.setAll(createdUser, selectedProfilePicture);
                     StageCoordinator.getInstance().switchToView(StageCoordinator.MAIN_CHAT_VIEW);
                 } else {
                     AlertUtils.showError("Registration Failed", "Server returned null user.");
@@ -270,7 +330,7 @@ public class AuthController implements Initializable {
                 re.printStackTrace();
                 AlertUtils.showError("Network Error", "Failed to communicate with server: " + re.getMessage());
             } catch (Exception ex) {
-                // Could be ValidationException thrown from server, wrapped or rethrown. Show message.
+                // Could be ValidationException thrown from server, wrapped or rethrown. Show
                 ex.printStackTrace();
                 AlertUtils.showError("Registration Error", ex.getMessage() == null ? "Unknown error" : ex.getMessage());
             }
@@ -438,6 +498,9 @@ public class AuthController implements Initializable {
 
     private void clearError(PasswordField field, Label errorLabel) {
         field.getStyleClass().remove("error");
+        if (loginPasswordVisibleField != null) {
+            loginPasswordVisibleField.getStyleClass().remove("error");
+        }
         if (errorLabel != null) {
             errorLabel.setVisible(false);
             errorLabel.setManaged(false);

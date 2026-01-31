@@ -8,6 +8,7 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Stack;
 
 public interface UserDao {
     User addUser(User user) throws SQLException ;
@@ -23,4 +24,6 @@ public interface UserDao {
     Map<Gender,Long> getGenderCount() throws SQLException;
     Map<String,Long> getCountryCount() throws SQLException;
 
+    public boolean updateName(Long id, String firstName, String lastName);
+    public boolean updateBio(Long id, String bio);
 }
