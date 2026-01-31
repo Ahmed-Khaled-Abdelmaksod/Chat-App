@@ -26,7 +26,10 @@ import java.net.URL;
 import java.util.ResourceBundle;
 
 public class DashboardController implements Initializable {
-
+    @FXML
+    private Label adminName;
+    @FXML
+    private Label adminRole;
     @FXML
     private Label totalUsersLabel;
     @FXML
@@ -56,10 +59,15 @@ public class DashboardController implements Initializable {
         initCharts();
         configureAxis();
         boolean isSuperAdmin = AdminSession.getInstance().isSuperAdmin();
-
         if (!isSuperAdmin) {
             manageStaffButton.setVisible(false);
             manageStaffButton.setManaged(false);
+        }
+        adminName.setText(AdminSession.getInstance().getFirstName() + " " + AdminSession.getInstance().getLastName());
+        if(AdminSession.getInstance().isSuperAdmin()) {
+            adminRole.setText("Super Admin");
+        }else {
+            adminRole.setText("Admin");
         }
     }
 
@@ -147,8 +155,8 @@ public class DashboardController implements Initializable {
 
     @FXML
     private void handleLogout(ActionEvent event) {
-        // Clear session (if session logic implemented fully)
-        // com.jconnect.admin.session.AdminSession.getInstance().logout();
+
+        AdminSession.getInstance().logout();
 
         ServerStageCoordinator.getInstance().switchToLogin();
     }
@@ -196,26 +204,25 @@ public class DashboardController implements Initializable {
         alert.setHeaderText(null); // Keeps it clean
         alert.setContentText(message);
 
-        // Optional: Add your custom CSS to the popup
+
         DialogPane dialogPane = alert.getDialogPane();
         dialogPane.getStylesheets().add(getClass().getResource("/css/styles.css").toExternalForm());
         dialogPane.getStyleClass().add("my-dialog");
 
-        alert.showAndWait(); // Pauses execution until admin clicks 'OK'
+        alert.showAndWait();
     }
 
 
     private void configureAxis() {
-        // Get the NumberAxis (usually the X-axis for horizontal bars)
+
         NumberAxis xAxis = (NumberAxis) genderChart.getXAxis();
 
-        // 1. Disable minor ticks (the small lines between numbers)
         xAxis.setMinorTickVisible(false);
 
-        // 2. Set the space between numbers to 1 (or 10, 100 depending on your data scale)
+
         xAxis.setTickUnit(1);
 
-        // 3. This is the secret: force the axis to only show integers
+
         xAxis.setTickLabelFormatter(new StringConverter<Number>() {
             @Override
             public String toString(Number object) {

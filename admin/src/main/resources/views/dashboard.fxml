@@ -39,8 +39,8 @@
                                 <Circle fill="#e0e0e0" radius="18.0" />
                                 <VBox alignment="CENTER_RIGHT">
                                     <children>
-                                        <Label styleClass="user-name" text="Admin User" />
-                                        <Label styleClass="user-role" text="Administrator" />
+                                        <Label fx:id="adminName" styleClass="user-name" text="Admin User" />
+                                        <Label fx:id="adminRole" styleClass="user-role" text="Administrator" />
                                     </children>
                                 </VBox>
                                 <Button onAction="#handleRefresh" styleClass="icon-button" text="Refresh" />
