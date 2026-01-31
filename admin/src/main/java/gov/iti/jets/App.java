@@ -29,9 +29,9 @@ public class App extends Application {
         primaryStage.setMinWidth(1280);
         primaryStage.setMinHeight(800);
         AdminAuthServiceInt adminAuthService = AdminAuthServiceGetter.getAdminAuthService();
-        AdminDto adminDto = new AdminDto(1L,"01112872037","Ahmed","Khaled","aaa@email.com",null, Gender.MALE,"Egypt", LocalDate.now(), AdminStatus.PENDING, LocalDateTime.now(), AdminRole.ADMIN);
+        AdminDto adminDto = new AdminDto(1L,"01112872038","Ahmed","Khaled","aaaa@email.com",null, Gender.MALE,"Egypt", LocalDate.now(), AdminStatus.PENDING, LocalDateTime.now(), AdminRole.SUPERADMIN);
         try {
-           // adminAuthService.register(adminDto);
+            adminAuthService.register(adminDto);
 //            AdminLoginResultDto adminLoginResultDto = adminAuthService.login(new LoginDto("01112872037","ahmed123"));
 //            System.out.println("Admin login status : " + adminLoginResultDto.getLoginStatus());
 //            System.out.println("is first login : " + adminLoginResultDto.isFirstLogin());
@@ -42,7 +42,7 @@ public class App extends Application {
 //            }else {
 //                System.out.println("pass not changed");
 //            }
-            throw new RemoteException();
+            //throw new RemoteException();
         }catch (RemoteException e) {
             System.err.println("Server Connection Error");
         }

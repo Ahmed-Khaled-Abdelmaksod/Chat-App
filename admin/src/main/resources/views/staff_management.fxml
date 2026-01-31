@@ -43,7 +43,6 @@
                         <Region prefHeight="20.0" />
 
                         <GridPane hgap="20.0" vgap="15.0">
-                            <!-- Column 1 -->
                             <VBox spacing="5.0" GridPane.columnIndex="0" GridPane.rowIndex="0">
                                 <Label styleClass="field-label" text="First Name" />
                                 <TextField fx:id="firstNameField" promptText="First Name" styleClass="text-field-custom" />
@@ -69,12 +68,12 @@
                                 <DatePicker fx:id="dobPicker" maxWidth="1.7976931348623157E308" styleClass="text-field-custom" />
                             </VBox>
 
-                            <VBox spacing="5.0" GridPane.columnIndex="0" GridPane.rowIndex="3">
+                            <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
                                 <Label styleClass="field-label" text="Country" />
                                 <TextField fx:id="countryField" promptText="Country" styleClass="text-field-custom" />
                             </VBox>
 
-                            <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                            <VBox spacing="5.0" GridPane.columnIndex="0" GridPane.rowIndex="3">
                                 <Label styleClass="field-label" text="Gender" />
                                 <ComboBox fx:id="genderCombo" maxWidth="1.7976931348623157E308" styleClass="text-field-custom" />
                             </VBox>
@@ -83,13 +82,11 @@
                                 <Label styleClass="field-label" text="Role" />
                                 <ComboBox fx:id="roleCombo" maxWidth="1.7976931348623157E308" styleClass="text-field-custom" />
                             </VBox>
-
                         </GridPane>
-
                         <Region prefHeight="30.0" />
                         <HBox alignment="CENTER_RIGHT" spacing="15.0">
                             <Button onAction="#handleClear" styleClass="btn-danger" text="Clear Form" />
-                            <Button onAction="#handleCreate" styleClass="btn-primary" text="Create Account" />
+                            <Button fx:id="createBtn" onAction="#handleCreate" styleClass="btn-primary" text="Create Account" />
                         </HBox>
                     </children>
                 </VBox>
