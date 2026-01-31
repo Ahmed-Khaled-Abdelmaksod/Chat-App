@@ -1,11 +1,13 @@
 package gov.iti.jets.controller;
 
+import gov.iti.jets.callbacks.ClientConnectionImpl;
 import gov.iti.jets.dto.LoginDto;
 import gov.iti.jets.dto.RegisterDto;
 import gov.iti.jets.dto.UserDto;
 import gov.iti.jets.exceptions.AuthenticationException;
 import gov.iti.jets.interfaces.Authentication.AuthServiceInt;
 import gov.iti.jets.rmiservices.AuthServiceGetter;
+import gov.iti.jets.rmiservices.ConversationServiceGetter;
 import gov.iti.jets.util.AlertUtils;
 import gov.iti.jets.util.ImageUtils;
 import gov.iti.jets.util.StageCoordinator;
@@ -189,6 +191,8 @@ public class AuthController implements Initializable {
                 showInfoAlert("Login Successful", "Welcome back!");
                 StageCoordinator.getInstance()
                         .switchToView(StageCoordinator.MAIN_CHAT_VIEW);
+                ConversationServiceGetter.getConversationService().registerClient(user.getPhoneNumber(),
+                        new ClientConnectionImpl());
             } else {
                 showError(loginPasswordField, loginPasswordError,
                         "Invalid phone or password");

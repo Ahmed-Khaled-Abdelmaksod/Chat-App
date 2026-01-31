@@ -10,4 +10,5 @@ public interface ConversationService extends Remote {
     void registerClient(String phone, ClientConnection client) throws RemoteException;
     void unregisterClient(String phone) throws RemoteException;
     void sendPrivateMessage(PrivateMessageDto messageDto) throws RemoteException;
+    void ping() throws RemoteException;
 }

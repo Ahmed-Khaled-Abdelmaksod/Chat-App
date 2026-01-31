@@ -40,4 +40,9 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
             System.err.println("Error in database in saving a contact message method");
         }
     }
+
+    @Override
+    public void ping() throws RemoteException {
+
+    }
 }

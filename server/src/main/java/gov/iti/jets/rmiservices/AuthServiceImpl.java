@@ -30,6 +30,12 @@ public class AuthServiceImpl extends UnicastRemoteObject implements AuthServiceI
         var auth = gov.iti.jets.service.AuthService.getInstance();
         return MapUserToDto(auth.login(loginDto));
     }
+
+    @Override
+    public void ping() throws RemoteException {
+
+    }
+
     private UserDto MapUserToDto(User user)
     {
         byte [] image = new byte[0];

@@ -20,12 +20,12 @@ import java.util.Optional;
 
 public class ChatServiceImpl extends UnicastRemoteObject implements ChatServiceInt {
 
-    private final ContactChatDao contactChatDao;
-    private final GroupParticipantsDao groupParticipantsDao;
-    private final GroupChatsDao groupChatsDao;
-    private final UserDao userDao;
-    private final ContactMessageDao contactMessageDao;
-    private final GroupMessageDao groupMessageDao;
+    private final transient ContactChatDao contactChatDao;
+    private final transient GroupParticipantsDao groupParticipantsDao;
+    private final transient GroupChatsDao groupChatsDao;
+    private final transient UserDao userDao;
+    private final transient ContactMessageDao contactMessageDao;
+    private final transient GroupMessageDao groupMessageDao;
 
     public ChatServiceImpl() throws RemoteException {
         super();

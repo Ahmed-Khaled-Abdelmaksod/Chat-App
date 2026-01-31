@@ -57,25 +57,6 @@ public class Client extends Application {
 
     public static void main(String[] args) {
         System.out.println("Starting JConnect Client...");
-        testConversationService();
         launch(args);
-    }
-    static void testConversationService() {
-        ConversationService conversationService = ConversationServiceGetter.getAdminService();
-        PrivateMessageDto messageDto = new PrivateMessageDto();
-
-        messageDto.setChatId(1L);
-        messageDto.setReciverPhone("01022222222");
-        messageDto.setContent("Ahmed Khaled is the best r2 man");
-        messageDto.setSenderId(1L);
-        messageDto.setSentAt(LocalDateTime.now());
-        messageDto.setSenderPhone("01011111111");
-        try {
-            ClientConnection clientConnection = new ClientConnectionImpl();
-            conversationService.registerClient("01022222222",clientConnection);
-            conversationService.sendPrivateMessage(messageDto);
-        } catch (RemoteException e) {
-            System.err.println("Error in sending message");
-        }
     }
 }

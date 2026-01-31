@@ -84,6 +84,7 @@ public class DashboardController implements Initializable {
     @FXML
     private void handleStopServer(ActionEvent event) {
         if (isServerRunning) {
+            // Confirmation before stopping
             Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
             alert.setTitle("Stop Server");
             alert.setHeaderText("Are you sure you want to stop the server?");
@@ -91,33 +92,64 @@ public class DashboardController implements Initializable {
 
             alert.showAndWait().ifPresent(response -> {
                 if (response == javafx.scene.control.ButtonType.OK) {
-                    stopServerButton.setText("Start Server");
-                    stopServerButton.getStyleClass().removeAll("btn-danger", "btn-success", "btn-server-on");
-                    stopServerButton.getStyleClass().add("btn-server-off");
-                    stopServerButton.setStyle(""); // Ensure no inline style interference
-
-                    serverStatusLabel.setText("Stopped");
-                    serverStatusLabel.getStyleClass().remove("status-running");
-                    serverStatusLabel.getStyleClass().add("status-stopped");
-                    serverStatusCircle.setFill(javafx.scene.paint.Color.web("#e74c3c"));
-
-                    isServerRunning = false;
-                    System.out.println("Server stopped");
+                    executeServerAction(false); // Call backend to stop
                 }
             });
         } else {
+            executeServerAction(true); // Call backend to start
+        }
+    }
+    private void executeServerAction(boolean start) {
+        // Disable button during the network call
+        stopServerButton.setDisable(true);
+        AdminServiceInt adminService = AdminServiceGetter.getAdminService();
+        Task<Void> serverTask = new Task<>() {
+            @Override
+            protected Void call() throws Exception {
+                if (start) {
+                    adminService.startServer();
+                } else {
+                    adminService.stopServer();
+                }
+                return null;
+            }
+        };
+
+        serverTask.setOnSucceeded(e -> {
+            stopServerButton.setDisable(false);
+            isServerRunning = start;
+            updateServerStatusUI(start);
+            System.out.println("Server " + (start ? "started" : "stopped") + " successfully.");
+        });
+
+        serverTask.setOnFailed(e -> {
+            stopServerButton.setDisable(false);
+            Throwable ex = serverTask.getException();
+            showErrorPopup("Server Error", "Failed to " + (start ? "start" : "stop") + " the server: " + ex.getMessage());
+            ex.printStackTrace();
+        });
+
+        new Thread(serverTask).start();
+    }
+    private void updateServerStatusUI(boolean running) {
+        if (running) {
             stopServerButton.setText("Stop Server");
-            stopServerButton.getStyleClass().removeAll("btn-danger", "btn-success", "btn-server-off");
+            stopServerButton.getStyleClass().removeAll("btn-server-off");
             stopServerButton.getStyleClass().add("btn-server-on");
-            stopServerButton.setStyle("");
 
             serverStatusLabel.setText("Running");
             serverStatusLabel.getStyleClass().remove("status-stopped");
             serverStatusLabel.getStyleClass().add("status-running");
             serverStatusCircle.setFill(javafx.scene.paint.Color.web("#2ecc71"));
+        } else {
+            stopServerButton.setText("Start Server");
+            stopServerButton.getStyleClass().removeAll("btn-server-on");
+            stopServerButton.getStyleClass().add("btn-server-off");
 
-            isServerRunning = true;
-            System.out.println("Server started");
+            serverStatusLabel.setText("Stopped");
+            serverStatusLabel.getStyleClass().remove("status-running");
+            serverStatusLabel.getStyleClass().add("status-stopped");
+            serverStatusCircle.setFill(javafx.scene.paint.Color.web("#e74c3c"));
         }
     }
 

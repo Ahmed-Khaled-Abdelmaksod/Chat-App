@@ -26,7 +26,8 @@ public class Server {
     private AdminServiceImpl adminService;
     private AuthServiceImpl authService;
     private ChatServiceImpl chatService;
-
+    private ConversationService conversationService;
+    private AdminAuthServiceInt adminAuthService;;
     static {
         Server server1;
         try {
@@ -43,6 +44,8 @@ public class Server {
         adminService = new AdminServiceImpl();
         chatService = new ChatServiceImpl();
         authService = new AuthServiceImpl();
+        conversationService = new ConversationServiceImpl();
+        adminAuthService = new AdminAuthServiceImpl();
     }
 
     public void startServer() throws ServerStartException{
@@ -61,43 +64,43 @@ public class Server {
     }
     private void makeServerOn() throws ServerStartException {
         Registry registry = null;
-        // TODO create objects from rmi services
-        //TODO  add them to servicesList
-        ConversationService conversationService = null;
-        AdminAuthServiceInt adminAuthService = null;
         try {
-            registry = LocateRegistry.createRegistry(serverPort);
-            conversationService = new ConversationServiceImpl();
-            adminAuthService = new AdminAuthServiceImpl();
-            if(adminFlag) {
-                servicesList.add(adminService);
-                servicesList.add(chatService);
-
-                adminFlag = false;
-            }
-            servicesList.add(authService);
-            servicesList.add(conversationService);
-            servicesList.add(adminAuthService);
-            System.out.println("Registery created on port " + serverPort);
-        }catch (RemoteException e) {
-            System.out.println("Can't create the registery");
             try {
+                registry = LocateRegistry.createRegistry(serverPort);
+            } catch (RemoteException e) {
                 registry = LocateRegistry.getRegistry(serverPort);
-            } catch (RemoteException ex) {
-                throw new ServerStartException("Server can't start because of it can't create the registry");
             }
-        }
-        // TODO use registry to rebind the services on the registry
-        try {
-            registry.rebind("AdminService",adminService);
-            registry.rebind("AuthService",authService);
+
+            // --- CRITICAL FIX: RE-EXPORTING ---
+            // If the service was unexported, it must be exported again before rebinding.
+            // We do this for all services except the ones we didn't unexport (Admin)
+            exportServiceIfNecessary(chatService);
+            exportServiceIfNecessary(authService);
+            exportServiceIfNecessary(conversationService);
+
+            servicesList.clear();
+            servicesList.addAll(List.of(adminService, adminAuthService, chatService, authService, conversationService));
+
+            // Rebind everything
+            registry.rebind("AdminService", adminService);
+            registry.rebind("AuthService", authService);
             registry.rebind("ChatService", chatService);
-            registry.rebind("ConversationService",conversationService);
-            registry.rebind("AdminAuthService",adminAuthService);
+            registry.rebind("ConversationService", conversationService);
+            registry.rebind("AdminAuthService", adminAuthService);
+
+            System.out.println("Server is up and services are re-exported.");
         } catch (RemoteException e) {
-            e.printStackTrace();
+            throw new ServerStartException("Failed to re-bind services: " + e.getMessage());
         }
-        System.out.println("Server is up on port " + serverPort);
+    }
+    private void exportServiceIfNecessary(Remote service) throws RemoteException {
+        try {
+
+            UnicastRemoteObject.toStub(service);
+        } catch (NoSuchObjectException e) {
+
+            UnicastRemoteObject.exportObject(service, 0);
+        }
     }
     private void makeServerOff() throws ServerStopException {
         try {
@@ -105,7 +108,7 @@ public class Server {
 
             // 1. Unbind from Registry so clients can't find them
             for (String name : registry.list()) {
-                if (!name.equals("AdminService")) {
+                if (!name.equals("AdminService") && !name.equals("AdminAuthService")) {
                     registry.unbind(name);
                 }
             }
@@ -113,7 +116,7 @@ public class Server {
             // 2. Kill the remote objects so they stop listening
             // We use an iterator to safely remove items while looping
             servicesList.removeIf(service -> {
-                if (service != adminService) {
+                if (service != adminService && service != adminAuthService) {
                     try {
                         UnicastRemoteObject.unexportObject(service, true);
                         return true;
