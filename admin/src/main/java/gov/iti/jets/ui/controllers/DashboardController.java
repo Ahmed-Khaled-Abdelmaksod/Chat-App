@@ -1,23 +1,26 @@
 package gov.iti.jets.ui.controllers;
 
+import gov.iti.jets.dto.StatisticsDto;
+import gov.iti.jets.enums.Gender;
+import gov.iti.jets.interfaces.admin.AdminServiceInt;
+import gov.iti.jets.rmiservices.AdminServiceGetter;
 import gov.iti.jets.ui.helpers.ServerStageCoordinator;
 import gov.iti.jets.ui.helpers.AdminSession;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.concurrent.Task;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.chart.BarChart;
+import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.PieChart;
 import javafx.scene.chart.XYChart;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.shape.Circle;
 import javafx.scene.paint.Color;
+import javafx.util.StringConverter;
 
 import java.net.URL;
 import java.util.ResourceBundle;
@@ -51,10 +54,8 @@ public class DashboardController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         initCharts();
-
-        // Mock check for super admin
-        // In reality, check Session.getCurrentUser().getRole()
-        boolean isSuperAdmin = AdminSession.getInstance().isSuperAdmin(); // Assuming super admin for demo
+        configureAxis();
+        boolean isSuperAdmin = AdminSession.getInstance().isSuperAdmin();
 
         if (!isSuperAdmin) {
             manageStaffButton.setVisible(false);
@@ -63,33 +64,14 @@ public class DashboardController implements Initializable {
     }
 
     private void initCharts() {
-        // Pie Chart Data
-        ObservableList<PieChart.Data> pieData = FXCollections.observableArrayList(
-                new PieChart.Data("United States 35%", 35),
-                new PieChart.Data("United Kingdom 18%", 18),
-                new PieChart.Data("Germany 14%", 14),
-                new PieChart.Data("Japan 11%", 11),
-                new PieChart.Data("Others 21%", 21));
-        countryChart.setData(pieData);
-        // Note: Making it a true donut chart in JavaFX is tricky (requires overlay or
-        // custom node).
-        // For now standard PieChart.
-
-        // Bar Chart Data (Horizontal)
-        XYChart.Series<Number, String> series = new XYChart.Series<>();
-        series.getData().add(new XYChart.Data<>(7500, "Male"));
-        series.getData().add(new XYChart.Data<>(5500, "Female"));
-
-        genderChart.getData().add(series);
+        loadDashboardData();
         genderChart.setBarGap(10);
         genderChart.setCategoryGap(20);
     }
 
     @FXML
     private void handleRefresh(ActionEvent event) {
-        initCharts();
-        // You could also add animation or specific data reloading here
-        System.out.println("Dashboard refreshed");
+        loadDashboardData();
     }
     @FXML
     private void handleStopServer(ActionEvent event) {
@@ -170,4 +152,84 @@ public class DashboardController implements Initializable {
 
         ServerStageCoordinator.getInstance().switchToLogin();
     }
+    private void loadDashboardData() {
+        totalUsersLabel.setText("...");
+        totalGroupsLabel.setText("...");
+        onlineUsersLabel.setText("...");
+        Task<StatisticsDto> statisticsTask = new Task<StatisticsDto>() {
+            AdminServiceInt adminService = AdminServiceGetter.getAdminService();
+            @Override
+            protected StatisticsDto call() throws Exception {
+                return adminService.getStatistics();
+            }
+        };
+        statisticsTask.setOnSucceeded(e->{
+            updateUI(statisticsTask.getValue());
+        });
+        statisticsTask.setOnFailed(e-> {
+            statisticsTask.getException().printStackTrace();
+            showErrorPopup("Data Failure","Failed to load the statistics from server");
+        });
+        new Thread(statisticsTask).start();
+    }
+    private void updateUI(StatisticsDto statisticsDto) {
+        totalUsersLabel.setText(String.valueOf(statisticsDto.getAllUsersCount()));
+        onlineUsersLabel.setText(String.valueOf(statisticsDto.getAllOnlineUserCount()));
+        totalGroupsLabel.setText(String.valueOf(statisticsDto.getAllGroupCount()));
+        ObservableList<PieChart.Data> pieData = FXCollections.observableArrayList();
+        statisticsDto.getCountriesStats().forEach(
+                (country,count) -> {
+                    pieData.add(new PieChart.Data(country+" (" +count+ ")",count));
+                }
+        );
+        countryChart.setData(pieData);
+
+        genderChart.getData().clear();
+        XYChart.Series<Number, String> series = new XYChart.Series<>();
+        series.getData().add(new XYChart.Data<>(statisticsDto.getGenderStats().get(Gender.MALE), "Male"));
+        series.getData().add(new XYChart.Data<>(statisticsDto.getGenderStats().get(Gender.FEMALE), "Female"));
+        genderChart.getData().add(series);
+    }
+    private void showErrorPopup(String title, String message) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle(title);
+        alert.setHeaderText(null); // Keeps it clean
+        alert.setContentText(message);
+
+        // Optional: Add your custom CSS to the popup
+        DialogPane dialogPane = alert.getDialogPane();
+        dialogPane.getStylesheets().add(getClass().getResource("/css/styles.css").toExternalForm());
+        dialogPane.getStyleClass().add("my-dialog");
+
+        alert.showAndWait(); // Pauses execution until admin clicks 'OK'
+    }
+
+
+    private void configureAxis() {
+        // Get the NumberAxis (usually the X-axis for horizontal bars)
+        NumberAxis xAxis = (NumberAxis) genderChart.getXAxis();
+
+        // 1. Disable minor ticks (the small lines between numbers)
+        xAxis.setMinorTickVisible(false);
+
+        // 2. Set the space between numbers to 1 (or 10, 100 depending on your data scale)
+        xAxis.setTickUnit(1);
+
+        // 3. This is the secret: force the axis to only show integers
+        xAxis.setTickLabelFormatter(new StringConverter<Number>() {
+            @Override
+            public String toString(Number object) {
+                if (object.intValue() != object.doubleValue()) {
+                    return ""; // Hide the label if it's a decimal
+                }
+                return String.format("%d", object.intValue());
+            }
+
+            @Override
+            public Number fromString(String string) {
+                return Integer.parseInt(string);
+            }
+        });
+    }
+
 }

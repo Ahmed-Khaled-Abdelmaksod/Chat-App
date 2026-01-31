@@ -15,5 +15,5 @@ public interface AdminServiceInt extends Remote {
     public void stopServer() throws RemoteException;
     public Map<String,Long> getCountriesStats() throws RemoteException;
     public Map<Gender,Long> getGenderStats() throws RemoteException;
-    public StatisticsDto getStatistics() throws RemoteException
+    public StatisticsDto getStatistics() throws RemoteException;
 }

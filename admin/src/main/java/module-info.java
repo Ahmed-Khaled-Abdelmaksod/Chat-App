@@ -3,7 +3,7 @@ module admin {
     requires javafx.fxml;
     requires java.rmi;
     requires gov.iti.jets.common;
-
+    requires javafx.base;
     opens gov.iti.jets to javafx.fxml;
     opens gov.iti.jets.ui.controllers to javafx.fxml;
 
