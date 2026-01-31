@@ -46,7 +46,7 @@
                     </VBox.margin>
                 </VBox>
 
-                <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleLogin" styleClass="btn-login" text="Sign In" />
+                <Button fx:id="loginBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleLogin" styleClass="btn-login" text="Sign In" />
 
 
             </children>

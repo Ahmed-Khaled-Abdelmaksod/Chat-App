@@ -10,12 +10,10 @@ import gov.iti.jets.rmiservices.AdminAuthServiceGetter;
 import gov.iti.jets.ui.helpers.AdminSession;
 import gov.iti.jets.ui.helpers.ServerStageCoordinator;
 import gov.iti.jets.ui.mappers.AdminSessionMapper;
+import javafx.concurrent.Task;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
-import javafx.scene.control.DialogPane;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 
 import java.rmi.RemoteException;
 
@@ -25,31 +23,57 @@ public class LoginController {
     private TextField phoneField;
     @FXML
     private PasswordField passwordField;
+    @FXML
+    private Button loginBtn;
     private final AdminAuthServiceInt adminAuthService = AdminAuthServiceGetter.getAdminAuthService();
 
     @FXML
     private void handleLogin(ActionEvent event) {
-
         String phone = phoneField.getText();
         String password = passwordField.getText();
-        LoginDto loginDto = new LoginDto(phone,password);
-        try {
-            if (validateInputs()) {
-                AdminLoginResultDto adminLoginResultDto = adminAuthService.login(loginDto);
-                if (adminLoginResultDto.getLoginStatus() == LoginStatus.ACCESSGRANT) {
-                    AdminSessionMapper.setAdminSessionData(adminLoginResultDto.getAdminDto());
-                    if(adminLoginResultDto.isFirstLogin()) {
-                        ServerStageCoordinator.getInstance().switchToResetPassword();
-                    }else {
-                        ServerStageCoordinator.getInstance().switchToDashboard();
-                    }
-                } else {
-                    showError("Invalid phone number or password.");
-                }
+
+
+        if (!validateInputs()) return;
+
+        LoginDto loginDto = new LoginDto(phone, password);
+        loginBtn.setDisable(true);
+
+        Task<AdminLoginResultDto> loginTask = new Task<>() {
+            @Override
+            protected AdminLoginResultDto call() throws RemoteException {
+
+                return adminAuthService.login(loginDto);
             }
-        } catch (RemoteException e) {
-            throw new RuntimeException(e);
-        }
+        };
+
+        loginTask.setOnSucceeded(e -> {
+            loginBtn.setDisable(false);
+            AdminLoginResultDto result = loginTask.getValue();
+
+            if (result.getLoginStatus() == LoginStatus.ACCESSGRANT) {
+                AdminSessionMapper.setAdminSessionData(result.getAdminDto());
+
+                if (result.isFirstLogin()) {
+                    ServerStageCoordinator.getInstance().switchToResetPassword();
+                } else {
+                    ServerStageCoordinator.getInstance().switchToDashboard();
+                }
+            } else {
+                showError("Invalid phone number or password.");
+            }
+        });
+
+
+        loginTask.setOnFailed(e -> {
+            loginBtn.setDisable(false);
+            Throwable exception = loginTask.getException();
+            exception.printStackTrace();
+            showError("Server Connection Error: Unable to reach the login service.");
+        });
+
+        Thread thread = new Thread(loginTask);
+        thread.setDaemon(true);
+        thread.start();
     }
 
     private void showError(String message) {
