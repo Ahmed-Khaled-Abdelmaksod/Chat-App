@@ -1,7 +1,9 @@
 package gov.iti.jets.controller;
 
+import gov.iti.jets.callbacks.ClientConnectionImpl;
 import gov.iti.jets.dto.PrivateMessageDto;
 import gov.iti.jets.enums.UserStatus;
+import gov.iti.jets.rmiservices.ConversationServiceGetter;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
@@ -82,13 +84,13 @@ public class ChatViewController implements Initializable {
 
         // Listen for incoming messages
         try {
-            gov.iti.jets.callbacks.ClientConnectionImpl.getInstance().addMessageListener(this::onIncomingMessage);
+            ClientConnectionImpl.getInstance().addMessageListener(this::onIncomingMessage);
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
-    private void onIncomingMessage(gov.iti.jets.dto.PrivateMessageDto msg) {
+    private void onIncomingMessage(PrivateMessageDto msg) {
         System.out.println("ChatView received msg: " + msg);
         if (currentChatId != null && currentChatId.equals(msg.getChatId())) {
             // Check if it's from the other person (to avoid duplicating own messages if
@@ -204,7 +206,7 @@ public class ChatViewController implements Initializable {
                 msgDto.setContent(text);
                 msgDto.setSentAt(java.time.LocalDateTime.now());
 
-                gov.iti.jets.rmiservices.ConversationServiceGetter.getConversationService()
+                ConversationServiceGetter.getConversationService()
                         .sendPrivateMessage(msgDto);
                 System.out.println("Message sent to " + receiverPhone);
 
