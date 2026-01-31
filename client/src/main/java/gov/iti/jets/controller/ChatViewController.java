@@ -73,12 +73,33 @@ public class ChatViewController implements Initializable {
     private Long currentChatId;
     private boolean isGroupChat;
     private Long currentUserId;
+    private String receiverPhone;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         initializeMoreOptionsMenu();
         setupInputListeners();
-        // Show empty state by default - messages will be loaded when a chat is selected
+
+        // Listen for incoming messages
+        try {
+            gov.iti.jets.callbacks.ClientConnectionImpl.getInstance().addMessageListener(this::onIncomingMessage);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void onIncomingMessage(gov.iti.jets.dto.PrivateMessageDto msg) {
+        System.out.println("ChatView received msg: " + msg);
+        if (currentChatId != null && currentChatId.equals(msg.getChatId())) {
+            // Check if it's from the other person (to avoid duplicating own messages if
+            // server echoes back)
+            // But usually server echoes or we display optimistically.
+            // Here we displayed optimistic, so check if sender is NOT us.
+            if (!msg.getSenderId().equals(currentUserId)) {
+                String timestamp = formatTimestamp(msg.getSentAt());
+                addMessageBubble(msg.getContent(), false, timestamp);
+            }
+        }
     }
 
     private void initializeMoreOptionsMenu() {
@@ -157,8 +178,7 @@ public class ChatViewController implements Initializable {
         messageContainer.getChildren().add(bubbleContainer);
 
         // Scroll to bottom
-        messageScrollPane.layout();
-        messageScrollPane.setVvalue(1.0);
+        scrollToBottom();
     }
 
     // ===== Event Handlers =====
@@ -167,12 +187,31 @@ public class ChatViewController implements Initializable {
     private void handleSendMessage() {
         String text = messageInput.getText().trim();
         if (!text.isEmpty()) {
-            String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("h:mm a"));
-            addMessageBubble(text, true, timestamp);
+
+            // 1. Optimistic UI update
+            String timestampStr = java.time.LocalDateTime.now().format(DateTimeFormatter.ofPattern("h:mm a"));
+            addMessageBubble(text, true, timestampStr);
             messageInput.clear();
 
-            // TODO: Send message to server
-            System.out.println("Sending message: " + text);
+            // 2. Send to Server
+            try {
+                PrivateMessageDto msgDto = new PrivateMessageDto();
+                msgDto.setChatId(currentChatId);
+                msgDto.setSenderId(currentUserId);
+                msgDto.setReciverPhone(receiverPhone);
+                // Sender Phone from Session
+                msgDto.setSenderPhone(gov.iti.jets.model.UserSession.getInstance().getPhoneNumber());
+                msgDto.setContent(text);
+                msgDto.setSentAt(java.time.LocalDateTime.now());
+
+                gov.iti.jets.rmiservices.ConversationServiceGetter.getConversationService()
+                        .sendPrivateMessage(msgDto);
+                System.out.println("Message sent to " + receiverPhone);
+
+            } catch (Exception e) {
+                e.printStackTrace();
+                // TODO: Show error indicator
+            }
         }
     }
 
@@ -272,10 +311,11 @@ public class ChatViewController implements Initializable {
     // ===== Public Methods (Called from MainDashboard) =====
 
     public void loadChat(Long chatId, String name, String imagePath, UserStatus status,
-            List<PrivateMessageDto> messages, Long userId) {
+            List<PrivateMessageDto> messages, Long userId, String receiverPhone) {
         this.currentChatId = chatId;
         this.isGroupChat = false;
         this.currentUserId = userId;
+        this.receiverPhone = receiverPhone;
 
         // Set header info
         contactName.setText(name);
@@ -351,5 +391,16 @@ public class ChatViewController implements Initializable {
         if (time == null)
             return "";
         return time.format(DateTimeFormatter.ofPattern("h:mm a"));
+    }
+
+    private void scrollToBottom() {
+        // Double runLater to handle text wrapping layout delays
+        javafx.application.Platform.runLater(() -> {
+            messageScrollPane.layout();
+            messageScrollPane.setVvalue(1.0);
+            javafx.application.Platform.runLater(() -> {
+                messageScrollPane.setVvalue(1.0);
+            });
+        });
     }
 }
