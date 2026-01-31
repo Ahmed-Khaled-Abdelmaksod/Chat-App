@@ -1,10 +1,12 @@
 package gov.iti.jets.controller;
 
+import gov.iti.jets.commonutil.FileUtil;
 import gov.iti.jets.dto.ChatDto;
 import gov.iti.jets.dto.PrivateMessageDto;
 import gov.iti.jets.model.UserSession;
 import gov.iti.jets.rmiservices.ServiceFactory;
 import gov.iti.jets.controller.cell.ChatListCell;
+import gov.iti.jets.util.ImageUtils;
 import gov.iti.jets.util.StageCoordinator;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -12,6 +14,7 @@ import javafx.fxml.Initializable;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -80,6 +83,7 @@ public class MainDashboardController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         activeNavItem = navChats;
+        updateProfilePicture();
         initializeStatusMenu();
         initializeChatList();
         setupSearchListener();
@@ -99,7 +103,7 @@ public class MainDashboardController implements Initializable {
             e.printStackTrace();
         }
 
-        // check if ther are pending chats, from the contacts screen
+        // check if there are pending chats, from the contacts screen
         ChatDto pendingChat = UserSession.getInstance().consumePendingChat();
         if (pendingChat != null) {
             System.out.println("MainDashboard: Opening pending chat: " + pendingChat.getName());
@@ -112,6 +116,19 @@ public class MainDashboardController implements Initializable {
         }
     }
 
+    public void updateProfilePicture(){
+        UserSession userSession = UserSession.getInstance();
+        try {
+            String url = userSession.getProfilePictureUrl();
+            if (url != null && !url.isBlank()) {
+
+                byte[] imageBytes = FileUtil.loadProfilePicture(url);
+                Image image = ImageUtils.bytesToImage(imageBytes);
+                userAvatarImage.setImage(image);
+            }
+        } catch (Exception e) {
+        }
+    }
     private void initializeStatusMenu() {
         statusMenu = new ContextMenu();
 
@@ -208,6 +225,7 @@ public class MainDashboardController implements Initializable {
     @FXML
     private void showMyProfile() {
         openDialog("/views/dialogs/MyProfileDialog.fxml", "My Profile");
+        updateProfilePicture();
     }
 
     private void setStatus(String status) {

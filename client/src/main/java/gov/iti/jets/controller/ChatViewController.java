@@ -251,6 +251,7 @@ public class ChatViewController implements Initializable {
 
                 addMessageBubble("📎 " + selectedFile.getName(), true, timestamp);
 
+                // TODO
 
             } catch (Exception e) {
                 e.printStackTrace();
