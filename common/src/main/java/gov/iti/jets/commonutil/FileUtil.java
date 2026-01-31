@@ -1,5 +1,6 @@
 package gov.iti.jets.commonutil;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -61,4 +62,43 @@ public final class FileUtil {
 
         return Files.readAllBytes(path);
     }
+
+
+    /**
+     * Saves any file bytes to disk inside a given directory and returns absolute path.
+     */
+    public static String saveFile(byte[] data, String directoryName, String originalFileName) throws IOException {
+
+        if (data == null || data.length == 0) {
+            return null;
+        }
+
+        Path directory = Paths.get(directoryName);
+        if (Files.notExists(directory)) {
+            Files.createDirectories(directory);
+        }
+
+        String extension = "";
+        if (originalFileName != null && originalFileName.contains(".")) {
+            extension = originalFileName.substring(originalFileName.lastIndexOf("."));
+        }
+
+        String fileName = UUID.randomUUID() + extension;
+        Path filePath = directory.resolve(fileName);
+
+        Files.write(filePath, data);
+
+        return filePath.toString();
+    }
+
+    /**
+     * Converts File to byte[]
+     */
+    public static byte[] fileToBytes(File file) throws IOException {
+        if (file == null || !file.exists()) {
+            return null;
+        }
+        return Files.readAllBytes(file.toPath());
+    }
+
 }

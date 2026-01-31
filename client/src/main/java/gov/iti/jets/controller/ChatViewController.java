@@ -2,6 +2,7 @@ package gov.iti.jets.controller;
 
 import gov.iti.jets.dto.PrivateMessageDto;
 import gov.iti.jets.enums.UserStatus;
+import gov.iti.jets.util.AlertUtils;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
@@ -186,13 +187,35 @@ public class ChatViewController implements Initializable {
                 new FileChooser.ExtensionFilter("Documents", "*.pdf", "*.doc", "*.docx", "*.txt"));
 
         Stage stage = (Stage) btnAttach.getScene().getWindow();
-        File file = fileChooser.showOpenDialog(stage);
+        File selectedFile = fileChooser.showOpenDialog(stage);
 
-        if (file != null) {
-            System.out.println("File selected: " + file.getName());
-            // TODO: Handle file upload
-            addMessageBubble("📎 " + file.getName(), true,
-                    LocalDateTime.now().format(DateTimeFormatter.ofPattern("h:mm a")));
+        if (selectedFile  != null) {
+            try {
+
+                byte[] fileBytes = gov.iti.jets.commonutil.FileUtil.fileToBytes(selectedFile);
+
+                if (fileBytes == null) {
+                    AlertUtils.showError("File error", "Failed to read file.");
+                    return;
+                }
+
+                String savedPath = gov.iti.jets.commonutil.FileUtil.saveFile(
+                        fileBytes,
+                        "attachments",
+                        selectedFile.getName()
+                );
+
+                String timestamp = LocalDateTime.now()
+                        .format(DateTimeFormatter.ofPattern("h:mm a"));
+
+                addMessageBubble("📎 " + selectedFile.getName(), true, timestamp);
+
+
+            } catch (Exception e) {
+                e.printStackTrace();
+                AlertUtils.showError("File Error", "Error while attaching file.");
+            }
+
         }
     }
 
