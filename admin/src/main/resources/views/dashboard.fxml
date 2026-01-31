@@ -43,6 +43,7 @@
                                         <Label styleClass="user-role" text="Administrator" />
                                     </children>
                                 </VBox>
+                                <Button onAction="#handleRefresh" styleClass="icon-button" text="Refresh" />
                                 <Button fx:id="manageStaffButton" onAction="#handleManageStaff" styleClass="icon-button" text="Manage Staff" />
                                 <Button onAction="#handleLogout" styleClass="icon-button" text="Logout" />
                             </children>
@@ -123,12 +124,12 @@
                                     </children>
                                 </VBox>
                                 <Region HBox.hgrow="ALWAYS" />
-                                <Circle fill="#2ecc71" radius="5.0" />
-                                <Label styleClass="status-running" text="Running" />
+                                <Circle fx:id="serverStatusCircle" fill="#2ecc71" radius="5.0" />
+                                <Label fx:id="serverStatusLabel" styleClass="status-running" text="Running" />
                             </children>
                         </HBox>
                         <Region prefHeight="20.0" />
-                        <Button fx:id="stopServerButton" mnemonicParsing="false" onAction="#handleStopServer" styleClass="btn-danger" text="Stop Server" />
+                        <Button fx:id="stopServerButton" mnemonicParsing="false" onAction="#handleStopServer" styleClass="btn-server-on" text="Stop Server" />
                     </children>
                 </VBox>
 

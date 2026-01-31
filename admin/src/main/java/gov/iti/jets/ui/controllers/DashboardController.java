@@ -16,6 +16,8 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.shape.Circle;
+import javafx.scene.paint.Color;
 
 import java.net.URL;
 import java.util.ResourceBundle;
@@ -40,6 +42,11 @@ public class DashboardController implements Initializable {
     private TextArea announcementContentArea;
     @FXML
     private Button manageStaffButton;
+    @FXML
+    private Circle serverStatusCircle;
+    @FXML
+    private Label serverStatusLabel;
+    private boolean isServerRunning = true;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -79,13 +86,49 @@ public class DashboardController implements Initializable {
     }
 
     @FXML
+    private void handleRefresh(ActionEvent event) {
+        initCharts();
+        // You could also add animation or specific data reloading here
+        System.out.println("Dashboard refreshed");
+    }
+    @FXML
     private void handleStopServer(ActionEvent event) {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Stop Server");
-        alert.setHeaderText("Are you sure you want to stop the server?");
-        alert.setContentText("This will disconnect all current users.");
-        alert.showAndWait();
-        // Implement actual server stop logic here
+        if (isServerRunning) {
+            Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+            alert.setTitle("Stop Server");
+            alert.setHeaderText("Are you sure you want to stop the server?");
+            alert.setContentText("This will disconnect all current users.");
+
+            alert.showAndWait().ifPresent(response -> {
+                if (response == javafx.scene.control.ButtonType.OK) {
+                    stopServerButton.setText("Start Server");
+                    stopServerButton.getStyleClass().removeAll("btn-danger", "btn-success", "btn-server-on");
+                    stopServerButton.getStyleClass().add("btn-server-off");
+                    stopServerButton.setStyle(""); // Ensure no inline style interference
+
+                    serverStatusLabel.setText("Stopped");
+                    serverStatusLabel.getStyleClass().remove("status-running");
+                    serverStatusLabel.getStyleClass().add("status-stopped");
+                    serverStatusCircle.setFill(javafx.scene.paint.Color.web("#e74c3c"));
+
+                    isServerRunning = false;
+                    System.out.println("Server stopped");
+                }
+            });
+        } else {
+            stopServerButton.setText("Stop Server");
+            stopServerButton.getStyleClass().removeAll("btn-danger", "btn-success", "btn-server-off");
+            stopServerButton.getStyleClass().add("btn-server-on");
+            stopServerButton.setStyle("");
+
+            serverStatusLabel.setText("Running");
+            serverStatusLabel.getStyleClass().remove("status-stopped");
+            serverStatusLabel.getStyleClass().add("status-running");
+            serverStatusCircle.setFill(javafx.scene.paint.Color.web("#2ecc71"));
+
+            isServerRunning = true;
+            System.out.println("Server started");
+        }
     }
 
     @FXML
