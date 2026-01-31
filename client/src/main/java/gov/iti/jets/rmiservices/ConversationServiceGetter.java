@@ -13,7 +13,7 @@ public class ConversationServiceGetter {
     private ConversationServiceGetter() {
 
     }
-    public static ConversationService getAdminService() {
+    public static ConversationService getConversationService() {
         if(conversationService == null) {
             Registry registry = Registery.getRegisteryInstance();
             try {
