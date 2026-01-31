@@ -1,6 +1,7 @@
 package gov.iti.jets.controller;
 
 import gov.iti.jets.callbacks.ClientConnectionImpl;
+import gov.iti.jets.dto.BaseMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
 import gov.iti.jets.enums.UserStatus;
 import gov.iti.jets.rmiservices.ConversationServiceGetter;
@@ -153,6 +154,10 @@ public class ChatViewController implements Initializable {
     }
 
     private void addMessageBubble(String text, boolean isOutgoing, String timestamp) {
+        addMessageBubble(text, isOutgoing, timestamp, null);
+    }
+
+    private void addMessageBubble(String text, boolean isOutgoing, String timestamp, String senderName) {
         // Create bubble container
         HBox bubbleContainer = new HBox();
         bubbleContainer.setAlignment(isOutgoing ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
@@ -161,6 +166,13 @@ public class ChatViewController implements Initializable {
         VBox bubble = new VBox(4);
         bubble.getStyleClass().add(isOutgoing ? "chat-bubble-outgoing" : "chat-bubble-incoming");
         bubble.setMaxWidth(400);
+
+        // Sender Name (if provided and not outgoing)
+        if (senderName != null && !isOutgoing) {
+            Label nameLabel = new Label(senderName);
+            nameLabel.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #1f1f1f;");
+            bubble.getChildren().add(nameLabel);
+        }
 
         // Message text
         Label messageLabel = new Label(text);
@@ -313,9 +325,10 @@ public class ChatViewController implements Initializable {
     // ===== Public Methods (Called from MainDashboard) =====
 
     public void loadChat(Long chatId, String name, String imagePath, UserStatus status,
-            List<PrivateMessageDto> messages, Long userId, String receiverPhone) {
+            List<? extends BaseMessageDto> messages, Long userId, String receiverPhone,
+            boolean isGroup) {
         this.currentChatId = chatId;
-        this.isGroupChat = false;
+        this.isGroupChat = isGroup;
         this.currentUserId = userId;
         this.receiverPhone = receiverPhone;
 
@@ -334,10 +347,23 @@ public class ChatViewController implements Initializable {
         } else {
             emptyState.setVisible(false);
             emptyState.setManaged(false);
-            for (PrivateMessageDto msg : messages) {
-                boolean isOutgoing = msg.getSenderId().equals(userId);
+            for (BaseMessageDto msg : messages) {
+                boolean isOutgoing = false;
+                if (msg.getSenderId() != null) {
+                    isOutgoing = msg.getSenderId().equals(userId);
+                }
+
                 String timestamp = formatTimestamp(msg.getSentAt());
-                addMessageBubble(msg.getContent(), isOutgoing, timestamp);
+                String senderName = null;
+
+                if (isGroup && !isOutgoing) {
+                    senderName = msg.getSenderName();
+                    if (senderName == null) {
+                        senderName = msg.getSenderPhone();
+                    }
+                }
+
+                addMessageBubble(msg.getContent(), isOutgoing, timestamp, senderName);
             }
         }
     }
