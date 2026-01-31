@@ -84,6 +84,21 @@ public class MainDashboardController implements Initializable {
         initializeChatList();
         setupSearchListener();
 
+        // Register client for callbacks (message receiving)
+        try {
+            String phoneNumber = UserSession.getInstance().getPhoneNumber();
+            if (phoneNumber != null) {
+                gov.iti.jets.interfaces.ConversationService conversationService = gov.iti.jets.rmiservices.ConversationServiceGetter
+                        .getConversationService();
+                conversationService.registerClient(phoneNumber,
+                        gov.iti.jets.callbacks.ClientConnectionImpl.getInstance());
+                System.out.println("Client registered regarding ConversationService for phone: " + phoneNumber);
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to register client for messaging: " + e.getMessage());
+            e.printStackTrace();
+        }
+
         // check if ther are pending chats, from the contacts screen
         ChatDto pendingChat = UserSession.getInstance().consumePendingChat();
         if (pendingChat != null) {
@@ -160,7 +175,8 @@ public class MainDashboardController implements Initializable {
                         chat.getImage(),
                         chat.getUserStatus(),
                         messages,
-                        userId);
+                        userId,
+                        chat.getReceiverPhone());
             }
         } catch (Exception e) {
             e.printStackTrace();

@@ -63,6 +63,7 @@ public class ChatServiceImpl extends UnicastRemoteObject implements ChatServiceI
                     // Map Status
                     dto.setStatus(otherUser.getBio());
                     dto.setUserStatus(mapUserStatus(otherUser.getStatus()));
+                    dto.setReceiverPhone(otherUser.getPhoneNumber());
 
                     // Fetch last message
                     Optional<ContactMessage> lastMsgOpt = contactMessageDao
@@ -211,6 +212,7 @@ public class ChatServiceImpl extends UnicastRemoteObject implements ChatServiceI
             dto.setTimestamp(chat.getCreatedAt());
             dto.setStatus(contact.getBio());
             dto.setUserStatus(mapUserStatus(contact.getStatus()));
+            dto.setReceiverPhone(contact.getPhoneNumber());
 
             // Get last message if any
             Optional<ContactMessage> lastMsgOpt = contactMessageDao.findLastMessageByChatId(chat.getContactChatId());

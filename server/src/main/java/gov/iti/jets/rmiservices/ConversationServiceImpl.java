@@ -25,7 +25,7 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
 
     @Override
     public void registerClient(String phone, ClientConnection client) throws RemoteException {
-        OnlineUserManager.getInstance().insertClient(phone,client);
+        OnlineUserManager.getInstance().insertClient(phone, client);
     }
 
     @Override
@@ -35,15 +35,19 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
 
     @Override
     public void sendPrivateMessage(PrivateMessageDto messageDto) throws RemoteException {
-        ClientConnection receiver = OnlineUserManager.getInstance().getClient(messageDto.getReciverPhone());
-        if(receiver != null) {
-            receiver.receivePrivateMessage(messageDto);
-        }
         ContactMessage contactMessage = ContactMessageMapper.toEntity(messageDto);
         try {
             ContactMessageDaoImpl.getInstance().save(contactMessage);
+            // Update DTO with generated ID
+            messageDto.setMessageId(contactMessage.getId());
         } catch (SQLException e) {
             System.err.println("Error in database in saving a contact message method");
+            e.printStackTrace();
+        }
+
+        ClientConnection receiver = OnlineUserManager.getInstance().getClient(messageDto.getReciverPhone());
+        if (receiver != null) {
+            receiver.receivePrivateMessage(messageDto);
         }
     }
 
