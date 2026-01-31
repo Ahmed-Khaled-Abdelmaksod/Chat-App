@@ -223,7 +223,7 @@ public class AuthController implements Initializable {
                 StageCoordinator.getInstance()
                         .switchToView(StageCoordinator.MAIN_CHAT_VIEW);
                 ConversationServiceGetter.getConversationService().registerClient(user.getPhoneNumber(),
-                        new ClientConnectionImpl());
+                        ClientConnectionImpl.getInstance());
             } else {
                 showError(loginPasswordField, loginPasswordError,
                         "Invalid phone or password");
