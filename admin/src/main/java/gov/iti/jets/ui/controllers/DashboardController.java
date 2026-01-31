@@ -204,6 +204,13 @@ public class DashboardController implements Initializable {
             }
         };
         statisticsTask.setOnSucceeded(e->{
+            System.out.println("Alo" + statisticsTask.getValue().getGenderStats());
+            if(!statisticsTask.getValue().getGenderStats().containsKey(Gender.MALE)) {
+                statisticsTask.getValue().getGenderStats().put(Gender.MALE,0L);
+            }
+            if(!statisticsTask.getValue().getGenderStats().containsKey(Gender.FEMALE)) {
+                statisticsTask.getValue().getGenderStats().put(Gender.FEMALE,0L);
+            }
             updateUI(statisticsTask.getValue());
         });
         statisticsTask.setOnFailed(e-> {
@@ -226,8 +233,9 @@ public class DashboardController implements Initializable {
 
         genderChart.getData().clear();
         XYChart.Series<Number, String> series = new XYChart.Series<>();
-        series.getData().add(new XYChart.Data<>(statisticsDto.getGenderStats().get(Gender.MALE), "Male"));
-        series.getData().add(new XYChart.Data<>(statisticsDto.getGenderStats().get(Gender.FEMALE), "Female"));
+        System.out.println(statisticsDto.getGenderStats());
+        series.getData().add(new XYChart.Data<>(statisticsDto.getGenderStats().get(Gender.MALE), "MALE"));
+        series.getData().add(new XYChart.Data<>(statisticsDto.getGenderStats().get(Gender.FEMALE), "FEMALE"));
         genderChart.getData().add(series);
     }
     private void showErrorPopup(String title, String message) {

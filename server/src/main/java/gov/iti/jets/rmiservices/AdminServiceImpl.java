@@ -91,8 +91,9 @@ public class AdminServiceImpl extends UnicastRemoteObject implements AdminServic
     public Map<Gender, Long> getGenderStats() throws RemoteException {
         UserDao userDao = UserDaoImpl.getInstance();
         try {
-            Map<Gender,Long> genderData =  userDao.getGenderCount();
-            return genderData;
+            Map<Gender,Long> genderStats = userDao.getGenderCount();
+            System.out.println(genderStats);
+            return genderStats;
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -107,6 +108,7 @@ public class AdminServiceImpl extends UnicastRemoteObject implements AdminServic
 
         statisticsDto.setCountriesStats(getCountriesStats());
         statisticsDto.setGenderStats(getGenderStats());
+
         return statisticsDto;
     }
 }

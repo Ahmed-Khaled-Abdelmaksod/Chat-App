@@ -69,4 +69,9 @@ public class ContactServiceImpl extends UnicastRemoteObject implements ContactSe
     public boolean unblockContact(String ownerPhone, String contactPhone) throws RemoteException {
         return false;
     }
+
+    @Override
+    public void ping() throws RemoteException {
+
+    }
 }

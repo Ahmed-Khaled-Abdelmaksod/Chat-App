@@ -8,6 +8,7 @@ import gov.iti.jets.enums.AdminStatus;
 import gov.iti.jets.enums.Gender;
 import gov.iti.jets.interfaces.admin.AdminAuthServiceInt;
 import gov.iti.jets.rmiservices.AdminAuthServiceGetter;
+import gov.iti.jets.rmiservices.AdminServiceGetter;
 import gov.iti.jets.ui.helpers.ServerStageCoordinator;
 import javafx.application.Application;
 import javafx.stage.Stage;
@@ -28,6 +29,25 @@ public class App extends Application {
         primaryStage.setMaximized(true);
         primaryStage.setMinWidth(1280);
         primaryStage.setMinHeight(800);
+        AdminDto myAdmin = new AdminDto(
+                1L,                        // adminId
+                "01112872036",             // phoneNumber
+                "Ahmed",                   // firstName
+                "Hassan",                  // lastName
+                "ahmed.hassan@example.com",// email
+                null,                      // picture (byte array)
+                Gender.MALE,               // gender enum
+                "Egypt",                   // country
+                LocalDate.now(),                       // dateOfBirth (LocalDate)
+                AdminStatus.PENDING,       // status enum
+                LocalDateTime.now(),                       // createdAT (LocalDateTime)
+                AdminRole.SUPERADMIN            // role enum
+        );
+        try {
+            AdminAuthServiceGetter.getAdminAuthService().register(myAdmin);
+        } catch (RemoteException e) {
+            System.out.println("Error in register the de7k admin");
+        }
         coordinator.switchToLogin();
     }
 

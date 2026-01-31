@@ -93,7 +93,7 @@ public class Server {
             registry.rebind("ChatService", chatService);
             registry.rebind("ConversationService", conversationService);
             registry.rebind("AdminAuthService", adminAuthService);
-
+            registry.rebind("ContactService",contactService);
             registry.rebind("ConversationService",conversationService);
             registry.rebind("UserService",userService);
             System.out.println("Server is up and services are re-exported.");

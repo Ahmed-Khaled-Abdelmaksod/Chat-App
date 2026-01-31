@@ -14,4 +14,5 @@ public interface UserServiceInt extends Remote {
     public boolean updatePicture(byte[] picture, Long id) throws RemoteException;;
     public boolean updateName(String name, Long id) throws RemoteException;;
     public boolean updateBio(Long id, String bio) throws RemoteException;
+    void ping() throws RemoteException;
 }
