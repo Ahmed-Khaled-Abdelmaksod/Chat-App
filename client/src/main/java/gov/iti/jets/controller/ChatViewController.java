@@ -3,6 +3,7 @@ package gov.iti.jets.controller;
 import gov.iti.jets.callbacks.ClientConnectionImpl;
 import gov.iti.jets.dto.BaseMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
+import gov.iti.jets.dto.GroupMessageDto;
 import gov.iti.jets.enums.UserStatus;
 import gov.iti.jets.rmiservices.ConversationServiceGetter;
 import javafx.fxml.FXML;
@@ -209,18 +210,31 @@ public class ChatViewController implements Initializable {
 
             // 2. Send to Server
             try {
-                PrivateMessageDto msgDto = new PrivateMessageDto();
-                msgDto.setChatId(currentChatId);
-                msgDto.setSenderId(currentUserId);
-                msgDto.setReciverPhone(receiverPhone);
-                // Sender Phone from Session
-                msgDto.setSenderPhone(gov.iti.jets.model.UserSession.getInstance().getPhoneNumber());
-                msgDto.setContent(text);
-                msgDto.setSentAt(java.time.LocalDateTime.now());
+                if (isGroupChat) {
+                    GroupMessageDto groupMsgDto = new GroupMessageDto();
+                    groupMsgDto.setGroupChatId(currentChatId);
+                    groupMsgDto.setSenderId(currentUserId);
+                    // Sender Phone/Name will be handled by server or session, but setting what we
+                    // can
+                    groupMsgDto.setSenderPhone(gov.iti.jets.model.UserSession.getInstance().getPhoneNumber());
+                    groupMsgDto.setContent(text);
+                    groupMsgDto.setSentAt(java.time.LocalDateTime.now());
 
-                ConversationServiceGetter.getConversationService()
-                        .sendPrivateMessage(msgDto);
-                System.out.println("Message sent to " + receiverPhone);
+                    ConversationServiceGetter.getConversationService().sendGroupMessage(groupMsgDto);
+                    System.out.println("Group message sent to group " + currentChatId);
+
+                } else {
+                    PrivateMessageDto msgDto = new PrivateMessageDto();
+                    msgDto.setChatId(currentChatId);
+                    msgDto.setSenderId(currentUserId);
+                    msgDto.setReciverPhone(receiverPhone);
+                    msgDto.setSenderPhone(gov.iti.jets.model.UserSession.getInstance().getPhoneNumber());
+                    msgDto.setContent(text);
+                    msgDto.setSentAt(java.time.LocalDateTime.now());
+
+                    ConversationServiceGetter.getConversationService().sendPrivateMessage(msgDto);
+                    System.out.println("Message sent to " + receiverPhone);
+                }
 
             } catch (Exception e) {
                 e.printStackTrace();
