@@ -54,7 +54,7 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
     @Override
     public void sendGroupMessage(GroupMessageDto groupMessageDto) throws RemoteException, SQLException {
         System.out.println("reached here");
-        long groupId = groupMessageDto.getGroupChatId();
+        long groupId = groupMessageDto.getChatId();
         System.out.println("group id" + groupId);
 
         GroupParticipantsDao groupParticipantsDao = GroupParticipantsDaoImpl.getInstance();
