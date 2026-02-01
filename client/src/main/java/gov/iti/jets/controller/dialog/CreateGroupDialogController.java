@@ -1,5 +1,17 @@
 package gov.iti.jets.controller.dialog;
 
+import gov.iti.jets.controller.ContactsController;
+import gov.iti.jets.controller.cell.ContactSelectCell;
+import gov.iti.jets.dto.ContactDto;
+import gov.iti.jets.dto.GroupChatDto;
+import gov.iti.jets.interfaces.ConversationService;
+import gov.iti.jets.interfaces.contact.ContactServiceInt;
+import gov.iti.jets.model.UserSession;
+import gov.iti.jets.rmiservices.ContactServiceGetter;
+import gov.iti.jets.rmiservices.ConversationServiceGetter;
+import gov.iti.jets.util.ColorsUtil;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
@@ -15,6 +27,8 @@ import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
 import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.net.URL;
+import java.rmi.RemoteException;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -41,12 +55,20 @@ public class CreateGroupDialogController implements Initializable {
     @FXML
     private Button btnCreate;
 
+
     private List<Contact> contacts = new ArrayList<>();
     private List<Contact> selectedMembers = new ArrayList<>();
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        loadMockContacts();
+        try {
+            loadContacts();
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        } catch (RemoteException e) {
+            throw new RuntimeException(e);
+        }
         renderContacts();
 
         // Clear error on typing
@@ -55,15 +77,32 @@ public class CreateGroupDialogController implements Initializable {
         });
     }
 
-    private void loadMockContacts() {
-        contacts.add(new Contact("1", "Ahmed Mohamed", "#5865F2"));
-        contacts.add(new Contact("2", "Sara Ahmed", "#E74C3C"));
-        contacts.add(new Contact("3", "Omar Khaled", "#9B59B6"));
-        contacts.add(new Contact("4", "Nour Ibrahim", "#3BA55C"));
-        contacts.add(new Contact("5", "Youssef Ali", "#E67E22"));
-        contacts.add(new Contact("6", "Khaled Hassan", "#1ABC9C"));
-        contacts.add(new Contact("7", "Mom", "#E91E63"));
-        contacts.add(new Contact("8", "Dad", "#673AB7"));
+
+    private void loadContacts() throws SQLException, RemoteException {
+
+        Long userId = UserSession.getInstance().getUserId();
+        if (userId == null) {
+            System.err.println("User not logged in");
+            return;
+        }
+
+        ContactServiceInt contactService = ContactServiceGetter.getContactService();
+        List<ContactDto> contactDtos = contactService.getAllContacts(userId);
+
+        contactsContainer.getChildren().clear();
+
+        for (ContactDto dto : contactDtos) {
+            if(!(dto.getContactId() == userId)){
+                Contact contact = new Contact(
+                        dto.getContactId(),
+                        dto.getDisplayName(),
+                        ColorsUtil.generateColor(dto.getDisplayName())
+                );
+
+                contacts.add(contact);
+                contactsContainer.getChildren().add(createContactCard(contact));
+            }
+        }
     }
 
     private void renderContacts() {
@@ -168,7 +207,7 @@ public class CreateGroupDialogController implements Initializable {
     }
 
     @FXML
-    private void handleCreateGroup() {
+    private void handleCreateGroup() throws SQLException, RemoteException {
         String groupName = groupNameField.getText().trim();
 
         // Validate
@@ -184,15 +223,30 @@ public class CreateGroupDialogController implements Initializable {
             return;
         }
 
+        GroupChatDto newGroup = new GroupChatDto();
+        newGroup.setName(groupName);
+        //newGroup.setDescription("For RMI practice");
+        Long userId = UserSession.getInstance().getUserId();
+        newGroup.setCreatedBy(userId);
+
         if (selectedMembers.size() < 2) {
             showError("Please select at least 2 members");
             return;
         }
 
         // TODO: Create group on server
-        List<String> memberNames = selectedMembers.stream().map(c -> c.name).toList();
-        System.out.println("Creating group: " + groupName + " with members: " + memberNames);
-
+        List<Long> participantIds = new ArrayList<>(
+                selectedMembers.stream()
+                        .map(c -> c.id)
+                        .toList()
+        );
+        //Adding current user in participants
+        participantIds.add(userId);
+        newGroup.setParticpants(participantIds);
+        ConversationService conversationService = ConversationServiceGetter.getConversationService();
+        Long groupId = conversationService.createGroup(newGroup);
+        System.out.println("Created group with ID: " + groupId);
+        //System.out.println("Creating group: " + groupName + " with members: " + memberNames);
         // Show success and close
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("Group Created");
@@ -220,6 +274,6 @@ public class CreateGroupDialogController implements Initializable {
     }
 
     // Data class for contacts
-    private record Contact(String id, String name, String color) {
+    private record Contact(Long id, String name, String color) {
     }
 }
