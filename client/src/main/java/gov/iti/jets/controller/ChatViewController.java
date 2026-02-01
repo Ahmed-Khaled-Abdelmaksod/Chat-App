@@ -91,7 +91,7 @@ public class ChatViewController implements Initializable {
         }
     }
 
-    private void onIncomingMessage(PrivateMessageDto msg) {
+    private void onIncomingMessage(BaseMessageDto msg) {
         System.out.println("ChatView received msg: " + msg);
         if (currentChatId != null && currentChatId.equals(msg.getChatId())) {
             // Check if it's from the other person (to avoid duplicating own messages if

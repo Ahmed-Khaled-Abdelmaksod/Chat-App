@@ -6,7 +6,7 @@ import java.util.List;
 
 public class GroupMessageDto extends BaseMessageDto{
 
-    private long groupChatId;
+    private Long groupChatId;
     private List<String> receiverPhone = new ArrayList<>();
 
     public GroupMessageDto(){
@@ -23,7 +23,7 @@ public class GroupMessageDto extends BaseMessageDto{
         this.receiverPhone = receiverPhone;
     }
 
-    public long getGroupChatId() {
+    public Long getChatId() {
         return groupChatId;
     }
 

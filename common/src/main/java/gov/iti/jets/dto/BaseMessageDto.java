@@ -3,7 +3,7 @@ package gov.iti.jets.dto;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
-public class BaseMessageDto implements Serializable {
+public abstract class BaseMessageDto implements Serializable {
     protected Long senderId;
     protected String senderPhone;
     protected String content;
@@ -57,6 +57,7 @@ public class BaseMessageDto implements Serializable {
         this.sentAt = sentAt;
     }
 
+    public abstract Long getChatId() ;
 
     public String getSenderName() {
         return senderName;
