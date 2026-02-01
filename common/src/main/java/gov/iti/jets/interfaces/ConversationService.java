@@ -14,5 +14,4 @@ public interface ConversationService extends Remote {
     void unregisterClient(String phone) throws RemoteException;
     void sendPrivateMessage(PrivateMessageDto messageDto) throws RemoteException;
     void sendGroupMessage(GroupMessageDto groupMessageDto) throws RemoteException, SQLException;
-    void sendAttachment(AttachmentDto attachmentDto) throws RemoteException;
 }

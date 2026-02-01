@@ -116,19 +116,59 @@ public class MainDashboardController implements Initializable {
         }
     }
 
-    public void updateProfilePicture(){
+    /**
+     * Updates the user's profile picture in the navigation rail avatar.
+     * Handles proper centering and cropping to fit the circular avatar.
+     */
+    public void updateProfilePicture() {
         UserSession userSession = UserSession.getInstance();
         try {
             String url = userSession.getProfilePictureUrl();
             if (url != null && !url.isBlank()) {
-
                 byte[] imageBytes = FileUtil.loadProfilePicture(url);
                 Image image = ImageUtils.bytesToImage(imageBytes);
-                userAvatarImage.setImage(image);
+
+                if (image != null) {
+                    // Set the image to the ImageView
+                    userAvatarImage.setImage(image);
+
+                    // Disable preserve ratio to fill the circular area
+                    userAvatarImage.setPreserveRatio(false);
+
+                    // Get the circle diameter from the userAvatar circle
+                    double diameter = userAvatar.getRadius() * 2.0;
+                    userAvatarImage.setFitWidth(diameter);
+                    userAvatarImage.setFitHeight(diameter);
+
+                    // Center the image viewport to show the center of the image
+                    double imageWidth = image.getWidth();
+                    double imageHeight = image.getHeight();
+
+                    if (imageWidth > 0 && imageHeight > 0) {
+                        double aspectRatio = imageWidth / imageHeight;
+                        double targetRatio = 1.0; // Square target
+
+                        if (aspectRatio > targetRatio) {
+                            // Image is wider - crop sides to center the content
+                            double viewportWidth = imageHeight;
+                            double xOffset = (imageWidth - viewportWidth) / 2.0;
+                            userAvatarImage.setViewport(new javafx.geometry.Rectangle2D(xOffset, 0, viewportWidth, imageHeight));
+                        } else if (aspectRatio < targetRatio) {
+                            // Image is taller - crop top/bottom to center the content
+                            double viewportHeight = imageWidth;
+                            double yOffset = (imageHeight - viewportHeight) / 2.0;
+                            userAvatarImage.setViewport(new javafx.geometry.Rectangle2D(0, yOffset, imageWidth, viewportHeight));
+                        }
+                        // If aspectRatio == targetRatio, no viewport adjustment needed
+                    }
+                }
             }
         } catch (Exception e) {
+            // Silently fail and keep default avatar
+            e.printStackTrace();
         }
     }
+
     private void initializeStatusMenu() {
         statusMenu = new ContextMenu();
 

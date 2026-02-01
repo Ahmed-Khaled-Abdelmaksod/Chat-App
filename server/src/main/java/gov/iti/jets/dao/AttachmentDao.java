@@ -8,4 +8,5 @@ import java.util.Optional;
 
 public interface AttachmentDao {
     Optional<Attachment> findById(long attachmentId) throws SQLException;
+    Optional<Attachment> save(Attachment attachment) throws SQLException;
 }

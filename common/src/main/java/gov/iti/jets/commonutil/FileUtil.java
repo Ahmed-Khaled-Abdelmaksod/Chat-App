@@ -63,6 +63,23 @@ public final class FileUtil {
         return Files.readAllBytes(path);
     }
 
+    public static byte[] loadFile(String filePath) throws IOException {
+
+        if (filePath == null || filePath.isBlank()) {
+//            throw new IllegalArgumentException("File path is empty.");
+            return null;
+        }
+
+        Path path = Paths.get(filePath);
+
+        if (Files.notExists(path)) {
+//            throw new IllegalArgumentException("File does not exist: " + filePath);
+            return null;
+        }
+
+        return Files.readAllBytes(path);
+    }
+
 
     /**
      * Saves any file bytes to disk inside a given directory and returns absolute path.
@@ -83,7 +100,7 @@ public final class FileUtil {
             extension = originalFileName.substring(originalFileName.lastIndexOf("."));
         }
 
-        String fileName = UUID.randomUUID() + extension;
+        String fileName = originalFileName + UUID.randomUUID() + extension;
         Path filePath = directory.resolve(fileName);
 
         Files.write(filePath, data);

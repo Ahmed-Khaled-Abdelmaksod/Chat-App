@@ -91,8 +91,7 @@ public class ContactMessageDaoImpl implements ContactMessageDao {
                 contactMessage.setContactChatId(rs.getLong("contact_chat_id"));
                 contactMessage.setSenderId(rs.getLong("sender_id"));
                 contactMessage.setContent(rs.getString("content"));
-                long attachmentId = rs.getLong("attachment_id");
-                contactMessage.setAttachmentId(rs.wasNull() ? null : attachmentId);
+                contactMessage.setAttachmentId(rs.getLong("attachment_id"));
                 contactMessage.setSentAt(rs.getTimestamp("sent_at"));
                 contactMessage.setSeen(rs.getBoolean("is_seen"));
                 contactMessage.setSeenAt(rs.getTimestamp("seen_at"));
@@ -198,9 +197,16 @@ public class ContactMessageDaoImpl implements ContactMessageDao {
      */
     @Override
     public boolean save(ContactMessage message) throws SQLException {
-        String sql = """
+
+        String sql = message.getAttachmentId() == null ?
+                """
                 INSERT INTO contact_messages
                 (contact_chat_id, sender_id, content) VALUES (?, ?, ?);
+                """
+                :
+                """
+                INSERT INTO contact_messages
+                (contact_chat_id, sender_id, attachment_id) VALUES (?, ?, ?);
                 """;
 
         // Notice the second argument: Statement.RETURN_GENERATED_KEYS
@@ -209,7 +215,12 @@ public class ContactMessageDaoImpl implements ContactMessageDao {
 
             pstmt.setLong(1, message.getContactChatId());
             pstmt.setLong(2, message.getSenderId());
-            pstmt.setString(3, message.getContent());
+            if(message.getAttachmentId() == null) {
+                pstmt.setString(3, message.getContent()) ;
+            }
+            else {
+                pstmt.setLong(3, message.getAttachmentId());
+            }
 
             int affectedRows = pstmt.executeUpdate();
 

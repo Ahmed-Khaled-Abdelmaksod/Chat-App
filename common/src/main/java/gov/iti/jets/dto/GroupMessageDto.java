@@ -8,9 +8,16 @@ public class GroupMessageDto extends BaseMessageDto{
 
     private long groupChatId;
     private List<String> receiverPhone = new ArrayList<>();
-
+    AttachmentDto attachmentDto ;
     public GroupMessageDto(){
     }
+    public void setAttachmentDto(AttachmentDto attachmentDto){
+        this.attachmentDto = attachmentDto;
+    }
+    public AttachmentDto getAttachmentDto(){
+        return attachmentDto;
+    }
+
 
     public GroupMessageDto(long groupChatId, List<String> receiverPhone) {
         this.groupChatId = groupChatId;

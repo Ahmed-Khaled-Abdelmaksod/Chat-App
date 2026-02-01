@@ -4,10 +4,7 @@ import gov.iti.jets.dao.*;
 import gov.iti.jets.dto.AttachmentDto;
 import gov.iti.jets.dto.GroupMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
-import gov.iti.jets.entity.ContactMessage;
-import gov.iti.jets.entity.GroupMessage;
-import gov.iti.jets.entity.GroupParticipant;
-import gov.iti.jets.entity.User;
+import gov.iti.jets.entity.*;
 import gov.iti.jets.interfaces.ConversationService;
 import gov.iti.jets.interfaces.clientcallbacks.ClientConnection;
 import gov.iti.jets.mapper.ContactMessageMapper;
@@ -37,6 +34,7 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
     @Override
     public void sendPrivateMessage(PrivateMessageDto messageDto) throws RemoteException {
         ContactMessage contactMessage = ContactMessageMapper.toEntity(messageDto);
+
         try {
             ContactMessageDaoImpl.getInstance().save(contactMessage);
             // Update DTO with generated ID
@@ -90,9 +88,4 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
                 System.err.println("Error in database in saving a group message method");
             }
         }
-
-    @Override
-    public void sendAttachment(AttachmentDto attachmentDto) throws RemoteException {
-
-    }
 }

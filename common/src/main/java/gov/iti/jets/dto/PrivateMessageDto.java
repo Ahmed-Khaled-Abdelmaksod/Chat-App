@@ -4,6 +4,17 @@ public class PrivateMessageDto extends BaseMessageDto {
     private Long messageId;
     private Long chatId;
     private String reciverPhone;
+    AttachmentDto attachmentDto ;
+    public PrivateMessageDto(){
+        attachmentDto = null;
+    }
+
+    public void setAttachmentDto(AttachmentDto attachmentDto){
+        this.attachmentDto = attachmentDto;
+    }
+    public AttachmentDto getAttachmentDto(){
+        return attachmentDto;
+    }
 
     public Long getMessageId() {
         return messageId;
