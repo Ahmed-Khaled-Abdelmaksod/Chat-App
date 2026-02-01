@@ -76,7 +76,7 @@ public class GroupChatsDaoImpl implements GroupChatsDao{
     }
 
 
-    public boolean save(GroupChats group) throws SQLException {
+    public Long save(GroupChats group) throws SQLException {
         String sql = "INSERT INTO group_chats (name, description, created_by) VALUES (?, ?, ?)";
 
         // Notice the second argument: Statement.RETURN_GENERATED_KEYS
@@ -94,12 +94,13 @@ public class GroupChatsDaoImpl implements GroupChatsDao{
                 try (ResultSet generatedKeys = pstmt.getGeneratedKeys()) {
                     if (generatedKeys.next()) {
                         // Reassign the ID to the object
-                        group.setId(generatedKeys.getLong(1));
-                        return true;
+                        Long groupId = generatedKeys.getLong(1);
+                        group.setId(groupId);
+                        return groupId;
                     }
                 }
             }
-            return false;
+            return null;
         }
     }
 
