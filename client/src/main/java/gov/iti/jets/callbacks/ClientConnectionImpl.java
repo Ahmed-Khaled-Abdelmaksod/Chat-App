@@ -1,5 +1,6 @@
 package gov.iti.jets.callbacks;
 
+import gov.iti.jets.dto.BaseMessageDto;
 import gov.iti.jets.dto.GroupMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
 import gov.iti.jets.interfaces.clientcallbacks.ClientConnection;
@@ -14,7 +15,7 @@ import java.util.function.Consumer;
 public class ClientConnectionImpl extends UnicastRemoteObject implements ClientConnection {
 
     private static ClientConnectionImpl instance;
-    private final List<Consumer<PrivateMessageDto>> messageListeners = new ArrayList<>();
+    private final List<Consumer<BaseMessageDto>> messageListeners = new ArrayList<>();
 
     private ClientConnectionImpl() throws RemoteException {
         super();
@@ -31,21 +32,21 @@ public class ClientConnectionImpl extends UnicastRemoteObject implements ClientC
         return instance;
     }
 
-    public void addMessageListener(Consumer<PrivateMessageDto> listener) {
+    public void addMessageListener(Consumer<BaseMessageDto> listener) {
         messageListeners.add(listener);
     }
 
-    public void removeMessageListener(Consumer<PrivateMessageDto> listener) {
+    public void removeMessageListener(Consumer<BaseMessageDto> listener) {
         messageListeners.remove(listener);
     }
 
     @Override
-    public void receivePrivateMessage(PrivateMessageDto messageDto) throws RemoteException {
+    public void receivePrivateMessage(BaseMessageDto messageDto) throws RemoteException {
         System.out.println("Message received: " + messageDto.getContent() + " from " + messageDto.getSenderPhone());
 
         // Notify listeners on JavaFX Application Thread
         Platform.runLater(() -> {
-            for (Consumer<PrivateMessageDto> listener : messageListeners) {
+            for (Consumer<BaseMessageDto> listener : messageListeners) {
                 listener.accept(messageDto);
             }
         });
@@ -54,5 +55,12 @@ public class ClientConnectionImpl extends UnicastRemoteObject implements ClientC
     @Override
     public void receiveGroupMessage(GroupMessageDto messageDto) throws RemoteException {
         System.out.println("Group Message received: " + messageDto.getContent() + " from " + messageDto.getSenderPhone());
+
+        // Notify listeners on JavaFX Application Thread
+        Platform.runLater(() -> {
+            for (Consumer<BaseMessageDto> listener : messageListeners) {
+                listener.accept(messageDto);
+            }
+        });
     }
 }

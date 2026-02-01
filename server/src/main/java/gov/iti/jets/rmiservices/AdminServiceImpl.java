@@ -5,6 +5,7 @@ import gov.iti.jets.dao.GroupChatsDao;
 import gov.iti.jets.dao.GroupChatsDaoImpl;
 import gov.iti.jets.dao.UserDao;
 import gov.iti.jets.dao.UserDaoImpl;
+import gov.iti.jets.dto.StatisticsDto;
 import gov.iti.jets.enums.Gender;
 import gov.iti.jets.exceptions.ServerStartException;
 import gov.iti.jets.exceptions.ServerStopException;
@@ -90,11 +91,24 @@ public class AdminServiceImpl extends UnicastRemoteObject implements AdminServic
     public Map<Gender, Long> getGenderStats() throws RemoteException {
         UserDao userDao = UserDaoImpl.getInstance();
         try {
-            Map<Gender,Long> genderData =  userDao.getGenderCount();
-            return genderData;
+            Map<Gender,Long> genderStats = userDao.getGenderCount();
+            System.out.println(genderStats);
+            return genderStats;
         } catch (SQLException e) {
             e.printStackTrace();
         }
         return Map.of();
+    }
+    public StatisticsDto getStatistics() throws RemoteException{
+        StatisticsDto statisticsDto = new StatisticsDto();
+
+        statisticsDto.setAllUsersCount(getAllUsersCount());
+        statisticsDto.setAllGroupCount(getAllGroupsCount());
+        statisticsDto.setAllOnlineUserCount(OnlineUserManager.getInstance().getOnlineUsersCount());
+
+        statisticsDto.setCountriesStats(getCountriesStats());
+        statisticsDto.setGenderStats(getGenderStats());
+
+        return statisticsDto;
     }
 }

@@ -1,51 +1,57 @@
 package gov.iti.jets;
 
+import gov.iti.jets.dto.AdminDto;
+import gov.iti.jets.dto.AdminLoginResultDto;
+import gov.iti.jets.dto.LoginDto;
+import gov.iti.jets.enums.AdminRole;
+import gov.iti.jets.enums.AdminStatus;
 import gov.iti.jets.enums.Gender;
-import gov.iti.jets.interfaces.admin.AdminServiceInt;
+import gov.iti.jets.interfaces.admin.AdminAuthServiceInt;
+import gov.iti.jets.rmiservices.AdminAuthServiceGetter;
 import gov.iti.jets.rmiservices.AdminServiceGetter;
+import gov.iti.jets.ui.helpers.ServerStageCoordinator;
+import javafx.application.Application;
+import javafx.stage.Stage;
 
 import java.rmi.RemoteException;
-import java.util.Map;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
-/**
- * Hello world!
- *
- */
-public class App 
-{
-    public static void main( String[] args ) {
+public class App extends Application {
 
-        System.out.println( "Hello World!" );
-        AdminServiceInt adminService = AdminServiceGetter.getAdminService();
+    @Override
+    public void start(Stage primaryStage) {
+        primaryStage.setTitle("JConnect Admin");
+
+        ServerStageCoordinator coordinator = ServerStageCoordinator.getInstance();
+        coordinator.init(primaryStage);
+
+        primaryStage.setMaximized(true);
+        primaryStage.setMinWidth(1280);
+        primaryStage.setMinHeight(800);
+        AdminDto myAdmin = new AdminDto(
+                1L,                        // adminId
+                "01112872036",             // phoneNumber
+                "Ahmed",                   // firstName
+                "Hassan",                  // lastName
+                "ahmed.hassan@example.com",// email
+                null,                      // picture (byte array)
+                Gender.MALE,               // gender enum
+                "Egypt",                   // country
+                LocalDate.now(),                       // dateOfBirth (LocalDate)
+                AdminStatus.PENDING,       // status enum
+                LocalDateTime.now(),                       // createdAT (LocalDateTime)
+                AdminRole.SUPERADMIN            // role enum
+        );
         try {
-            System.out.println("Users Count : " + adminService.getAllUsersCount());
-            System.out.println("Groups Count : " + adminService.getAllGroupsCount());
-//            adminService.stopServer();
-//            Thread.sleep(1000);
-//            adminService.startServer();
-//            System.out.println("start service :)");
-//            Thread.sleep(1000);
-//            adminService.stopServer();
-//            System.out.println("stop service :)");
-            Map<Gender,Long> genderStats = adminService.getGenderStats();
-            genderStats.forEach(
-                    (gender, count) -> {
-                        System.out.println(gender + " : " + count);
-                    }
-            );
-            Map<String,Long> countryData= adminService.getCountriesStats();
-            countryData.forEach(
-                    (country, count) -> {
-                        System.out.println(country + " : " + count);
-                    }
-            );
-            System.out.println();
-            System.out.println("online users : " + adminService.getAllOnlineUsersCount());
+            AdminAuthServiceGetter.getAdminAuthService().register(myAdmin);
         } catch (RemoteException e) {
-            System.out.println("Error in service");
+            System.out.println("Error in register the de7k admin");
         }
-//        catch (InterruptedException e) {
-//            throw new RuntimeException(e);
-//        }
+        coordinator.switchToLogin();
+    }
+
+    public static void main(String[] args) {
+        launch(args);
     }
 }

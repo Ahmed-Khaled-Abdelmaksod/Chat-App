@@ -4,7 +4,10 @@ import gov.iti.jets.dao.*;
 import gov.iti.jets.dto.AttachmentDto;
 import gov.iti.jets.dto.GroupMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
-import gov.iti.jets.entity.*;
+import gov.iti.jets.entity.ContactMessage;
+import gov.iti.jets.entity.GroupMessage;
+import gov.iti.jets.entity.GroupParticipant;
+import gov.iti.jets.entity.User;
 import gov.iti.jets.interfaces.ConversationService;
 import gov.iti.jets.interfaces.clientcallbacks.ClientConnection;
 import gov.iti.jets.mapper.ContactMessageMapper;
@@ -34,7 +37,6 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
     @Override
     public void sendPrivateMessage(PrivateMessageDto messageDto) throws RemoteException {
         ContactMessage contactMessage = ContactMessageMapper.toEntity(messageDto);
-
         try {
             ContactMessageDaoImpl.getInstance().save(contactMessage);
             // Update DTO with generated ID
@@ -53,7 +55,7 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
     @Override
     public void sendGroupMessage(GroupMessageDto groupMessageDto) throws RemoteException, SQLException {
         System.out.println("reached here");
-        long groupId = groupMessageDto.getGroupChatId();
+        long groupId = groupMessageDto.getChatId();
         System.out.println("group id" + groupId);
 
         GroupParticipantsDao groupParticipantsDao = GroupParticipantsDaoImpl.getInstance();
@@ -62,7 +64,13 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
         Long senderId = groupMessageDto.getSenderId();
         System.out.println("sender id" + senderId);
 
-
+        // Fetch sender info to populate name for receivers
+        Optional<User> senderOpt = userDao.findById(senderId);
+        if (senderOpt.isPresent()) {
+            User sender = senderOpt.get();
+            groupMessageDto.setSenderName(sender.getFirstName() + " " + sender.getLastName());
+            groupMessageDto.setSenderPhone(sender.getPhoneNumber()); // Ensure phone is set too
+        }
 
         for(GroupParticipant groupParticipant: groupParticipants) {
             //Solve N+1 Query problem and optimize it
@@ -88,4 +96,9 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
                 System.err.println("Error in database in saving a group message method");
             }
         }
+
+    @Override
+    public void ping() throws RemoteException {
+
+    }
 }

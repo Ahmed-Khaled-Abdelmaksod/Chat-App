@@ -10,4 +10,5 @@ import java.rmi.RemoteException;
 public interface AuthServiceInt extends Remote {
     public UserDto Register(RegisterDto registerDto) throws RemoteException;
     public UserDto Login(LoginDto loginDto) throws RemoteException;
+    public void ping() throws RemoteException;
 }

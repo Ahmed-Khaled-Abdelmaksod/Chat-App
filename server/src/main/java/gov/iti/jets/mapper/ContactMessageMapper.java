@@ -56,7 +56,7 @@ public class ContactMessageMapper {
         GroupMessage groupMessage = new GroupMessage();
 
         // Map common fields
-        groupMessage.setGroupId(dto.getGroupChatId());
+        groupMessage.setGroupId(dto.getChatId());
         groupMessage.setSenderId(dto.getSenderId());
         groupMessage.setContent(dto.getContent());
 

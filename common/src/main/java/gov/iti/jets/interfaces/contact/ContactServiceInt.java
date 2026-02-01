@@ -15,5 +15,5 @@ public interface ContactServiceInt extends Remote{
     boolean blockContact(String ownerPhone, String contactPhone) throws RemoteException;
     boolean unblockContact(String ownerPhone, String contactPhone) throws RemoteException;
 
-
+    void ping() throws RemoteException;
 }

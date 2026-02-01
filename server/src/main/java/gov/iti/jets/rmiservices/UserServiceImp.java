@@ -111,6 +111,11 @@ public class UserServiceImp
         return userDao.updateBio(id, bio);
     }
 
+    @Override
+    public void ping() throws RemoteException {
+
+    }
+
     private UserDto MapUserToDto(User user)
     {
         byte [] image = null;

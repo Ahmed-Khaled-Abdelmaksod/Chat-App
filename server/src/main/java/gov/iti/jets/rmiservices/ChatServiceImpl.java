@@ -23,12 +23,12 @@ import java.util.Optional;
 
 public class ChatServiceImpl extends UnicastRemoteObject implements ChatServiceInt {
 
-    private final ContactChatDao contactChatDao;
-    private final GroupParticipantsDao groupParticipantsDao;
-    private final GroupChatsDao groupChatsDao;
-    private final UserDao userDao;
-    private final ContactMessageDao contactMessageDao;
-    private final GroupMessageDao groupMessageDao;
+    private final transient ContactChatDao contactChatDao;
+    private final transient GroupParticipantsDao groupParticipantsDao;
+    private final transient GroupChatsDao groupChatsDao;
+    private final transient UserDao userDao;
+    private final transient ContactMessageDao contactMessageDao;
+    private final transient GroupMessageDao groupMessageDao;
 
     public ChatServiceImpl() throws RemoteException {
         super();
@@ -226,5 +226,40 @@ public class ChatServiceImpl extends UnicastRemoteObject implements ChatServiceI
         } catch (SQLException e) {
             throw new RemoteException("Database error getting or creating chat", e);
         }
+    }
+
+    @Override
+    public List<gov.iti.jets.dto.GroupMessageDto> getGroupMessages(long groupId) throws RemoteException {
+        List<gov.iti.jets.dto.GroupMessageDto> messageDtos = new ArrayList<>();
+        try {
+            List<gov.iti.jets.entity.GroupMessage> messages = groupMessageDao.findByGroupId(groupId);
+
+            for (gov.iti.jets.entity.GroupMessage msg : messages) {
+                gov.iti.jets.dto.GroupMessageDto dto = new gov.iti.jets.dto.GroupMessageDto();
+                dto.setGroupChatId(msg.getGroupId());
+                dto.setSenderId(msg.getSenderId());
+                dto.setContent(msg.getContent());
+                // timestamp to LocalDateTime
+                if (msg.getSentAt() != null) {
+                    dto.setSentAt(msg.getSentAt().toLocalDateTime());
+                }
+
+                // Map sender phone and name
+                Optional<User> senderOpt = userDao.findById(msg.getSenderId());
+                if (senderOpt.isPresent()) {
+                    dto.setSenderPhone(senderOpt.get().getPhoneNumber());
+                    dto.setSenderName(senderOpt.get().getFirstName() + " " + senderOpt.get().getLastName());
+                } else {
+                    dto.setSenderPhone("Unknown");
+                    dto.setSenderName("Unknown User");
+                }
+
+                messageDtos.add(dto);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RemoteException("Error fetching group messages", e);
+        }
+        return messageDtos;
     }
 }

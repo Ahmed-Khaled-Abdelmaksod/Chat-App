@@ -1,5 +1,6 @@
 package gov.iti.jets.interfaces.admin;
 
+import gov.iti.jets.dto.StatisticsDto;
 import gov.iti.jets.enums.Gender;
 
 import java.rmi.Remote;
@@ -14,4 +15,5 @@ public interface AdminServiceInt extends Remote {
     public void stopServer() throws RemoteException;
     public Map<String,Long> getCountriesStats() throws RemoteException;
     public Map<Gender,Long> getGenderStats() throws RemoteException;
+    public StatisticsDto getStatistics() throws RemoteException;
 }

@@ -1,9 +1,12 @@
 package gov.iti.jets.controller;
 
 import gov.iti.jets.commonutil.FileUtil;
+import gov.iti.jets.dto.BaseMessageDto;
 import gov.iti.jets.dto.ChatDto;
-import gov.iti.jets.dto.PrivateMessageDto;
+
+import gov.iti.jets.interfaces.ConversationService;
 import gov.iti.jets.model.UserSession;
+import gov.iti.jets.rmiservices.ConversationServiceGetter;
 import gov.iti.jets.rmiservices.ServiceFactory;
 import gov.iti.jets.controller.cell.ChatListCell;
 import gov.iti.jets.util.ImageUtils;
@@ -92,7 +95,7 @@ public class MainDashboardController implements Initializable {
         try {
             String phoneNumber = UserSession.getInstance().getPhoneNumber();
             if (phoneNumber != null) {
-                gov.iti.jets.interfaces.ConversationService conversationService = gov.iti.jets.rmiservices.ConversationServiceGetter
+                ConversationService conversationService = ConversationServiceGetter
                         .getConversationService();
                 conversationService.registerClient(phoneNumber,
                         gov.iti.jets.callbacks.ClientConnectionImpl.getInstance());
@@ -103,11 +106,11 @@ public class MainDashboardController implements Initializable {
             e.printStackTrace();
         }
 
-        // check if there are pending chats, from the contacts screen
+        // check if ther are pending chats, from the contacts screen
         ChatDto pendingChat = UserSession.getInstance().consumePendingChat();
         if (pendingChat != null) {
             System.out.println("MainDashboard: Opening pending chat: " + pendingChat.getName());
-            openContactChat(pendingChat);
+            openChat(pendingChat);
             // Optionally select it in the list if it exists
             chatListView.getItems().stream()
                     .filter(c -> c.getChatId().equals(pendingChat.getChatId()))
@@ -205,13 +208,13 @@ public class MainDashboardController implements Initializable {
 
         // Handle chat selection
         chatListView.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
-            if (newVal != null && !newVal.isGroup()) {
-                openContactChat(newVal);
+            if (newVal != null) {
+                openChat(newVal);
             }
         });
     }
 
-    private void openContactChat(ChatDto chat) {
+    private void openChat(ChatDto chat) {
         try {
             Long userId = UserSession.getInstance().getUserId();
             if (userId == null) {
@@ -219,10 +222,17 @@ public class MainDashboardController implements Initializable {
                 return;
             }
 
-            // Fetch messages from server
-            List<PrivateMessageDto> messages = ServiceFactory.getInstance()
-                    .getChatService()
-                    .getMessagesByChatId(chat.getChatId(), userId);
+            List<? extends BaseMessageDto> messages;
+
+            if (chat.isGroup()) {
+                messages = ServiceFactory.getInstance()
+                        .getChatService()
+                        .getGroupMessages(chat.getChatId());
+            } else {
+                messages = ServiceFactory.getInstance()
+                        .getChatService()
+                        .getMessagesByChatId(chat.getChatId(), userId);
+            }
 
             // Load chat view with data
             if (chatViewController != null) {
@@ -233,7 +243,8 @@ public class MainDashboardController implements Initializable {
                         chat.getUserStatus(),
                         messages,
                         userId,
-                        chat.getReceiverPhone());
+                        chat.getReceiverPhone(),
+                        chat.isGroup());
             }
         } catch (Exception e) {
             e.printStackTrace();
