@@ -55,5 +55,12 @@ public class ClientConnectionImpl extends UnicastRemoteObject implements ClientC
     @Override
     public void receiveGroupMessage(GroupMessageDto messageDto) throws RemoteException {
         System.out.println("Group Message received: " + messageDto.getContent() + " from " + messageDto.getSenderPhone());
+
+        // Notify listeners on JavaFX Application Thread
+        Platform.runLater(() -> {
+            for (Consumer<BaseMessageDto> listener : messageListeners) {
+                listener.accept(messageDto);
+            }
+        });
     }
 }
