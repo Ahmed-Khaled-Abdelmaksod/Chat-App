@@ -54,13 +54,20 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
         System.out.println("reached here");
         long groupId = groupMessageDto.getChatId();
         System.out.println("group id" + groupId);
+
         GroupParticipantsDao groupParticipantsDao = GroupParticipantsDaoImpl.getInstance();
         List<GroupParticipant> groupParticipants = groupParticipantsDao.findGroupParticipants(groupId);
         UserDao userDao = UserDaoImpl.getInstance();
         Long senderId = groupMessageDto.getSenderId();
         System.out.println("sender id" + senderId);
 
-
+        // Fetch sender info to populate name for receivers
+        Optional<User> senderOpt = userDao.findById(senderId);
+        if (senderOpt.isPresent()) {
+            User sender = senderOpt.get();
+            groupMessageDto.setSenderName(sender.getFirstName() + " " + sender.getLastName());
+            groupMessageDto.setSenderPhone(sender.getPhoneNumber()); // Ensure phone is set too
+        }
 
         for(GroupParticipant groupParticipant: groupParticipants) {
             //Solve N+1 Query problem and optimize it
