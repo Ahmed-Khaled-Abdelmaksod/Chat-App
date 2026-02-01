@@ -543,8 +543,36 @@ public class ChatViewController implements Initializable {
                 if (imageFile.exists()) {
                     Image img = new Image(imageFile.toURI().toString());
                     contactAvatarImage.setImage(img);
-                    contactAvatarImage.setVisible(true);
+
+                    // Disable preserve ratio to fill the circular area
+                    contactAvatarImage.setPreserveRatio(false);
+
+                    // Get the circle diameter from the userAvatar circle
+                    double diameter = contactAvatar.getRadius() * 2.0;
+                    contactAvatarImage.setFitWidth(diameter);
+                    contactAvatarImage.setFitHeight(diameter);
+
+                    // Center the image viewport to show the center of the image
+                    double imageWidth = img.getWidth();
+                    double imageHeight = img.getHeight();
+
+                    if (imageWidth > 0 && imageHeight > 0) {
+                        double aspectRatio = imageWidth / imageHeight;
+                        double targetRatio = 1.0; // Square target
+
+                        if (aspectRatio > targetRatio) {
+                            // Image is wider - crop sides to center the content
+                            double viewportWidth = imageHeight;
+                            double xOffset = (imageWidth - viewportWidth) / 2.0;
+                            contactAvatarImage.setViewport(new javafx.geometry.Rectangle2D(xOffset, 0, viewportWidth, imageHeight));
+                        } else if (aspectRatio < targetRatio) {
+                            // Image is taller - crop top/bottom to center the content
+                            double viewportHeight = imageWidth;
+                            double yOffset = (imageHeight - viewportHeight) / 2.0;
+                            contactAvatarImage.setViewport(new javafx.geometry.Rectangle2D(0, yOffset, imageWidth, viewportHeight));
+                        }
                     return;
+                    }
                 }
             } catch (Exception e) {
                 // Fallback to color circle
