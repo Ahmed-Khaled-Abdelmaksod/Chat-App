@@ -621,7 +621,8 @@ public class ChatViewController implements Initializable {
                         }
                     return;
                 }
-            } catch (Exception e) {
+            }
+            }catch (Exception e) {
                 // Fallback to color circle
             }
         }
