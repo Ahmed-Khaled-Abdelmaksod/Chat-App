@@ -1,8 +1,9 @@
 package gov.iti.jets.dto;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
-public class AnnouncementDto {
+public class AnnouncementDto implements Serializable {
     private Long announcementId;
     private Long adminId;
     private String title;

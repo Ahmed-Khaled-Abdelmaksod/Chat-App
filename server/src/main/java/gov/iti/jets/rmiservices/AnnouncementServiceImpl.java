@@ -21,6 +21,7 @@ public class AnnouncementServiceImpl extends UnicastRemoteObject implements Anno
 
     @Override
     public void sendAnnounccement(AnnouncementDto announcementDto) throws RemoteException {
+        System.out.println("sending announcement");
         AnnouncementDao announcementDao = AnnouncementDaoImpl.getInstance();
         Map<String,ClientConnection> onlineUsers = OnlineUserManager.getInstance().getOnlineUsers();
         Long id = announcementDao.create(AnnouncmentMapper.toEntity(announcementDto));

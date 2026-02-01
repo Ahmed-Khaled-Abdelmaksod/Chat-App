@@ -206,7 +206,7 @@
                         <Label styleClass="field-label" text="Content" />
                         <TextArea fx:id="announcementContentArea" prefRowCount="3" promptText="Write your announcement message..." styleClass="text-area-custom" wrapText="true" />
                         <Region prefHeight="20.0" />
-                        <Button onAction="#handleBroadcast" styleClass="btn-primary" text="Broadcast to All Users" />
+                        <Button fx:id="announceBtn" onAction="#handleBroadcast" styleClass="btn-primary" text="Broadcast to All Users" />
                     </children>
                 </VBox>
 

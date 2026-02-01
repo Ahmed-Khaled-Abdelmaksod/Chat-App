@@ -60,6 +60,7 @@ public class ClientConnectionImpl extends UnicastRemoteObject implements ClientC
 
     @Override
     public void receiveAnnouncement(AnnouncementDto announcementDto) throws RemoteException {
-
+        System.out.println("Announce title : " + announcementDto.getTitle());
+        System.out.println("Announce content : " + announcementDto.getContent());
     }
 }
