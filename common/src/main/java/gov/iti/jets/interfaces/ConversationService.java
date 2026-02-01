@@ -1,5 +1,6 @@
 package gov.iti.jets.interfaces;
 
+import gov.iti.jets.dto.GroupChatDto;
 import gov.iti.jets.dto.GroupMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
 import gov.iti.jets.interfaces.clientcallbacks.ClientConnection;
@@ -14,4 +15,5 @@ public interface ConversationService extends Remote {
     void sendPrivateMessage(PrivateMessageDto messageDto) throws RemoteException;
     void sendGroupMessage(GroupMessageDto groupMessageDto) throws RemoteException, SQLException;
     void ping() throws RemoteException;
+    Long createGroup(GroupChatDto groupChatDto) throws RemoteException, SQLException;
 }

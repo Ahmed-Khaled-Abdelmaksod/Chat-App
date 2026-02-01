@@ -1,12 +1,10 @@
 package gov.iti.jets.rmiservices;
 
 import gov.iti.jets.dao.*;
+import gov.iti.jets.dto.GroupChatDto;
 import gov.iti.jets.dto.GroupMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
-import gov.iti.jets.entity.ContactMessage;
-import gov.iti.jets.entity.GroupMessage;
-import gov.iti.jets.entity.GroupParticipant;
-import gov.iti.jets.entity.User;
+import gov.iti.jets.entity.*;
 import gov.iti.jets.interfaces.ConversationService;
 import gov.iti.jets.interfaces.clientcallbacks.ClientConnection;
 import gov.iti.jets.mapper.ContactMessageMapper;
@@ -54,9 +52,8 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
     @Override
     public void sendGroupMessage(GroupMessageDto groupMessageDto) throws RemoteException, SQLException {
         System.out.println("reached here");
-        long groupId = groupMessageDto.getGroupChatId();
+        long groupId = groupMessageDto.getChatId();
         System.out.println("group id" + groupId);
-
         GroupParticipantsDao groupParticipantsDao = GroupParticipantsDaoImpl.getInstance();
         List<GroupParticipant> groupParticipants = groupParticipantsDao.findGroupParticipants(groupId);
         UserDao userDao = UserDaoImpl.getInstance();
@@ -69,6 +66,7 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
             //Solve N+1 Query problem and optimize it
             Long receiverId = groupParticipant.getUserId();
             System.out.println("receiver id" + receiverId);
+
 
             if(receiverId.equals(senderId)) continue;
             Optional<User> user = userDao.findById(receiverId);
@@ -90,9 +88,31 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
             }
         }
 
+    @Override
+    public Long createGroup(GroupChatDto dto) throws RemoteException, SQLException {
+        //System.out.println("Creating group now");
+        GroupChats groupChat = new GroupChats();
+        groupChat.setName(dto.getName());
+        groupChat.setDescription(dto.getDescription());
+        groupChat.setCreatedBy(dto.getCreatedBy());
+        Long groupId = GroupChatsDaoImpl.getInstance().save(groupChat);
 
-
-
+        //System.out.println("Group id : " + groupId);
+        if(groupId != null) {
+            GroupParticipant groupParticipant = new GroupParticipant();
+            for (Long userId : dto.getParticpants()) {
+                if(userId == dto.getCreatedBy()) groupParticipant.setRole(GroupParticipantRole.OWNER);
+                else groupParticipant.setRole(GroupParticipantRole.MEMBER);
+                groupParticipant.setGroupId(groupId);
+                groupParticipant.setUserId(userId);
+                GroupParticipantsDaoImpl.getInstance().save(groupParticipant);
+            }
+        }
+        else{
+            System.out.println("Error Creating the group");
+        }
+        return groupId;
+    }
 
     @Override
     public void ping() throws RemoteException {
