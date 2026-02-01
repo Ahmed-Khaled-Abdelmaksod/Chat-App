@@ -101,7 +101,13 @@ public class ChatViewController implements Initializable {
             // Here we displayed optimistic, so check if sender is NOT us.
             if (!msg.getSenderId().equals(currentUserId)) {
                 String timestamp = formatTimestamp(msg.getSentAt());
-                addMessageBubble(msg.getContent(), false, timestamp);
+                String senderName = null;
+                if (isGroupChat) {
+                    senderName = msg.getSenderName();
+                    if (senderName == null)
+                        senderName = msg.getSenderPhone();
+                }
+                addMessageBubble(msg.getContent(), false, timestamp, senderName);
             }
         }
     }
