@@ -1,5 +1,6 @@
 package gov.iti.jets.callbacks;
 
+import gov.iti.jets.dto.AnnouncementDto;
 import gov.iti.jets.dto.BaseMessageDto;
 import gov.iti.jets.dto.GroupMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
@@ -55,5 +56,10 @@ public class ClientConnectionImpl extends UnicastRemoteObject implements ClientC
     @Override
     public void receiveGroupMessage(GroupMessageDto messageDto) throws RemoteException {
         System.out.println("Group Message received: " + messageDto.getContent() + " from " + messageDto.getSenderPhone());
+    }
+
+    @Override
+    public void receiveAnnouncement(AnnouncementDto announcementDto) throws RemoteException {
+
     }
 }

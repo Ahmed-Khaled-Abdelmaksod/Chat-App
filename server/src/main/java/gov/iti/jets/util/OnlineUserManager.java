@@ -33,4 +33,7 @@ public class OnlineUserManager {
     static public OnlineUserManager getInstance() {
         return onlineUserManager;
     }
+    public Map<String,ClientConnection> getOnlineUsers() {
+        return onlineUsers;
+    }
 }
