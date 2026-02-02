@@ -34,7 +34,6 @@ public class Server {
     private ConversationService conversationService;
     private AdminAuthServiceInt adminAuthService;
     private AnnouncementServiceInt announcementService;
-    private AdminAuthServiceInt adminAuthService;;
     private InvitationService invitationService;
     static {
         Server server1;
