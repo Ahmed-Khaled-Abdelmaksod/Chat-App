@@ -1,20 +1,16 @@
 package gov.iti.jets.rmiservices;
 
+import gov.iti.jets.commonutil.FileUtil;
 import gov.iti.jets.dao.*;
-import gov.iti.jets.dto.AnnouncementDto;
-import gov.iti.jets.dto.ChatDto;
-import gov.iti.jets.entity.ContactChat;
-import gov.iti.jets.entity.ContactMessage;
-import gov.iti.jets.entity.GroupChats;
-import gov.iti.jets.entity.GroupParticipant;
-import gov.iti.jets.entity.User;
+import gov.iti.jets.dto.*;
+import gov.iti.jets.entity.*;
 import gov.iti.jets.interfaces.ChatServiceInt;
 import gov.iti.jets.enums.UserStatus;
 import gov.iti.jets.mapper.AnnouncmentMapper;
 import gov.iti.jets.mapper.ContactMessageMapper;
 import gov.iti.jets.service.ContactMessageService;
-import gov.iti.jets.dto.PrivateMessageDto;
 
+import java.io.IOException;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.sql.SQLException;
@@ -234,13 +230,33 @@ public class ChatServiceImpl extends UnicastRemoteObject implements ChatServiceI
     public List<gov.iti.jets.dto.GroupMessageDto> getGroupMessages(long groupId) throws RemoteException {
         List<gov.iti.jets.dto.GroupMessageDto> messageDtos = new ArrayList<>();
         try {
-            List<gov.iti.jets.entity.GroupMessage> messages = groupMessageDao.findByGroupId(groupId);
+            List<GroupMessage> messages = groupMessageDao.findByGroupId(groupId);
 
-            for (gov.iti.jets.entity.GroupMessage msg : messages) {
-                gov.iti.jets.dto.GroupMessageDto dto = new gov.iti.jets.dto.GroupMessageDto();
+            for (GroupMessage msg : messages) {
+                GroupMessageDto dto = new GroupMessageDto();
                 dto.setGroupChatId(msg.getGroupId());
                 dto.setSenderId(msg.getSenderId());
                 dto.setContent(msg.getContent());
+
+                if(msg.getResourceId() > 0){
+                    Optional<Attachment> attachmentOptional = AttachmentDaoImpl.getInstance().findById(msg.getResourceId());
+                    if(attachmentOptional.isPresent()){
+                        Attachment attachment = attachmentOptional.get();
+
+                        byte[] bytesArr = FileUtil.loadFile(attachment.getFilePath());
+
+                        dto.setAttachmentDto(
+                                new AttachmentDto(
+                                        attachment.getId(),
+                                        attachment.getName(),
+                                        attachment.getMimeType(),
+                                        bytesArr
+                                )
+                        );
+                    }
+
+                }
+
                 // timestamp to LocalDateTime
                 if (msg.getSentAt() != null) {
                     dto.setSentAt(msg.getSentAt().toLocalDateTime());
@@ -261,6 +277,8 @@ public class ChatServiceImpl extends UnicastRemoteObject implements ChatServiceI
         } catch (SQLException e) {
             e.printStackTrace();
             throw new RemoteException("Error fetching group messages", e);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
         return messageDtos;
     }

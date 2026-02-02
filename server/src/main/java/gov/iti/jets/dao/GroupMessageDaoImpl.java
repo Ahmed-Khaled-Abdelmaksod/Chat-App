@@ -137,15 +137,28 @@ public class GroupMessageDaoImpl implements GroupMessageDao {
 
     @Override
     public boolean save(GroupMessage message) throws SQLException {
-        String sql = """
-                INSERT INTO group_messages (group_id , sender_id, content)
-                VALUES (?,?,?)
-                """;
+        boolean isResourceMessage =
+                    message.getContent() == null ||
+                    message.getContent().isBlank() ||
+                    message.getResourceId() > 0;
+
+                String sql = !isResourceMessage ?
+                    """
+                    INSERT INTO group_messages (group_id , sender_id, content)
+                    VALUES (?,?,?)
+                    """
+                :
+                    """
+                    INSERT INTO group_messages (group_id , sender_id, resource_id)
+                    VALUES (?,?,?)
+                    """;
         try (Connection conn = dataSource.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
                 pstmt.setLong(1, message.getGroupId());
                 pstmt.setLong(2, message.getSenderId());
-                pstmt.setString(3, message.getContent());
+
+                if(isResourceMessage)  pstmt.setLong(3, message.getResourceId());
+                else pstmt.setString(3, message.getContent());
 
             int affectedRows = pstmt.executeUpdate();
 

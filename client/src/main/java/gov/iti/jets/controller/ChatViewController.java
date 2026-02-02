@@ -112,7 +112,29 @@ public class ChatViewController implements Initializable {
                     if (senderName == null)
                         senderName = msg.getSenderPhone();
                 }
-                addMessageBubble(msg.getContent(), false, timestamp, senderName);
+                if(
+                        msg.getAttachmentDto() != null &&
+                        msg.getAttachmentDto().getBytesArr()!=null &&
+                        msg.getAttachmentDto().getBytesArr().length > 0
+                ){
+                    AttachmentDto attachment = msg.getAttachmentDto();
+
+                    try {
+                        String url = FileUtil.saveFile(
+                                attachment.getBytesArr(),
+                                msg.getSenderId() + "\\Attachments",
+                                attachment.getFileName()
+                        );
+
+                        addAttachmentBubble( new File(url) , url, attachment.getBytesArr(), false, timestamp, attachment.getFileName());
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                        System.out.println("IOException in onIncomingMessage");
+                    }
+                }
+                else {
+                    addMessageBubble(msg.getContent(), false, timestamp, senderName);
+                }
             }
         }
     }
@@ -293,21 +315,39 @@ public class ChatViewController implements Initializable {
             );
 
             // Create message DTO and send to server (optimistic UI)
-            try {
-                PrivateMessageDto msgDto = new PrivateMessageDto();
-                msgDto.setChatId(currentChatId);
-                msgDto.setSenderId(currentUserId);
-                msgDto.setReciverPhone(receiverPhone);
-                msgDto.setAttachmentDto(attachmentDto);
-                msgDto.setSenderPhone(gov.iti.jets.model.UserSession.getInstance().getPhoneNumber());
-                msgDto.setSentAt(java.time.LocalDateTime.now());
+            if(isGroupChat){
+                try {
+                    GroupMessageDto msgDto = new GroupMessageDto();
+                    msgDto.setGroupChatId(currentChatId);
+                    msgDto.setSenderId(currentUserId);
+                    msgDto.setAttachmentDto(attachmentDto);
+                    msgDto.setSenderPhone(gov.iti.jets.model.UserSession.getInstance().getPhoneNumber());
+                    msgDto.setSentAt(java.time.LocalDateTime.now());
 
-                ConversationServiceGetter.getConversationService().sendPrivateMessage(msgDto);
-                System.out.println("Message with attachment sent to " + receiverPhone);
-            } catch (Exception e) {
-                e.printStackTrace();
-                // Optionally mark the bubble as failed (future improvement)
+                    ConversationServiceGetter.getConversationService().sendGroupMessage(msgDto);
+                    System.out.println("Message with attachment sent to " + receiverPhone);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    // Optionally mark the bubble as failed (future improvement)
+                }
+            }else {
+                try {
+                    PrivateMessageDto msgDto = new PrivateMessageDto();
+                    msgDto.setChatId(currentChatId);
+                    msgDto.setSenderId(currentUserId);
+                    msgDto.setReciverPhone(receiverPhone);
+                    msgDto.setAttachmentDto(attachmentDto);
+                    msgDto.setSenderPhone(gov.iti.jets.model.UserSession.getInstance().getPhoneNumber());
+                    msgDto.setSentAt(java.time.LocalDateTime.now());
+
+                    ConversationServiceGetter.getConversationService().sendPrivateMessage(msgDto);
+                    System.out.println("Message with attachment sent to " + receiverPhone);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    // Optionally mark the bubble as failed (future improvement)
+                }
             }
+
 
             // Add preview bubble to chat (outgoing)
             String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("h:mm a"));
@@ -516,12 +556,9 @@ public class ChatViewController implements Initializable {
 
                 String timestamp = formatTimestamp(msg.getSentAt());
                 if(
-                        msg.getContent() != null && !msg.getContent().isBlank() &&
-                        (
-                                msg.getAttachmentDto() == null ||
-                                        msg.getAttachmentDto().getBytesArr() == null ||
-                                msg.getAttachmentDto().getBytesArr().length <= 0
-                        )
+                        msg.getAttachmentDto() == null ||
+                        msg.getAttachmentDto().getBytesArr() == null ||
+                        msg.getAttachmentDto().getBytesArr().length == 0
                 ) {
 //                    addMessageBubble(msg.getContent(), isOutgoing, timestamp);
                     String senderName = null;
