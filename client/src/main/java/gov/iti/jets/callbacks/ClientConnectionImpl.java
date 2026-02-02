@@ -1,5 +1,6 @@
 package gov.iti.jets.callbacks;
 
+import gov.iti.jets.dto.AnnouncementDto;
 import gov.iti.jets.dto.BaseMessageDto;
 import gov.iti.jets.dto.GroupMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
@@ -62,5 +63,11 @@ public class ClientConnectionImpl extends UnicastRemoteObject implements ClientC
                 listener.accept(messageDto);
             }
         });
+    }
+
+    @Override
+    public void receiveAnnouncement(AnnouncementDto announcementDto) throws RemoteException {
+        System.out.println("Announce title : " + announcementDto.getTitle());
+        System.out.println("Announce content : " + announcementDto.getContent());
     }
 }
