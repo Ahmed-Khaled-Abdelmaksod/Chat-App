@@ -7,7 +7,6 @@ module gov.iti.jets.client {
     requires java.rmi;
     requires gov.iti.jets.common;
     requires java.sql;
-    requires jdk.jfr;
     requires java.desktop;
     requires javafx.swing;
 

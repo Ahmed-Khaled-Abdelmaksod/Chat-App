@@ -25,14 +25,11 @@ import javafx.stage.Stage;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
-import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.ResourceBundle;
 
-import static jdk.jfr.consumer.EventStream.openFile;
-import static jdk.jfr.internal.util.ValueFormatter.formatTimestamp;
 
 /**
  * Controller for the Chat Conversation View.
@@ -352,7 +349,7 @@ public class ChatViewController implements Initializable {
                 iv.setOnMouseClicked(ev -> {
                     if (savedPath != null) {
                         try {
-                            openFile(Paths.get(savedPath));
+                            FileUtil.loadFile(savedPath);
                         } catch (IOException e) {
                             e.printStackTrace();
                         }
@@ -366,7 +363,7 @@ public class ChatViewController implements Initializable {
                 link.setOnAction(ev -> {
                     if (savedPath != null) {
                         try {
-                            openFile(Paths.get(savedPath));
+                            FileUtil.loadFile(savedPath);
                         } catch (IOException e) {
                             e.printStackTrace();
                         }
@@ -386,7 +383,7 @@ public class ChatViewController implements Initializable {
             link.setOnAction(ev -> {
                 if (savedPath != null) {
                     try {
-                        openFile(Paths.get(savedPath));
+                        FileUtil.loadFile(savedPath);
                     } catch (IOException e) {
                         e.printStackTrace();
                     }
@@ -526,7 +523,16 @@ public class ChatViewController implements Initializable {
                                 msg.getAttachmentDto().getBytesArr().length <= 0
                         )
                 ) {
-                    addMessageBubble(msg.getContent(), isOutgoing, timestamp);
+//                    addMessageBubble(msg.getContent(), isOutgoing, timestamp);
+                    String senderName = null;
+
+                    if (isGroup && !isOutgoing) {
+                        senderName = msg.getSenderName();
+                        if (senderName == null) {
+                            senderName = msg.getSenderPhone();
+                        }
+                    }
+                    addMessageBubble(msg.getContent(), isOutgoing, timestamp, senderName);
                 }
                 else {
                     AttachmentDto attachment = msg.getAttachmentDto();
@@ -545,16 +551,6 @@ public class ChatViewController implements Initializable {
                     }
 
                 }
-                String senderName = null;
-
-                if (isGroup && !isOutgoing) {
-                    senderName = msg.getSenderName();
-                    if (senderName == null) {
-                        senderName = msg.getSenderPhone();
-                    }
-                }
-
-                addMessageBubble(msg.getContent(), isOutgoing, timestamp, senderName);
             }
         }
     }
