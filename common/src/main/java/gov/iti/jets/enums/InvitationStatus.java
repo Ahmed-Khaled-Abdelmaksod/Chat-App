@@ -1,4 +1,4 @@
-package gov.iti.jets.entity;
+package gov.iti.jets.enums;
 
 public enum InvitationStatus {
     PENDING,
