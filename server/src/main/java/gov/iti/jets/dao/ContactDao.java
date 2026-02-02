@@ -7,5 +7,6 @@ import java.util.List;
 
 public interface ContactDao {
     List<Contact> findAllContacts(long ownerId) throws SQLException;
+    boolean save(Contact contact);
 
 }
