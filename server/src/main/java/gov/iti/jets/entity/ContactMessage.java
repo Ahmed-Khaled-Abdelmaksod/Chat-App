@@ -13,7 +13,7 @@ public class ContactMessage {
     private Timestamp seenAt;
 
     public ContactMessage(){
-
+        attachmentId = null;
     }
 
     public ContactMessage(long id, long contactChatId, long senderId, Long attachmentId, String content, Timestamp sentAt, boolean isSeen, Timestamp seenAt) {

@@ -3,6 +3,7 @@ package gov.iti.jets;
 import gov.iti.jets.exceptions.ServerStopException;
 import gov.iti.jets.interfaces.ConversationService;
 import gov.iti.jets.interfaces.admin.AdminAuthServiceInt;
+import gov.iti.jets.interfaces.admin.AnnouncementServiceInt;
 import gov.iti.jets.rmiservices.*;
 
 import java.rmi.NoSuchObjectException;
@@ -30,7 +31,8 @@ public class Server {
     private ChatServiceImpl chatService;
     private UserServiceImp userService;
     private ConversationService conversationService;
-    private AdminAuthServiceInt adminAuthService;;
+    private AdminAuthServiceInt adminAuthService;
+    private AnnouncementServiceInt announcementService;
     static {
         Server server1;
         try {
@@ -51,6 +53,7 @@ public class Server {
         userService = UserServiceImp.getInstance();
         conversationService = new ConversationServiceImpl();
         adminAuthService = new AdminAuthServiceImpl();
+        announcementService = new AnnouncementServiceImpl();
     }
 
     public void startServer() throws ServerStartException{
@@ -85,11 +88,12 @@ public class Server {
             exportServiceIfNecessary(userService);
             exportServiceIfNecessary(contactService);
             servicesList.clear();
-            servicesList.addAll(List.of(adminService, adminAuthService, chatService, authService, conversationService,userService,contactService));
+            servicesList.addAll(List.of(adminService, adminAuthService, chatService, authService, conversationService,userService,contactService,announcementService));
 
             // Rebind everything
             registry.rebind("AdminService", adminService);
             registry.rebind("AuthService", authService);
+            registry.rebind("AnnouncementService",announcementService);
             registry.rebind("ChatService", chatService);
             registry.rebind("ConversationService", conversationService);
             registry.rebind("AdminAuthService", adminAuthService);
@@ -117,7 +121,7 @@ public class Server {
 
             // 1. Unbind from Registry so clients can't find them
             for (String name : registry.list()) {
-                if (!name.equals("AdminService") && !name.equals("AdminAuthService")) {
+                if (!name.equals("AdminService") && !name.equals("AdminAuthService") && !name.equals("AnnouncementService")) {
                     registry.unbind(name);
                 }
             }
@@ -125,7 +129,7 @@ public class Server {
             // 2. Kill the remote objects so they stop listening
             // We use an iterator to safely remove items while looping
             servicesList.removeIf(service -> {
-                if (service != adminService && service != adminAuthService) {
+                if (service != adminService && service != adminAuthService && service != announcementService) {
                     try {
                         UnicastRemoteObject.unexportObject(service, true);
                         return true;

@@ -3,39 +3,46 @@ package gov.iti.jets.entity;
 import java.sql.Timestamp;
 
 public class Attachment {
-    private long id;
-    private long ownerId;
+    private Long id;
+    private Long ownerId;
     private String filePath;
     private String mimeType;
-    private long sizeBytes;
+    private String name;
+    private Long sizeBytes;
     private Timestamp createdAt;
 
     public Attachment(){
 
     }
 
-    public Attachment(long id, long ownerId, String filePath, String mimeType, long sizeBytes, Timestamp createdAt) {
-        this.id = id;
+    public Attachment(Long ownerId, String filePath, String mimeType, String name, Long sizeBytes, Timestamp createdAt) {
         this.ownerId = ownerId;
         this.filePath = filePath;
         this.mimeType = mimeType;
+        this.name = name;
         this.sizeBytes = sizeBytes;
         this.createdAt = createdAt;
     }
 
-    public long getId() {
+    public void setName(String name){
+        this.name = name;
+    }
+    public String getName(){
+        return name;
+    }
+    public Long getId() {
         return id;
     }
 
-    public void setId(long id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
-    public long getOwnerId() {
+    public Long getOwnerId() {
         return ownerId;
     }
 
-    public void setOwnerId(long ownerId) {
+    public void setOwnerId(Long ownerId) {
         this.ownerId = ownerId;
     }
 
@@ -55,11 +62,11 @@ public class Attachment {
         this.mimeType = mimeType;
     }
 
-    public long getSizeBytes() {
+    public Long getSizeBytes() {
         return sizeBytes;
     }
 
-    public void setSizeBytes(long sizeBytes) {
+    public void setSizeBytes(Long sizeBytes) {
         this.sizeBytes = sizeBytes;
     }
 

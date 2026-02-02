@@ -23,7 +23,8 @@
             <StackPane fx:id="userAvatarPane" styleClass="user-avatar-container">
                 <Circle fx:id="userAvatar" radius="25" styleClass="user-avatar" 
                         onMouseClicked="#showMyProfile"/>
-                <ImageView fx:id="userAvatarImage" fitWidth="50" fitHeight="50" preserveRatio="true">
+                <ImageView fx:id="userAvatarImage" fitWidth="50" fitHeight="50"
+                           preserveRatio="true" onMouseClicked="#showMyProfile">
                     <clip>
                         <Circle radius="25" centerX="25" centerY="25"/>
                     </clip>

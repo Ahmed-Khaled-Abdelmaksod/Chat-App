@@ -1,9 +1,13 @@
 package gov.iti.jets.ui.controllers;
 
+import com.sun.jdi.VoidType;
+import gov.iti.jets.dto.AnnouncementDto;
 import gov.iti.jets.dto.StatisticsDto;
 import gov.iti.jets.enums.Gender;
 import gov.iti.jets.interfaces.admin.AdminServiceInt;
+import gov.iti.jets.interfaces.admin.AnnouncementServiceInt;
 import gov.iti.jets.rmiservices.AdminServiceGetter;
+import gov.iti.jets.rmiservices.AnnouncementServiceGetter;
 import gov.iti.jets.ui.helpers.ServerStageCoordinator;
 import gov.iti.jets.ui.helpers.AdminSession;
 
@@ -23,6 +27,7 @@ import javafx.scene.paint.Color;
 import javafx.util.StringConverter;
 
 import java.net.URL;
+import java.time.LocalDateTime;
 import java.util.ResourceBundle;
 
 public class DashboardController implements Initializable {
@@ -52,6 +57,8 @@ public class DashboardController implements Initializable {
     private Circle serverStatusCircle;
     @FXML
     private Label serverStatusLabel;
+    @FXML
+    private Button announceBtn;
     private boolean isServerRunning = true;
 
     @Override
@@ -166,18 +173,38 @@ public class DashboardController implements Initializable {
             alert.showAndWait();
             return;
         }
+        AnnouncementDto announcementDto = new AnnouncementDto();
+        announcementDto.setSentAt(LocalDateTime.now());
+        announcementDto.setContent(content);
+        announcementDto.setTitle(title);
+        announcementDto.setAdminId(AdminSession.getInstance().getUserId());
+        announceBtn.setDisable(true);
+        Task<Void> announcementTask = new Task<Void>() {
+            @Override
+            protected Void call() throws Exception {
+                AnnouncementServiceInt announcementService = AnnouncementServiceGetter.getAnnouncementService();
+                announcementService.sendAnnounccement(announcementDto);
+                return null;
+            }
+        };
+        announcementTask.setOnSucceeded(e -> {
+            announcementTitleField.clear();
+            announcementContentArea.clear();
+            announceBtn.setDisable(false);
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Broadcast Sent");
+            alert.setHeaderText(null);
+            alert.setContentText("Announcement has been sent to all users.");
+            alert.show();
+        });
+        announcementTask.setOnFailed(e->{
+            System.err.println(announcementTask.getException());
+            announceBtn.setDisable(false);
+            showErrorPopup("Failure","Failed to send the announcement. check you connection");
+        });
 
-        // Implement actual broadcast logic here
         System.out.println("Broadcasting: " + title);
-
-        announcementTitleField.clear();
-        announcementContentArea.clear();
-
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Broadcast Sent");
-        alert.setHeaderText(null);
-        alert.setContentText("Announcement has been sent to all users.");
-        alert.show();
+        new Thread(announcementTask).start();
     }
 
     @FXML

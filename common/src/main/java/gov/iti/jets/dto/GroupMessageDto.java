@@ -5,10 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class GroupMessageDto extends BaseMessageDto{
-
     private Long groupChatId;
     private List<String> receiverPhone = new ArrayList<>();
-
     public GroupMessageDto(){
     }
 

@@ -4,6 +4,7 @@ module admin {
     requires java.rmi;
     requires gov.iti.jets.common;
     requires javafx.base;
+    requires jdk.jdi;
     opens gov.iti.jets to javafx.fxml;
     opens gov.iti.jets.ui.controllers to javafx.fxml;
 

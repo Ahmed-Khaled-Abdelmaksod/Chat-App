@@ -1,6 +1,7 @@
 package gov.iti.jets.rmiservices;
 
 import gov.iti.jets.dao.*;
+import gov.iti.jets.dto.AttachmentDto;
 import gov.iti.jets.dto.GroupMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
 import gov.iti.jets.entity.ContactMessage;

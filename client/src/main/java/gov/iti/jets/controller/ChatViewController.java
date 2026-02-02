@@ -1,11 +1,15 @@
 package gov.iti.jets.controller;
 
 import gov.iti.jets.callbacks.ClientConnectionImpl;
+import gov.iti.jets.commonutil.FileUtil;
+import gov.iti.jets.dto.AttachmentDto;
 import gov.iti.jets.dto.BaseMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
 import gov.iti.jets.dto.GroupMessageDto;
 import gov.iti.jets.enums.UserStatus;
 import gov.iti.jets.rmiservices.ConversationServiceGetter;
+import gov.iti.jets.util.AlertUtils;
+import gov.iti.jets.util.ImageUtils;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
@@ -20,11 +24,13 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 import java.io.File;
+import java.io.IOException;
 import java.net.URL;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.ResourceBundle;
+
 
 /**
  * Controller for the Chat Conversation View.
@@ -58,6 +64,9 @@ public class ChatViewController implements Initializable {
     @FXML
     private VBox emptyState;
 
+    @FXML
+    private ImageView logoImage;
+
     // Input Area
     @FXML
     private VBox inputArea;
@@ -69,6 +78,7 @@ public class ChatViewController implements Initializable {
     private Button btnEmoji;
     @FXML
     private Button btnSend;
+
 
     // Context menu for more options
     private ContextMenu moreOptionsMenu;
@@ -90,6 +100,17 @@ public class ChatViewController implements Initializable {
         } catch (Exception e) {
             e.printStackTrace();
         }
+
+
+        // load logo
+        try {
+            byte[] imageBytes = FileUtil.loadFile("C:\\Users\\arama\\OneDrive\\Desktop\\Chat-App\\client\\src\\main\\resources\\images\\logo1.png");
+            if(imageBytes != null) {
+                Image image = ImageUtils.bytesToImage(imageBytes);
+                logoImage.setImage(image);
+            }
+        } catch (IOException e) {
+        }
     }
 
     private void onIncomingMessage(BaseMessageDto msg) {
@@ -107,7 +128,29 @@ public class ChatViewController implements Initializable {
                     if (senderName == null)
                         senderName = msg.getSenderPhone();
                 }
-                addMessageBubble(msg.getContent(), false, timestamp, senderName);
+                if(
+                        msg.getAttachmentDto() != null &&
+                        msg.getAttachmentDto().getBytesArr()!=null &&
+                        msg.getAttachmentDto().getBytesArr().length > 0
+                ){
+                    AttachmentDto attachment = msg.getAttachmentDto();
+
+                    try {
+                        String url = FileUtil.saveFile(
+                                attachment.getBytesArr(),
+                                msg.getSenderId() + "\\Attachments",
+                                attachment.getFileName()
+                        );
+
+                        addAttachmentBubble( new File(url) , url, attachment.getBytesArr(), false, timestamp, attachment.getFileName());
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                        System.out.println("IOException in onIncomingMessage");
+                    }
+                }
+                else {
+                    addMessageBubble(msg.getContent(), false, timestamp, senderName);
+                }
             }
         }
     }
@@ -256,17 +299,171 @@ public class ChatViewController implements Initializable {
         fileChooser.getExtensionFilters().addAll(
                 new FileChooser.ExtensionFilter("All Files", "*.*"),
                 new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.gif"),
-                new FileChooser.ExtensionFilter("Documents", "*.pdf", "*.doc", "*.docx", "*.txt"));
+                new FileChooser.ExtensionFilter("Documents", "*.pdf", "*.doc", "*.docx", "*.txt")
+        );
 
         Stage stage = (Stage) btnAttach.getScene().getWindow();
-        File file = fileChooser.showOpenDialog(stage);
+        File selectedFile = fileChooser.showOpenDialog(stage);
 
-        if (file != null) {
-            System.out.println("File selected: " + file.getName());
-            // TODO: Handle file upload
-            addMessageBubble("📎 " + file.getName(), true,
-                    LocalDateTime.now().format(DateTimeFormatter.ofPattern("h:mm a")));
+        if (selectedFile == null) return;
+
+        try {
+            // Read bytes
+            byte[] fileBytes = gov.iti.jets.commonutil.FileUtil.fileToBytes(selectedFile);
+            if (fileBytes == null) {
+                AlertUtils.showError("File error", "Failed to read file.");
+                return;
+            }
+
+            // Save locally to attachments folder
+            String savedPath = gov.iti.jets.commonutil.FileUtil.saveFile(
+                    fileBytes, "attachments", selectedFile.getName()
+            );
+
+            // Build attachment DTO (you already do this)
+            AttachmentDto attachmentDto = new AttachmentDto(
+                    currentUserId,
+                    selectedFile.getName(),
+                    "file/" + selectedFile.getName().substring(
+                            Math.max(0, selectedFile.getName().lastIndexOf('.') + 1)
+                    ),
+                    fileBytes
+            );
+
+            // Create message DTO and send to server (optimistic UI)
+            if(isGroupChat){
+                try {
+                    GroupMessageDto msgDto = new GroupMessageDto();
+                    msgDto.setGroupChatId(currentChatId);
+                    msgDto.setSenderId(currentUserId);
+                    msgDto.setAttachmentDto(attachmentDto);
+                    msgDto.setSenderPhone(gov.iti.jets.model.UserSession.getInstance().getPhoneNumber());
+                    msgDto.setSentAt(java.time.LocalDateTime.now());
+
+                    ConversationServiceGetter.getConversationService().sendGroupMessage(msgDto);
+                    System.out.println("Message with attachment sent to " + receiverPhone);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    // Optionally mark the bubble as failed (future improvement)
+                }
+            }else {
+                try {
+                    PrivateMessageDto msgDto = new PrivateMessageDto();
+                    msgDto.setChatId(currentChatId);
+                    msgDto.setSenderId(currentUserId);
+                    msgDto.setReciverPhone(receiverPhone);
+                    msgDto.setAttachmentDto(attachmentDto);
+                    msgDto.setSenderPhone(gov.iti.jets.model.UserSession.getInstance().getPhoneNumber());
+                    msgDto.setSentAt(java.time.LocalDateTime.now());
+
+                    ConversationServiceGetter.getConversationService().sendPrivateMessage(msgDto);
+                    System.out.println("Message with attachment sent to " + receiverPhone);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    // Optionally mark the bubble as failed (future improvement)
+                }
+            }
+
+
+            // Add preview bubble to chat (outgoing)
+            String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("h:mm a"));
+            addAttachmentBubble(selectedFile, savedPath, fileBytes, true, timestamp, selectedFile.getName());
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            AlertUtils.showError("File Error", "Error while attaching file.");
         }
+    }
+
+
+    private void addAttachmentBubble(File selectedFile, String savedPath, byte[] fileBytes, boolean isOutgoing, String timestamp, String fileName) {
+        HBox bubbleContainer = new HBox();
+        bubbleContainer.setAlignment(isOutgoing ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
+
+        VBox bubble = new VBox(6);
+        bubble.getStyleClass().add(isOutgoing ? "chat-bubble-outgoing" : "chat-bubble-incoming");
+        bubble.setMaxWidth(400);
+
+        // Decide if image or not by simple extension check
+        String nameLower = selectedFile.getName().toLowerCase();
+        boolean isImage = nameLower.endsWith(".png") || nameLower.endsWith(".jpg")
+                || nameLower.endsWith(".jpeg") || nameLower.endsWith(".gif")
+                || nameLower.endsWith(".bmp") || nameLower.endsWith(".webp");
+
+        if (isImage) {
+            // Image preview (scale down to fit)
+            try {
+                Image img = new Image(savedPath == null ? selectedFile.toURI().toString() : new File(savedPath).toURI().toString(),
+                        240, 0, true, true);
+                ImageView iv = new ImageView(img);
+                iv.setPreserveRatio(true);
+                iv.setFitWidth(240);
+                iv.setSmooth(true);
+                iv.setCache(true);
+
+                // Clicking image opens the file
+                iv.setOnMouseClicked(ev -> {
+                    if (savedPath != null) {
+                        try {
+                            FileUtil.loadFile(savedPath);
+                        } catch (IOException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                });
+
+                bubble.getChildren().add(iv);
+            } catch (Exception ex) {
+                // fallback to filename if image loading fails
+                Hyperlink link = new Hyperlink("📎 " + selectedFile.getName());
+                link.setOnAction(ev -> {
+                    if (savedPath != null) {
+                        try {
+                            FileUtil.loadFile(savedPath);
+                        } catch (IOException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                });
+                bubble.getChildren().add(link);
+            }
+        } else {
+            // Non-image — show icon + clickable link + size (optional)
+            HBox fileRow = new HBox(8);
+            fileRow.setAlignment(Pos.CENTER_LEFT);
+
+            Label clipIcon = new Label("📎");
+            clipIcon.setStyle("-fx-font-size: 16px;");
+
+            Hyperlink link = new Hyperlink(fileName);
+            link.setOnAction(ev -> {
+                if (savedPath != null) {
+                    try {
+                        FileUtil.loadFile(savedPath);
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+                }
+            });
+
+            long sizeKb = fileBytes == null ? -1 : (fileBytes.length / 1024);
+            Label sizeLabel = new Label(sizeKb >= 0 ? (sizeKb + " KB") : "");
+            sizeLabel.getStyleClass().add("message-attach-size");
+
+            fileRow.getChildren().addAll(clipIcon, link, sizeLabel);
+            bubble.getChildren().add(fileRow);
+        }
+
+        // Timestamp
+        Label timeLabel = new Label(timestamp);
+        timeLabel.getStyleClass().add("message-timestamp");
+        if (isOutgoing) timeLabel.getStyleClass().add("message-timestamp-outgoing");
+        bubble.getChildren().add(timeLabel);
+
+        bubbleContainer.getChildren().add(bubble);
+        messageContainer.getChildren().add(bubbleContainer);
+
+        scrollToBottom();
     }
 
     @FXML
@@ -374,16 +571,39 @@ public class ChatViewController implements Initializable {
                 }
 
                 String timestamp = formatTimestamp(msg.getSentAt());
-                String senderName = null;
+                if(
+                        msg.getAttachmentDto() == null ||
+                        msg.getAttachmentDto().getBytesArr() == null ||
+                        msg.getAttachmentDto().getBytesArr().length == 0
+                ) {
+//                    addMessageBubble(msg.getContent(), isOutgoing, timestamp);
+                    String senderName = null;
 
-                if (isGroup && !isOutgoing) {
-                    senderName = msg.getSenderName();
-                    if (senderName == null) {
-                        senderName = msg.getSenderPhone();
+                    if (isGroup && !isOutgoing) {
+                        senderName = msg.getSenderName();
+                        if (senderName == null) {
+                            senderName = msg.getSenderPhone();
+                        }
                     }
+                    addMessageBubble(msg.getContent(), isOutgoing, timestamp, senderName);
                 }
+                else {
+                    AttachmentDto attachment = msg.getAttachmentDto();
 
-                addMessageBubble(msg.getContent(), isOutgoing, timestamp, senderName);
+                    try {
+                        String url = FileUtil.saveFile(
+                                attachment.getBytesArr(),
+                                msg.getSenderId() + "\\Attachments",
+                                attachment.getFileName()
+                                );
+
+                        addAttachmentBubble( new File(url) , url, attachment.getBytesArr(), isOutgoing, timestamp, attachment.getFileName());
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                        System.out.println("IOException in loadChat");
+                    }
+
+                }
             }
         }
     }
@@ -420,10 +640,38 @@ public class ChatViewController implements Initializable {
                 if (imageFile.exists()) {
                     Image img = new Image(imageFile.toURI().toString());
                     contactAvatarImage.setImage(img);
-                    contactAvatarImage.setVisible(true);
+
+                    // Disable preserve ratio to fill the circular area
+                    contactAvatarImage.setPreserveRatio(false);
+
+                    // Get the circle diameter from the userAvatar circle
+                    double diameter = contactAvatar.getRadius() * 2.0;
+                    contactAvatarImage.setFitWidth(diameter);
+                    contactAvatarImage.setFitHeight(diameter);
+
+                    // Center the image viewport to show the center of the image
+                    double imageWidth = img.getWidth();
+                    double imageHeight = img.getHeight();
+
+                    if (imageWidth > 0 && imageHeight > 0) {
+                        double aspectRatio = imageWidth / imageHeight;
+                        double targetRatio = 1.0; // Square target
+
+                        if (aspectRatio > targetRatio) {
+                            // Image is wider - crop sides to center the content
+                            double viewportWidth = imageHeight;
+                            double xOffset = (imageWidth - viewportWidth) / 2.0;
+                            contactAvatarImage.setViewport(new javafx.geometry.Rectangle2D(xOffset, 0, viewportWidth, imageHeight));
+                        } else if (aspectRatio < targetRatio) {
+                            // Image is taller - crop top/bottom to center the content
+                            double viewportHeight = imageWidth;
+                            double yOffset = (imageHeight - viewportHeight) / 2.0;
+                            contactAvatarImage.setViewport(new javafx.geometry.Rectangle2D(0, yOffset, imageWidth, viewportHeight));
+                        }
                     return;
                 }
-            } catch (Exception e) {
+            }
+            }catch (Exception e) {
                 // Fallback to color circle
             }
         }

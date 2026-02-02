@@ -5,6 +5,8 @@
 <?import javafx.scene.text.*?>
 <?import javafx.geometry.Insets?>
 
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.shape.Rectangle?>
 <StackPane xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="gov.iti.jets.controller.AuthController"
            styleClass="auth-background"
@@ -21,9 +23,15 @@
 
         <!-- Logo & Welcome -->
         <VBox alignment="CENTER" spacing="8">
-            <Label text="JConnect" styleClass="app-logo"/>
+<!--            <Label text="JConnect" styleClass="app-logo"/>-->
+            <ImageView fx:id="logoImage" fitWidth="90" fitHeight="150"
+                       preserveRatio="true">
+                <clip>
+                    <Rectangle height="150" width="90"/>
+                </clip>
+            </ImageView>
             <Label text="Welcome Back!" styleClass="auth-title"/>
-            <Label text="We're excited to see you again!" styleClass="auth-subtitle"/>
+            <Label text="Miles apart, one connection!" styleClass="auth-subtitle"/>
         </VBox>
 
         <!-- Spacer -->
