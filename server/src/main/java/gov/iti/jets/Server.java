@@ -2,6 +2,7 @@ package gov.iti.jets;
 
 import gov.iti.jets.exceptions.ServerStopException;
 import gov.iti.jets.interfaces.ConversationService;
+import gov.iti.jets.interfaces.InvitationService;
 import gov.iti.jets.interfaces.admin.AdminAuthServiceInt;
 import gov.iti.jets.rmiservices.*;
 
@@ -31,6 +32,7 @@ public class Server {
     private UserServiceImp userService;
     private ConversationService conversationService;
     private AdminAuthServiceInt adminAuthService;;
+    private InvitationService invitationService;
     static {
         Server server1;
         try {
@@ -51,6 +53,7 @@ public class Server {
         userService = UserServiceImp.getInstance();
         conversationService = new ConversationServiceImpl();
         adminAuthService = new AdminAuthServiceImpl();
+        invitationService =  new InvitationServiceImpl();
     }
 
     public void startServer() throws ServerStartException{
@@ -96,6 +99,8 @@ public class Server {
             registry.rebind("ContactService",contactService);
             registry.rebind("ConversationService",conversationService);
             registry.rebind("UserService",userService);
+            registry.rebind("InvitationService",invitationService);
+
             System.out.println("Server is up and services are re-exported.");
         } catch (RemoteException e) {
             throw new ServerStartException("Failed to re-bind services: " + e.getMessage());
