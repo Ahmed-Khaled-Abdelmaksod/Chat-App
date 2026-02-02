@@ -1,5 +1,9 @@
 package gov.iti.jets.controller.dialog;
 
+import gov.iti.jets.dto.AnnouncementDto;
+import gov.iti.jets.interfaces.ChatServiceInt;
+import gov.iti.jets.rmiservices.ServiceFactory;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
@@ -17,6 +21,9 @@ import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
 import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.net.URL;
+import java.rmi.NotBoundException;
+import java.rmi.RemoteException;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -52,25 +59,40 @@ public class NotificationsDialogController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         loadMockData();
+        loadAnnouncementsData();
         renderNotifications();
     }
+    private void loadAnnouncementsData() {
 
+        Task<List<AnnouncementDto>> announcementTask = new Task<List<AnnouncementDto>>() {
+            @Override
+            protected List<AnnouncementDto> call() throws Exception {
+                ChatServiceInt chatService = ServiceFactory.getInstance().getChatService();
+                return chatService.getAllAnnouncement();
+            }
+        };
+        announcementTask.setOnSucceeded(e->{
+            announcementTask.getValue().forEach(announcementDto -> {
+                announcements.add((new Announcement(announcementDto.getTitle(),announcementDto.getContent(),
+                        announcementDto.getSentAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")))));
+            });
+            renderAnnouncments();
+        });
+        announcementTask.setOnFailed(e-> {
+            System.err.println(announcementTask.getException().getMessage());
+        });
+        new Thread(announcementTask).start();
+    }
     private void loadMockData() {
         // Mock friend requests
         friendRequests.add(new FriendRequest("Ahmed Mohamed", "01012345678", "#5865F2", "2 hours ago"));
         friendRequests.add(new FriendRequest("Sara Hassan", "01098765432", "#E74C3C", "Yesterday"));
         friendRequests.add(new FriendRequest("Omar Khaled", "01155556666", "#9B59B6", "2 days ago"));
 
-        // Mock announcements
-        announcements.add(new Announcement("Welcome to JConnect!",
-                "We're excited to have you here. Start connecting with friends and family!", "Today"));
-        announcements.add(new Announcement("New Feature: Group Chats",
-                "You can now create group chats with up to 200 members. Try it out!", "Jan 20"));
     }
 
     private void renderNotifications() {
         friendRequestsList.getChildren().clear();
-        announcementsList.getChildren().clear();
 
         // Render friend requests
         for (FriendRequest request : friendRequests) {
@@ -78,24 +100,25 @@ public class NotificationsDialogController implements Initializable {
         }
         friendRequestsCount.setText("(" + friendRequests.size() + ")");
 
-        // Render announcements
-        for (Announcement announcement : announcements) {
-            announcementsList.getChildren().add(createAnnouncementCard(announcement));
-        }
-        announcementsCount.setText("(" + announcements.size() + ")");
 
         // Show/hide sections
         friendRequestsSection.setVisible(!friendRequests.isEmpty());
         friendRequestsSection.setManaged(!friendRequests.isEmpty());
-        announcementsSection.setVisible(!announcements.isEmpty());
-        announcementsSection.setManaged(!announcements.isEmpty());
 
         // Show empty state if nothing
         boolean hasNotifications = !friendRequests.isEmpty() || !announcements.isEmpty();
         emptyState.setVisible(!hasNotifications);
         emptyState.setManaged(!hasNotifications);
     }
-
+    private void renderAnnouncments() {
+        announcementsList.getChildren().clear();
+        for (Announcement announcement : announcements) {
+            announcementsList.getChildren().add(createAnnouncementCard(announcement));
+        }
+        announcementsCount.setText("(" + announcements.size() + ")");
+        announcementsSection.setVisible(!announcements.isEmpty());
+        announcementsSection.setManaged(!announcements.isEmpty());
+    }
     private HBox createFriendRequestCard(FriendRequest request) {
         // Avatar
         Circle avatar = new Circle(24);

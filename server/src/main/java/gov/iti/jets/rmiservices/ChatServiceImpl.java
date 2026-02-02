@@ -1,6 +1,7 @@
 package gov.iti.jets.rmiservices;
 
 import gov.iti.jets.dao.*;
+import gov.iti.jets.dto.AnnouncementDto;
 import gov.iti.jets.dto.ChatDto;
 import gov.iti.jets.entity.ContactChat;
 import gov.iti.jets.entity.ContactMessage;
@@ -9,6 +10,7 @@ import gov.iti.jets.entity.GroupParticipant;
 import gov.iti.jets.entity.User;
 import gov.iti.jets.interfaces.ChatServiceInt;
 import gov.iti.jets.enums.UserStatus;
+import gov.iti.jets.mapper.AnnouncmentMapper;
 import gov.iti.jets.mapper.ContactMessageMapper;
 import gov.iti.jets.service.ContactMessageService;
 import gov.iti.jets.dto.PrivateMessageDto;
@@ -261,5 +263,14 @@ public class ChatServiceImpl extends UnicastRemoteObject implements ChatServiceI
             throw new RemoteException("Error fetching group messages", e);
         }
         return messageDtos;
+    }
+
+    @Override
+    public List<AnnouncementDto> getAllAnnouncement() throws RemoteException {
+        List<AnnouncementDto> announcementDtos = new ArrayList<>();
+        AnnouncementDao announcementDao = AnnouncementDaoImpl.getInstance();
+        announcementDao.findAll().forEach(announcement ->
+                announcementDtos.add(AnnouncmentMapper.toDto(announcement)));
+        return announcementDtos;
     }
 }

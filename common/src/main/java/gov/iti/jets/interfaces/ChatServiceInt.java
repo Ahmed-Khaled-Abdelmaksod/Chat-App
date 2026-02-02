@@ -1,5 +1,6 @@
 package gov.iti.jets.interfaces;
 
+import gov.iti.jets.dto.AnnouncementDto;
 import gov.iti.jets.dto.ChatDto;
 import gov.iti.jets.dto.PrivateMessageDto;
 import gov.iti.jets.dto.GroupMessageDto;
@@ -15,4 +16,5 @@ public interface ChatServiceInt extends Remote {
     ChatDto getOrCreateChat(long userId, long contactId) throws RemoteException;
 
     List<GroupMessageDto> getGroupMessages(long groupId) throws RemoteException;
+    List<AnnouncementDto> getAllAnnouncement() throws RemoteException;
 }
