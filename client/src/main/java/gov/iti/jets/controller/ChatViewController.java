@@ -9,6 +9,7 @@ import gov.iti.jets.dto.GroupMessageDto;
 import gov.iti.jets.enums.UserStatus;
 import gov.iti.jets.rmiservices.ConversationServiceGetter;
 import gov.iti.jets.util.AlertUtils;
+import gov.iti.jets.util.ImageUtils;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
@@ -63,6 +64,9 @@ public class ChatViewController implements Initializable {
     @FXML
     private VBox emptyState;
 
+    @FXML
+    private ImageView logoImage;
+
     // Input Area
     @FXML
     private VBox inputArea;
@@ -74,6 +78,7 @@ public class ChatViewController implements Initializable {
     private Button btnEmoji;
     @FXML
     private Button btnSend;
+
 
     // Context menu for more options
     private ContextMenu moreOptionsMenu;
@@ -94,6 +99,17 @@ public class ChatViewController implements Initializable {
             ClientConnectionImpl.getInstance().addMessageListener(this::onIncomingMessage);
         } catch (Exception e) {
             e.printStackTrace();
+        }
+
+
+        // load logo
+        try {
+            byte[] imageBytes = FileUtil.loadFile("C:\\Users\\arama\\OneDrive\\Desktop\\Chat-App\\client\\src\\main\\resources\\images\\logo1.png");
+            if(imageBytes != null) {
+                Image image = ImageUtils.bytesToImage(imageBytes);
+                logoImage.setImage(image);
+            }
+        } catch (IOException e) {
         }
     }
 

@@ -15,45 +15,52 @@
     <!-- Registration Card -->
     <VBox fx:id="registerCard" styleClass="auth-card-wide" 
           alignment="CENTER" spacing="20"
-          maxWidth="650" maxHeight="700">
+          maxWidth="650" maxHeight="730">
         
         <padding>
             <Insets top="32" right="48" bottom="32" left="48"/>
         </padding>
 
         <!-- Header -->
-        <VBox alignment="CENTER" spacing="4">
-            <Label text="JConnect" styleClass="app-logo"/>
-            <Label text="Create Your Account" styleClass="auth-title"/>
-            <Label text="Join the conversation today!" styleClass="auth-subtitle"/>
-        </VBox>
-
-        <!-- Profile Picture Upload -->
-        <VBox alignment="CENTER" spacing="8">
-            <StackPane fx:id="profilePicturePane" styleClass="profile-picture"
-                       onMouseClicked="#handleProfilePictureUpload">
-                <ImageView fx:id="profileImageView" 
-                           fitWidth="110" fitHeight="110"
-                           preserveRatio="true">
-                    <clip>
-                        <Circle radius="55" centerX="55" centerY="55"/>
-                    </clip>
-                </ImageView>
-                <VBox alignment="CENTER" fx:id="profilePlaceholder">
-                    <Label text="📷" styleClass="camera-icon"/>
-                </VBox>
-            </StackPane>
-            <Label text="Click to upload photo" styleClass="upload-hint"/>
+        <VBox alignment="CENTER" spacing="0">
+<!--            <Label text="JConnect" styleClass="app-logo"/>-->
+            <ImageView fx:id="logoImage" fitWidth="90" fitHeight="150"
+                       preserveRatio="true">
+                <clip>
+                    <Rectangle height="150" width="90"/>
+                </clip>
+            </ImageView>
+            <Label text="Miles apart, one connection!" styleClass="auth-subtitle"/>
         </VBox>
 
         <!-- Form Content in ScrollPane -->
         <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
                     hbarPolicy="NEVER" vbarPolicy="AS_NEEDED">
+
+
             <VBox spacing="16" fillWidth="true">
                 <padding>
                     <Insets top="8" right="8" bottom="8" left="8"/>
                 </padding>
-                
+
+                <!-- Profile Picture Upload -->
+                <VBox alignment="CENTER" spacing="8">
+                    <StackPane fx:id="profilePicturePane" styleClass="profile-picture"
+                               onMouseClicked="#handleProfilePictureUpload">
+                        <ImageView fx:id="profileImageView"
+                                   fitWidth="110" fitHeight="110"
+                                   preserveRatio="true">
+                            <clip>
+                                <Circle radius="55" centerX="55" centerY="55"/>
+                            </clip>
+                        </ImageView>
+                        <VBox alignment="CENTER" fx:id="profilePlaceholder">
+                            <Label text="📷" styleClass="camera-icon"/>
+                        </VBox>
+                    </StackPane>
+                    <Label text="Click to upload photo" styleClass="upload-hint"/>
+                </VBox>
+
                 <!-- Row 1: Phone Number (Full Width) -->
                 <VBox spacing="6">
                     <Label text="PHONE NUMBER *" styleClass="field-label"/>
