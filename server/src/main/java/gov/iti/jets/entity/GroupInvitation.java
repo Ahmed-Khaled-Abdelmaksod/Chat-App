@@ -1,5 +1,7 @@
 package gov.iti.jets.entity;
 
+import gov.iti.jets.enums.InvitationStatus;
+
 import java.sql.Timestamp;
 
 public class GroupInvitation {
