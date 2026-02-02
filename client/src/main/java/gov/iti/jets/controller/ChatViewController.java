@@ -25,6 +25,7 @@ import javafx.stage.Stage;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URL;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -102,12 +103,17 @@ public class ChatViewController implements Initializable {
         }
 
 
-        // load logo
+        //         load logo
         try {
-            byte[] imageBytes = FileUtil.loadFile("C:\\Users\\arama\\OneDrive\\Desktop\\Chat-App\\client\\src\\main\\resources\\images\\logo1.png");
+            byte[] imageBytes = null;
+            try (InputStream inputStream = getClass().getResourceAsStream("/images/logo1.png")) {
+                if(inputStream != null){
+                    imageBytes = inputStream.readAllBytes();
+                }
+            }
             if(imageBytes != null) {
                 Image image = ImageUtils.bytesToImage(imageBytes);
-                logoImage.setImage(image);
+                if (image != null) logoImage.setImage(image);
             }
         } catch (IOException e) {
         }
