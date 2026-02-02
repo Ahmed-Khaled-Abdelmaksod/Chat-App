@@ -9,7 +9,15 @@ public abstract class BaseMessageDto implements Serializable {
     protected String content;
     protected LocalDateTime sentAt;
     protected String senderName;
+    AttachmentDto attachmentDto ;
 
+
+    public void setAttachmentDto(AttachmentDto attachmentDto){
+        this.attachmentDto = attachmentDto;
+    }
+    public AttachmentDto getAttachmentDto(){
+        return attachmentDto;
+    }
     public BaseMessageDto() {
         senderId = -1L;
         senderPhone = "";

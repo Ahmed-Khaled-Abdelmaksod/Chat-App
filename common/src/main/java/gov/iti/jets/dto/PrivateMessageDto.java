@@ -4,6 +4,11 @@ public class PrivateMessageDto extends BaseMessageDto {
     private Long messageId;
     private Long chatId;
     private String reciverPhone;
+    public PrivateMessageDto(){
+
+    }
+
+
 
     public Long getMessageId() {
         return messageId;

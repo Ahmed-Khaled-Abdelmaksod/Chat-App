@@ -1,5 +1,6 @@
 package gov.iti.jets.controller;
 
+import gov.iti.jets.commonutil.FileUtil;
 import gov.iti.jets.dto.BaseMessageDto;
 import gov.iti.jets.dto.ChatDto;
 
@@ -8,6 +9,7 @@ import gov.iti.jets.model.UserSession;
 import gov.iti.jets.rmiservices.ConversationServiceGetter;
 import gov.iti.jets.rmiservices.ServiceFactory;
 import gov.iti.jets.controller.cell.ChatListCell;
+import gov.iti.jets.util.ImageUtils;
 import gov.iti.jets.util.StageCoordinator;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -15,6 +17,7 @@ import javafx.fxml.Initializable;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -83,6 +86,7 @@ public class MainDashboardController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         activeNavItem = navChats;
+        updateProfilePicture();
         initializeStatusMenu();
         initializeChatList();
         setupSearchListener();
@@ -112,6 +116,59 @@ public class MainDashboardController implements Initializable {
                     .filter(c -> c.getChatId().equals(pendingChat.getChatId()))
                     .findFirst()
                     .ifPresent(c -> chatListView.getSelectionModel().select(c));
+        }
+    }
+
+    /**
+     * Updates the user's profile picture in the navigation rail avatar.
+     * Handles proper centering and cropping to fit the circular avatar.
+     */
+    public void updateProfilePicture() {
+        UserSession userSession = UserSession.getInstance();
+        try {
+            String url = userSession.getProfilePictureUrl();
+            if (url != null && !url.isBlank()) {
+                byte[] imageBytes = FileUtil.loadProfilePicture(url);
+                Image image = ImageUtils.bytesToImage(imageBytes);
+
+                if (image != null) {
+                    // Set the image to the ImageView
+                    userAvatarImage.setImage(image);
+
+                    // Disable preserve ratio to fill the circular area
+                    userAvatarImage.setPreserveRatio(false);
+
+                    // Get the circle diameter from the userAvatar circle
+                    double diameter = userAvatar.getRadius() * 2.0;
+                    userAvatarImage.setFitWidth(diameter);
+                    userAvatarImage.setFitHeight(diameter);
+
+                    // Center the image viewport to show the center of the image
+                    double imageWidth = image.getWidth();
+                    double imageHeight = image.getHeight();
+
+                    if (imageWidth > 0 && imageHeight > 0) {
+                        double aspectRatio = imageWidth / imageHeight;
+                        double targetRatio = 1.0; // Square target
+
+                        if (aspectRatio > targetRatio) {
+                            // Image is wider - crop sides to center the content
+                            double viewportWidth = imageHeight;
+                            double xOffset = (imageWidth - viewportWidth) / 2.0;
+                            userAvatarImage.setViewport(new javafx.geometry.Rectangle2D(xOffset, 0, viewportWidth, imageHeight));
+                        } else if (aspectRatio < targetRatio) {
+                            // Image is taller - crop top/bottom to center the content
+                            double viewportHeight = imageWidth;
+                            double yOffset = (imageHeight - viewportHeight) / 2.0;
+                            userAvatarImage.setViewport(new javafx.geometry.Rectangle2D(0, yOffset, imageWidth, viewportHeight));
+                        }
+                        // If aspectRatio == targetRatio, no viewport adjustment needed
+                    }
+                }
+            }
+        } catch (Exception e) {
+            // Silently fail and keep default avatar
+            e.printStackTrace();
         }
     }
 
@@ -219,6 +276,7 @@ public class MainDashboardController implements Initializable {
     @FXML
     private void showMyProfile() {
         openDialog("/views/dialogs/MyProfileDialog.fxml", "My Profile");
+        updateProfilePicture();
     }
 
     private void setStatus(String status) {

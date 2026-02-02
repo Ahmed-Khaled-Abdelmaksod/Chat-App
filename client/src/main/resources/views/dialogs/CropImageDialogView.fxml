@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="gov.iti.jets.controller.dialog.CropImageDialogController"
+            prefWidth="720" prefHeight="520"
+            style="-fx-background-color: #2B2D31;">
+
+    <!-- CENTER: Image + crop overlay -->
+    <center>
+        <StackPane fx:id="imagePane"
+                   style="-fx-background-color: #1E1F22; -fx-padding: 15;">
+            <ImageView fx:id="imageView"
+                       preserveRatio="true"
+                       fitWidth="650"/>
+        </StackPane>
+    </center>
+
+    <!-- BOTTOM: Preview + Buttons -->
+    <bottom>
+        <HBox spacing="15"
+              alignment="CENTER_RIGHT"
+              style="-fx-padding: 10; -fx-background-color: #2B2D31;">
+
+            <VBox spacing="5" alignment="CENTER">
+                <Label text="Preview"
+                       style="-fx-text-fill: white;"/>
+                <ImageView fx:id="previewImage"
+                           fitWidth="120"
+                           fitHeight="120"
+                           preserveRatio="true"/>
+            </VBox>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <Button text="Cancel"
+                    onAction="#handleCancel"/>
+            <Button text="Crop and Use"
+                    onAction="#handleCrop"
+                    style="-fx-background-color: #5865F2; -fx-text-fill: white;"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>

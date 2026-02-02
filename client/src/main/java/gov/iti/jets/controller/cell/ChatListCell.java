@@ -127,7 +127,9 @@ public class ChatListCell extends ListCell<ChatDto> {
             }
 
             // Set avatar color (Deterministic generation based on name)
-            String color = "#" + Integer.toHexString(item.getName().hashCode()).substring(0, 6);
+            String color = "#" + Integer.toHexString(item.getName().hashCode());
+
+            if(color.length() > 7) color = color.substring(0, 7);
             // Ensure it's a valid hex color, fallback if short
             if (color.length() < 7)
                 color = "#5865F2";

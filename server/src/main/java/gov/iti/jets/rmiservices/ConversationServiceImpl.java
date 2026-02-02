@@ -1,6 +1,7 @@
 package gov.iti.jets.rmiservices;
 
 import gov.iti.jets.dao.*;
+import gov.iti.jets.dto.AttachmentDto;
 import gov.iti.jets.dto.GroupMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
 import gov.iti.jets.entity.ContactMessage;
@@ -63,7 +64,13 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
         Long senderId = groupMessageDto.getSenderId();
         System.out.println("sender id" + senderId);
 
-
+        // Fetch sender info to populate name for receivers
+        Optional<User> senderOpt = userDao.findById(senderId);
+        if (senderOpt.isPresent()) {
+            User sender = senderOpt.get();
+            groupMessageDto.setSenderName(sender.getFirstName() + " " + sender.getLastName());
+            groupMessageDto.setSenderPhone(sender.getPhoneNumber()); // Ensure phone is set too
+        }
 
         for(GroupParticipant groupParticipant: groupParticipants) {
             //Solve N+1 Query problem and optimize it
@@ -89,10 +96,6 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
                 System.err.println("Error in database in saving a group message method");
             }
         }
-
-
-
-
 
     @Override
     public void ping() throws RemoteException {

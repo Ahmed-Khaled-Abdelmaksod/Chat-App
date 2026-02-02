@@ -1,11 +1,19 @@
 package gov.iti.jets.mapper;
 
+import gov.iti.jets.commonutil.FileUtil;
+import gov.iti.jets.dao.AttachmentDaoImpl;
+import gov.iti.jets.dto.AttachmentDto;
 import gov.iti.jets.dto.GroupMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
+import gov.iti.jets.entity.Attachment;
 import gov.iti.jets.entity.ContactMessage;
 import gov.iti.jets.entity.GroupMessage;
+import gov.iti.jets.service.AttachmentService;
 
+import java.io.IOException;
+import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.util.Optional;
 
 public class ContactMessageMapper {
 
@@ -29,9 +37,15 @@ public class ContactMessageMapper {
             entity.setSentAt(new Timestamp(System.currentTimeMillis()));
         }
 
-        // attachmentId handling (if your DTO later includes it)
-        //TODO
-        entity.setAttachmentId(null);
+        AttachmentDto attachmentDto = dto.getAttachmentDto();
+
+        if(attachmentDto != null &&
+                attachmentDto.getBytesArr() != null &&
+                attachmentDto.getBytesArr().length > 0) {
+            Optional<Attachment> attachment = AttachmentService.getInstance().save(attachmentDto);
+            attachment.ifPresent(value -> entity.setAttachmentId(value.getId()));
+        }
+
         entity.setSeen(false); // Default for new messages
 
         return entity;
@@ -53,7 +67,14 @@ public class ContactMessageMapper {
             groupMessage.setSentAt(new Timestamp(System.currentTimeMillis()));
         }
 
-        //handle attachment,seen
+        AttachmentDto attachmentDto = dto.getAttachmentDto();
+
+        if(attachmentDto != null &&
+                attachmentDto.getBytesArr() != null &&
+                attachmentDto.getBytesArr().length > 0) {
+            Optional<Attachment> attachment = AttachmentService.getInstance().save(attachmentDto);
+            attachment.ifPresent(value -> groupMessage.setResourceId(value.getId()));
+        }
 
         return groupMessage;
     }
@@ -79,6 +100,32 @@ public class ContactMessageMapper {
         dto.setSenderPhone(senderPhone);
         dto.setReciverPhone(receiverPhone);
 
+        if(entity.getAttachmentId() != null) {
+            try {
+                Optional<Attachment> optionalAttachment = AttachmentDaoImpl.getInstance()
+                        .findById(entity.getAttachmentId());
+
+                if(optionalAttachment.isPresent()) {
+                    Attachment attachment = optionalAttachment.get();
+                    byte[] bytesArr = FileUtil.loadFile(attachment.getFilePath()) ;
+
+                    AttachmentDto attachmentDto = new AttachmentDto(
+                            attachment.getId(),
+                            attachment.getName(),
+                            attachment.getMimeType(),
+                            bytesArr
+                    );
+
+                    dto.setAttachmentDto(attachmentDto);
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+                System.out.println("SQLException in ContactMessageMapper.toDto method");
+            } catch (IOException e) {
+                e.printStackTrace();
+                System.out.println("IOException in ContactMessageMapper.toDto method");
+            }
+        }
         return dto;
     }
 }
