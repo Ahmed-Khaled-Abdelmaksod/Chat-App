@@ -8,13 +8,17 @@ import gov.iti.jets.rmiservices.UserServiceGetter;
 import gov.iti.jets.util.AlertUtils;
 import gov.iti.jets.util.ImageUtils;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.shape.Circle;
 import javafx.stage.FileChooser;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.File;
@@ -149,6 +153,7 @@ public class MyProfileDialogController implements Initializable {
 
     /**
      * Create a circular ImageView from bytes and place into avatarPane.
+     * Images are centered and cropped to fit the circular avatar properly.
      */
     private void setAvatarImage(byte[] imageBytes) {
         if (imageBytes == null || imageBytes.length == 0) {
@@ -158,9 +163,34 @@ public class MyProfileDialogController implements Initializable {
 
         Image image = ImageUtils.bytesToImage(imageBytes);
         ImageView iv = new ImageView(image);
-        iv.setPreserveRatio(true);
+
+        // Set image to fill the entire avatar area
+        iv.setPreserveRatio(false);
         iv.setFitWidth(AVATAR_DIAMETER);
         iv.setFitHeight(AVATAR_DIAMETER);
+
+        // Center the image viewport to show the center of the image
+        // This creates a "cover" effect similar to CSS background-size: cover
+        double imageWidth = image.getWidth();
+        double imageHeight = image.getHeight();
+
+        if (imageWidth > 0 && imageHeight > 0) {
+            double aspectRatio = imageWidth / imageHeight;
+            double targetRatio = 1.0; // Square target
+
+            if (aspectRatio > targetRatio) {
+                // Image is wider - crop sides to center the content
+                double viewportWidth = imageHeight;
+                double xOffset = (imageWidth - viewportWidth) / 2.0;
+                iv.setViewport(new javafx.geometry.Rectangle2D(xOffset, 0, viewportWidth, imageHeight));
+            } else if (aspectRatio < targetRatio) {
+                // Image is taller - crop top/bottom to center the content
+                double viewportHeight = imageWidth;
+                double yOffset = (imageHeight - viewportHeight) / 2.0;
+                iv.setViewport(new javafx.geometry.Rectangle2D(0, yOffset, imageWidth, viewportHeight));
+            }
+            // If aspectRatio == targetRatio, no viewport adjustment needed
+        }
 
         // Clip to circle
         Circle clip = new Circle(AVATAR_DIAMETER / 2.0, AVATAR_DIAMETER / 2.0, AVATAR_DIAMETER / 2.0);
@@ -258,7 +288,7 @@ public class MyProfileDialogController implements Initializable {
         String bio = bioField.getText().trim();
 
         if(bio != null &&
-            !userSession.getBio().equals(bio)) {
+                !userSession.getBio().equals(bio)) {
             try {
                 userService.updateBio(userSession.getUserId(), bio);
             } catch (Exception serverEx) {
@@ -293,7 +323,7 @@ public class MyProfileDialogController implements Initializable {
 
         if(displayNameField.getText() != null &&
                 !displayNameField.getText().isBlank() &&
-            !displayNameField.getText().equals(nameLabel)){
+                !displayNameField.getText().equals(nameLabel)){
             try {
                 userService.updateName(displayNameField.getText(), userSession.getUserId());
             } catch (Exception serverEx) {

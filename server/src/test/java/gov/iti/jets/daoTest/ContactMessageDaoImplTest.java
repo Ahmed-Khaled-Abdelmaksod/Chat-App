@@ -37,7 +37,7 @@ public class ContactMessageDaoImplTest {
     @DisplayName("Test retrieve query of ContactMessage by ChatId")
     void TestFindByChatId(){
         try{
-            Optional<ContactMessage> contactMessage = contactMessageDao.findByChatId(1L);
+            Optional<ContactMessage> contactMessage = contactMessageDao.findById(1L);
             contactMessage.ifPresent(System.out::println);
             assertFalse(contactMessage.isEmpty(),"Failed to find Contact Message with Chatid=1");
         }

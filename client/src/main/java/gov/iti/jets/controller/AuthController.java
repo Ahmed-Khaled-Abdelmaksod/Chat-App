@@ -43,6 +43,10 @@ import java.util.Timer;
  */
 public class AuthController implements Initializable {
 
+
+    @FXML
+    private ImageView logoImage;
+
     // ===== Login Components =====
     @FXML
     private VBox loginCard;
@@ -150,6 +154,17 @@ public class AuthController implements Initializable {
             // start hidden (masked)
             loginPasswordVisibleField.setVisible(false);
             loginPasswordField.setVisible(true);
+        }
+
+
+        // load logo
+        try {
+            byte[] imageBytes = FileUtil.loadFile("C:\\Users\\arama\\OneDrive\\Desktop\\Chat-App\\client\\src\\main\\resources\\images\\logo.png");
+            if(imageBytes != null) {
+                Image image = ImageUtils.bytesToImage(imageBytes);
+                logoImage.setImage(image);
+            }
+        } catch (IOException e) {
         }
 
     }
@@ -349,11 +364,45 @@ public class AuthController implements Initializable {
 
         if (file != null) {
             selectedProfilePicture = file;
+
+
             Image image = new Image(file.toURI().toString());
             profileImageView.setImage(image);
             profilePlaceholder.setVisible(false);
+
+            profileImageView.setImage(image);
+
+            // Disable preserve ratio to fill the circular area
+            profileImageView.setPreserveRatio(false);
+
+            // Get the circle diameter from the userAvatar circle
+            double diameter = 55 * 2.0;
+            profileImageView.setFitWidth(diameter);
+            profileImageView.setFitHeight(diameter);
+
+            // Center the image viewport to show the center of the image
+            double imageWidth = image.getWidth();
+            double imageHeight = image.getHeight();
+
+            if (imageWidth > 0 && imageHeight > 0) {
+                double aspectRatio = imageWidth / imageHeight;
+                double targetRatio = 1.0; // Square target
+
+                if (aspectRatio > targetRatio) {
+                    // Image is wider - crop sides to center the content
+                    double viewportWidth = imageHeight;
+                    double xOffset = (imageWidth - viewportWidth) / 2.0;
+                    profileImageView.setViewport(new javafx.geometry.Rectangle2D(xOffset, 0, viewportWidth, imageHeight));
+                } else if (aspectRatio < targetRatio) {
+                    // Image is taller - crop top/bottom to center the content
+                    double viewportHeight = imageWidth;
+                    double yOffset = (imageHeight - viewportHeight) / 2.0;
+                    profileImageView.setViewport(new javafx.geometry.Rectangle2D(0, yOffset, imageWidth, viewportHeight));
+                }
+
             System.out.println("Profile picture selected: " + file.getName());
         }
+    }
     }
 
     @FXML
