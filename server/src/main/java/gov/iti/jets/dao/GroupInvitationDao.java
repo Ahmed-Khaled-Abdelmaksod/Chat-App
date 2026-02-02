@@ -1,7 +1,7 @@
 package gov.iti.jets.dao;
 
 import gov.iti.jets.entity.GroupInvitation;
-import gov.iti.jets.entity.InvitationStatus;
+import gov.iti.jets.enums.InvitationStatus;
 
 import java.sql.SQLException;
 import java.util.List;

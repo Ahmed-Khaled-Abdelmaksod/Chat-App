@@ -3,7 +3,7 @@ package gov.iti.jets.daoTest;
 import gov.iti.jets.dao.GroupInvitationDao;
 import gov.iti.jets.dao.GroupInvitationDaoImpl;
 import gov.iti.jets.entity.GroupInvitation;
-import gov.iti.jets.entity.InvitationStatus;
+import gov.iti.jets.enums.InvitationStatus;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
