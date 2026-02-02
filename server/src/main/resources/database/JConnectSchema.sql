@@ -128,6 +128,13 @@ CREATE TABLE seen_group_messages (
     CONSTRAINT fk_gms_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE invitations (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    sender_id BIGINT NOT NULL,          -- The user who sent the invitation
+    phone_number VARCHAR(20) NOT NULL,  -- The recipient's phone number
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING', -- PENDING, ACCEPTED, REJECTED
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
 
 
