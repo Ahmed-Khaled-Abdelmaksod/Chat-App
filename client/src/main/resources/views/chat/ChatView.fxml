@@ -69,8 +69,14 @@
             <!-- Empty State (shown when no chat selected) -->
             <VBox fx:id="emptyState" styleClass="empty-state" alignment="CENTER" spacing="12"
                   VBox.vgrow="ALWAYS">
-                <FontIcon iconLiteral="fas-comments" iconSize="64" 
-                          style="-fx-icon-color: #99AAB5;"/>
+<!--                <FontIcon iconLiteral="fas-comments" iconSize="64" -->
+<!--                          style="-fx-icon-color: #99AAB5;"/>-->
+                <ImageView fx:id="logoImage" fitWidth="150" fitHeight="250"
+                           preserveRatio="true">
+                    <clip>
+                        <Rectangle height="250" width="150"/>
+                    </clip>
+                </ImageView>
                 <Label text="Start a Conversation" styleClass="empty-state-title"/>
                 <Label text="Select a chat from the list to start messaging" 
                        styleClass="empty-state-subtitle"/>
