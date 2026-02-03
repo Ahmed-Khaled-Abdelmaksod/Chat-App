@@ -1,10 +1,11 @@
 package gov.iti.jets.controller;
 
+import gov.iti.jets.callbacks.ClientConnectionImpl;
 import gov.iti.jets.controller.cell.ContactSelectCell;
 import gov.iti.jets.controller.cell.ContactSelectCell.ContactItem;
 import gov.iti.jets.dto.ChatDto;
 import gov.iti.jets.dto.ContactDto;
-import gov.iti.jets.dto.PrivateMessageDto;
+import gov.iti.jets.enums.UserStatus;
 import gov.iti.jets.interfaces.contact.ContactServiceInt;
 import gov.iti.jets.model.UserSession;
 import gov.iti.jets.rmiservices.ContactServiceGetter;
@@ -33,6 +34,7 @@ import java.rmi.RemoteException;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.function.BiConsumer;
 
 /**
  * Controller for the Contacts View with simple flat list.
@@ -44,13 +46,37 @@ public class ContactsController implements Initializable {
     @FXML
     private ListView<ContactItem> contactsListView;
 
+    // Status listener reference for cleanup
+    private BiConsumer<String, UserStatus> statusListener;
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         try {
             initializeContactsList();
+            registerStatusListener();
         } catch (SQLException | RemoteException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    /**
+     * Registers a listener for contact status updates to refresh the list in
+     * real-time.
+     */
+    private void registerStatusListener() {
+        statusListener = (contactPhone, newStatus) -> {
+            // Find the contact in our list and update their status
+            for (ContactItem item : contactsListView.getItems()) {
+                if (item.phone.equals(contactPhone)) {
+                    item.status = newStatus;
+                    // Refresh the list view to show updated status
+                    contactsListView.refresh();
+                    System.out.println("Contacts list updated: " + item.name + " is now " + newStatus);
+                    break;
+                }
+            }
+        };
+        ClientConnectionImpl.getInstance().addStatusListener(statusListener);
     }
 
     private void initializeContactsList() throws SQLException, RemoteException {
@@ -197,8 +223,9 @@ public class ContactsController implements Initializable {
                 nameLabel.setText(item.name);
                 phoneLabel.setText(item.phone);
                 avatar.setFill(Color.web(item.avatarColor));
-                // Status
-                statusDot.setFill(item.isOnline ? Color.web("#3BA55C") : Color.web("#747F8D"));
+                // Status - use proper color mapping from ContactSelectCell
+                String statusColor = ContactSelectCell.getStatusColor(item.status);
+                statusDot.setFill(Color.web(statusColor));
 
                 setGraphic(container);
             }
