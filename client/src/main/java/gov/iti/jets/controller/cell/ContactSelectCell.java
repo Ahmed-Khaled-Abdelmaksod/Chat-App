@@ -105,17 +105,46 @@ public class ContactSelectCell extends ListCell<ContactSelectCell.ContactItem> {
             nameLabel.setText(item.name);
             avatar.setFill(Color.web(item.avatarColor));
 
-            // Status
-            statusLabel.setText(item.isOnline ? "Online" : "Offline");
-            statusLabel.setStyle(item.isOnline ? "-fx-text-fill: #3BA55C;" : "-fx-text-fill: #747F8D;");
+            // Status - use proper color mapping
+            String statusText = getStatusText(item.status);
+            String statusColor = getStatusColor(item.status);
 
-            statusDot.getStyleClass().removeAll("status-online", "status-offline");
-            statusDot.getStyleClass().add(item.isOnline ? "status-online" : "status-offline");
+            statusLabel.setText(statusText);
+            statusLabel.setStyle("-fx-text-fill: " + statusColor + ";");
+            statusDot.setFill(Color.web(statusColor));
 
             updateSelection();
 
             setGraphic(container);
         }
+    }
+
+    /**
+     * Returns the display text for a given UserStatus.
+     */
+    public static String getStatusText(UserStatus status) {
+        if (status == null)
+            return "Offline";
+        return switch (status) {
+            case ONLINE_AVAILABLE -> "Available";
+            case ONLINE_BUSY -> "Busy";
+            case ONLINE_AWAY -> "Away";
+            case OFFLINE -> "Offline";
+        };
+    }
+
+    /**
+     * Returns the hex color code for a given UserStatus.
+     */
+    public static String getStatusColor(UserStatus status) {
+        if (status == null)
+            return "#747F8D";
+        return switch (status) {
+            case ONLINE_AVAILABLE -> "#3BA55C"; // Green
+            case ONLINE_BUSY -> "#ED4245"; // Red
+            case ONLINE_AWAY -> "#FAA61A"; // Orange
+            case OFFLINE -> "#747F8D"; // Gray
+        };
     }
 
     private void updateSelection() {
@@ -137,11 +166,8 @@ public class ContactSelectCell extends ListCell<ContactSelectCell.ContactItem> {
         public final String name;
         public final String phone;
         public final String avatarColor;
-        //public BooleanProperty isOnline = new SimpleBooleanProperty();
-        public boolean isOnline = true;
+        public UserStatus status;
         public boolean selected;
-
-
 
         public ContactItem(ContactDto dto) {
             this.dto = dto;
@@ -149,8 +175,12 @@ public class ContactSelectCell extends ListCell<ContactSelectCell.ContactItem> {
             this.name = String.valueOf(dto.getDisplayName());
             this.phone = String.valueOf(dto.getPhone());
             this.avatarColor = ColorsUtil.generateColor(id);
-           // isOnline.set(dto.getStatus() != UserStatus.OFFLINE);
+            this.status = dto.getStatus() != null ? dto.getStatus() : UserStatus.OFFLINE;
             this.selected = false;
+        }
+
+        public ContactDto getDto() {
+            return dto;
         }
     }
 }

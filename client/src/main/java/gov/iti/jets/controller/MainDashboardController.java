@@ -1,8 +1,10 @@
 package gov.iti.jets.controller;
 
+import gov.iti.jets.callbacks.ClientConnectionImpl;
 import gov.iti.jets.commonutil.FileUtil;
 import gov.iti.jets.dto.BaseMessageDto;
 import gov.iti.jets.dto.ChatDto;
+import gov.iti.jets.enums.UserStatus;
 
 import gov.iti.jets.interfaces.ConversationService;
 import gov.iti.jets.model.UserSession;
@@ -30,6 +32,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.function.BiConsumer;
 
 /**
  * Controller for the Main Dashboard - the app shell with navigation rail.
@@ -83,6 +86,9 @@ public class MainDashboardController implements Initializable {
     // Current active nav item
     private Button activeNavItem;
 
+    // Status listener reference
+    private BiConsumer<String, UserStatus> statusListener;
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         activeNavItem = navChats;
@@ -106,6 +112,9 @@ public class MainDashboardController implements Initializable {
             e.printStackTrace();
         }
 
+        // Register for real-time status updates in the chat list
+        registerStatusListener();
+
         // check if ther are pending chats, from the contacts screen
         ChatDto pendingChat = UserSession.getInstance().consumePendingChat();
         if (pendingChat != null) {
@@ -117,6 +126,25 @@ public class MainDashboardController implements Initializable {
                     .findFirst()
                     .ifPresent(c -> chatListView.getSelectionModel().select(c));
         }
+    }
+
+    /**
+     * Registers a listener for contact status updates to refresh the chat list in
+     * real-time.
+     */
+    private void registerStatusListener() {
+        statusListener = (contactPhone, newStatus) -> {
+            // Find matching chat by receiver phone and update status (private chats only)
+            for (ChatDto chat : chatListView.getItems()) {
+                if (!chat.isGroup() && contactPhone.equals(chat.getReceiverPhone())) {
+                    chat.setUserStatus(newStatus);
+                    chatListView.refresh();
+                    System.out.println("Chat list updated: " + chat.getName() + " is now " + newStatus);
+                    break;
+                }
+            }
+        };
+        ClientConnectionImpl.getInstance().addStatusListener(statusListener);
     }
 
     /**

@@ -2,6 +2,7 @@ package gov.iti.jets.controller;
 
 import gov.iti.jets.callbacks.ClientConnectionImpl;
 import gov.iti.jets.commonutil.FileUtil;
+import gov.iti.jets.controller.cell.ContactSelectCell;
 import gov.iti.jets.dto.AttachmentDto;
 import gov.iti.jets.dto.BaseMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
@@ -31,7 +32,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.ResourceBundle;
-
+import java.util.function.BiConsumer;
 
 /**
  * Controller for the Chat Conversation View.
@@ -90,10 +91,14 @@ public class ChatViewController implements Initializable {
     private Long currentUserId;
     private String receiverPhone;
 
+    // Status listener reference
+    private BiConsumer<String, UserStatus> statusListener;
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         initializeMoreOptionsMenu();
         setupInputListeners();
+        registerStatusListener();
 
         // Listen for incoming messages
         try {
@@ -614,27 +619,28 @@ public class ChatViewController implements Initializable {
         }
     }
 
-    private void updateStatusDisplay(UserStatus status) {
-        String text = "Offline";
-        String color = "#747F8D";
-        if (status != null) {
-            switch (status) {
-                case ONLINE_AVAILABLE:
-                    text = "Available";
-                    color = "#3BA55C";
-                    break;
-                case ONLINE_BUSY:
-                    text = "Busy";
-                    color = "#ED4245";
-                    break;
-                case ONLINE_AWAY:
-                    text = "Away";
-                    color = "#FAA61A";
-                    break;
-                default:
-                    break;
+    /**
+     * Registers a listener for contact status updates to refresh the header in
+     * real-time.
+     */
+    private void registerStatusListener() {
+        statusListener = (contactPhone, newStatus) -> {
+            // Update header if this is the current chat contact (private chats only)
+            if (!isGroupChat && contactPhone != null && contactPhone.equals(receiverPhone)) {
+                updateStatusDisplay(newStatus);
+                System.out.println("Chat header updated: " + contactPhone + " is now " + newStatus);
             }
-        }
+        };
+        ClientConnectionImpl.getInstance().addStatusListener(statusListener);
+    }
+
+    /**
+     * Updates the status display in the chat header.
+     * Uses unified utility methods from ContactSelectCell for consistent colors.
+     */
+    private void updateStatusDisplay(UserStatus status) {
+        String text = ContactSelectCell.getStatusText(status);
+        String color = ContactSelectCell.getStatusColor(status);
         contactStatus.setText(text);
         contactStatus.setStyle("-fx-text-fill: " + color + ";");
     }
