@@ -4,6 +4,7 @@ import gov.iti.jets.dto.AnnouncementDto;
 import gov.iti.jets.dto.BaseMessageDto;
 import gov.iti.jets.dto.GroupMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
+import gov.iti.jets.enums.UserStatus;
 import gov.iti.jets.interfaces.clientcallbacks.ClientConnection;
 import gov.iti.jets.util.NotificationsManager;
 import javafx.application.Platform;
@@ -12,12 +13,14 @@ import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 public class ClientConnectionImpl extends UnicastRemoteObject implements ClientConnection {
 
     private static ClientConnectionImpl instance;
     private final List<Consumer<BaseMessageDto>> messageListeners = new ArrayList<>();
+    private final List<BiConsumer<String, UserStatus>> statusListeners = new ArrayList<>();
 
     private ClientConnectionImpl() throws RemoteException {
         super();
@@ -40,6 +43,14 @@ public class ClientConnectionImpl extends UnicastRemoteObject implements ClientC
 
     public void removeMessageListener(Consumer<BaseMessageDto> listener) {
         messageListeners.remove(listener);
+    }
+
+    public void addStatusListener(BiConsumer<String, UserStatus> listener) {
+        statusListeners.add(listener);
+    }
+
+    public void removeStatusListener(BiConsumer<String, UserStatus> listener) {
+        statusListeners.remove(listener);
     }
 
     @Override
@@ -69,9 +80,30 @@ public class ClientConnectionImpl extends UnicastRemoteObject implements ClientC
     @Override
     public void receiveAnnouncement(AnnouncementDto announcementDto) throws RemoteException {
         Platform.runLater(() -> {
-            NotificationsManager.showNotification(announcementDto.getTitle(),announcementDto.getTitle());
+            NotificationsManager.showNotification(announcementDto.getTitle(), announcementDto.getTitle());
         });
         System.out.println("Announce title : " + announcementDto.getTitle());
         System.out.println("Announce content : " + announcementDto.getContent());
+    }
+
+    @Override
+    public void receiveContactStatusUpdate(String contactPhone, String contactName, UserStatus newStatus,
+            boolean isOnlineOfflineEvent) throws RemoteException {
+        System.out.println("Status update: " + contactName + " (" + contactPhone + ") is now " + newStatus
+                + " [isOnlineOfflineEvent=" + isOnlineOfflineEvent + "]");
+
+        Platform.runLater(() -> {
+            if (isOnlineOfflineEvent) {
+                if (newStatus == UserStatus.OFFLINE) {
+                    NotificationsManager.showNotification("Contact Offline", contactName + " is now offline");
+                } else {
+                    NotificationsManager.showNotification("Contact Online", contactName + " is now online");
+                }
+            }
+
+            for (BiConsumer<String, UserStatus> listener : statusListeners) {
+                listener.accept(contactPhone, newStatus);
+            }
+        });
     }
 }
