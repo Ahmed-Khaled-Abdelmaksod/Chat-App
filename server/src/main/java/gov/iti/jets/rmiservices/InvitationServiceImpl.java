@@ -11,6 +11,7 @@ import gov.iti.jets.interfaces.InvitationService;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -31,30 +32,35 @@ public class InvitationServiceImpl extends UnicastRemoteObject implements Invita
         invitation.setSenderId(dto.getSenderId());
         invitation.setPhoneNumber(dto.getPhoneNumber());
         invitation.setStatus(InvitationStatus.PENDING);
+        invitation.setCreatedAt(LocalDateTime.now());
 
         Long userId = null;
         String phone = null;
 
         Optional<User> user1 = UserDaoImpl.getInstance().findByPhone(dto.getPhoneNumber());
         if(user1.isPresent()){
-             userId = user1.get().getId();
+            userId = user1.get().getId();
+        }
+        else{
+            return -1L;
+            //throw new UserNotFoundException("couldn't find user with Phonenumber: "+ phone);
         }
 
         Optional<User> user2 = UserDaoImpl.getInstance().findById(dto.getSenderId());
         if(user2.isPresent()){
-             phone = user2.get().getPhoneNumber();
-        }
-
-        Optional<Invitation> reverseInvitation = invitationDao.findBySenderId_Phone(userId,phone);
-        if(reverseInvitation.isPresent()){
-            updateStatus(reverseInvitation.get().getId(), InvitationStatus.ACCEPTED);
-            return  dto.getId();
+            phone = user2.get().getPhoneNumber();
+            Optional<Invitation> reverseInvitation = invitationDao.findBySenderId_Phone(userId,phone);
+            if(reverseInvitation.isPresent()){
+                updateStatus(reverseInvitation.get().getId(), InvitationStatus.ACCEPTED);
+                return  -100L;
+            }
         }
 
         Long invitationId = invitationDao.createInvitation(invitation);
 
         return invitationId;
     }
+
 
     @Override
     public List<InvitationDto> getPendingInvitations(String phoneNumber) throws SQLException, RemoteException  {
@@ -69,10 +75,16 @@ public class InvitationServiceImpl extends UnicastRemoteObject implements Invita
         }
         for(Invitation invitation: invitationList){
                 InvitationDto invitationDto = new InvitationDto();
-                invitationDto.setPhoneNumber(invitation.getPhoneNumber());
+                Optional<User> user = UserDaoImpl.getInstance().findById(invitation.getSenderId());
                 invitationDto.setId(invitation.getId());
                 invitationDto.setSenderId(invitation.getSenderId());
+                invitationDto.setCreatedAt(invitation.getCreatedAt());
+                if(user.isPresent()) {
+                    invitationDto.setSenderName(user.get().getFirstName());
+                    invitationDto.setPhoneNumber(user.get().getPhoneNumber());
+                }
                 invitationDtoList.add(invitationDto);
+
         }
         return invitationDtoList;
     }
