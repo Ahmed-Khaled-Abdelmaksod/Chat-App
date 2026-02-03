@@ -29,7 +29,7 @@ public class InvitationDaoImpl implements InvitationDao {
 
     @Override
     public List<Invitation> findPendingByPhone(String phone) throws SQLException {
-        String sql = "SELECT id,sender_id,phone_number FROM invitations where phone_number= ? AND status='PENDING' ";
+        String sql = "SELECT id,sender_id,phone_number,created_at FROM invitations where phone_number= ? AND status='PENDING' ";
         List<Invitation> invitationList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -41,6 +41,7 @@ public class InvitationDaoImpl implements InvitationDao {
                      invitation.setId(rs.getLong("id"));
                      invitation.setSenderId(rs.getLong("sender_id"));
                      invitation.setPhoneNumber(rs.getString("phone_number"));
+                     invitation.setCreatedAt( (rs.getTimestamp("created_at")).toLocalDateTime() );
                      invitation.setStatus(InvitationStatus.PENDING);
                      invitationList.add(invitation);
 
@@ -52,7 +53,7 @@ public class InvitationDaoImpl implements InvitationDao {
 
     @Override
     public Optional<Invitation> findById(Long id) throws SQLException {
-        String sql = "SELECT id,sender_id,phone_number,status FROM invitations where id= ?";
+        String sql = "SELECT id,sender_id,phone_number,status, created_at FROM invitations where id= ?";
         Invitation invitation = new Invitation();
 
         try (Connection conn = dataSource.getConnection();
@@ -64,6 +65,7 @@ public class InvitationDaoImpl implements InvitationDao {
                 invitation.setId(rs.getLong("id"));
                 invitation.setSenderId(rs.getLong("sender_id"));
                 invitation.setPhoneNumber(rs.getString("phone_number"));
+                invitation.setCreatedAt( (rs.getTimestamp("created_at")).toLocalDateTime() );
                 String statusStr = rs.getString("status");
                 if (statusStr != null) {
                     invitation.setStatus(InvitationStatus.valueOf(statusStr.toUpperCase()));
@@ -80,7 +82,7 @@ public class InvitationDaoImpl implements InvitationDao {
 
     @Override
     public Optional<Invitation> findBySenderId_Phone(Long senderId, String phone) throws SQLException {
-        String sql = "SELECT id,sender_id,phone_number,status FROM invitations where sender_id= ? AND phone_number=?";
+        String sql = "SELECT id,sender_id,phone_number,status, created_at FROM invitations where sender_id= ? AND phone_number=?";
         Invitation invitation = new Invitation();
 
         try (Connection conn = dataSource.getConnection();
@@ -94,6 +96,7 @@ public class InvitationDaoImpl implements InvitationDao {
                     invitation.setId(rs.getLong("id"));
                     invitation.setSenderId(rs.getLong("sender_id"));
                     invitation.setPhoneNumber(rs.getString("phone_number"));
+                    invitation.setCreatedAt( (rs.getTimestamp("created_at")).toLocalDateTime() );
                     String statusStr = rs.getString("status");
                     if (statusStr != null) {
                         invitation.setStatus(InvitationStatus.valueOf(statusStr.toUpperCase()));
