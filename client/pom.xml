@@ -65,6 +65,17 @@
             <artifactId>javafx-swing</artifactId>
             <version>23</version>
         </dependency>
+        <!-- notification dependecy -->
+        <dependency>
+            <groupId>org.controlsfx</groupId>
+            <artifactId>controlsfx</artifactId>
+            <version>11.2.1</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-media</artifactId>
+            <version>21.0.2</version>
+        </dependency>
 
     </dependencies>
 
