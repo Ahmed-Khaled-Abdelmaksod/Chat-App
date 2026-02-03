@@ -1,8 +1,17 @@
 package gov.iti.jets.controller.dialog;
 
+import gov.iti.jets.controller.ContactsController;
 import gov.iti.jets.dto.AnnouncementDto;
+import gov.iti.jets.dto.InvitationDto;
+import gov.iti.jets.enums.InvitationStatus;
 import gov.iti.jets.interfaces.ChatServiceInt;
+import gov.iti.jets.interfaces.InvitationService;
+import gov.iti.jets.model.UserSession;
+import gov.iti.jets.rmiservices.ContactServiceGetter;
+import gov.iti.jets.rmiservices.InvitationServiceGetter;
 import gov.iti.jets.rmiservices.ServiceFactory;
+import gov.iti.jets.util.ColorsUtil;
+import gov.iti.jets.util.TimeUtil;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -23,6 +32,7 @@ import org.kordamp.ikonli.javafx.FontIcon;
 import java.net.URL;
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
+import java.sql.SQLException;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -52,13 +62,19 @@ public class NotificationsDialogController implements Initializable {
     private VBox emptyState;
     @FXML
     private Button btnClose;
+    InvitationService invitationService = InvitationServiceGetter.getInvitationService();
+
 
     private List<FriendRequest> friendRequests = new ArrayList<>();
     private List<Announcement> announcements = new ArrayList<>();
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        loadMockData();
+        try {
+            loadMockData();
+        } catch (SQLException |RemoteException e) {
+            throw new RuntimeException(e);
+        }
         loadAnnouncementsData();
         renderNotifications();
     }
@@ -83,12 +99,14 @@ public class NotificationsDialogController implements Initializable {
         });
         new Thread(announcementTask).start();
     }
-    private void loadMockData() {
-        // Mock friend requests
-        friendRequests.add(new FriendRequest("Ahmed Mohamed", "01012345678", "#5865F2", "2 hours ago"));
-        friendRequests.add(new FriendRequest("Sara Hassan", "01098765432", "#E74C3C", "Yesterday"));
-        friendRequests.add(new FriendRequest("Omar Khaled", "01155556666", "#9B59B6", "2 days ago"));
-
+    private void loadMockData() throws SQLException, RemoteException {
+        List<InvitationDto> invitationDtoList = invitationService.getPendingInvitations(UserSession.getInstance().getPhoneNumber());
+        for(InvitationDto invitationDto: invitationDtoList){
+            FriendRequest friendRequest = new FriendRequest(invitationDto.getId(),invitationDto.getSenderName(),
+                    invitationDto.getPhoneNumber(), ColorsUtil.generateColor(invitationDto.getSenderName()),
+                    TimeUtil.getTimeAgo(invitationDto.getCreatedAt()));
+            friendRequests.add(friendRequest);
+        }
     }
 
     private void renderNotifications() {
@@ -144,11 +162,27 @@ public class NotificationsDialogController implements Initializable {
         // Buttons
         Button acceptBtn = new Button("Accept");
         acceptBtn.getStyleClass().add("btn-primary-small");
-        acceptBtn.setOnAction(e -> handleAccept(request));
+        acceptBtn.setOnAction(e -> {
+            try {
+                handleAccept(request);
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            } catch (RemoteException ex) {
+                throw new RuntimeException(ex);
+            }
+        });
 
         Button declineBtn = new Button("Decline");
         declineBtn.getStyleClass().add("btn-secondary-small");
-        declineBtn.setOnAction(e -> handleDecline(request));
+        declineBtn.setOnAction(e -> {
+            try {
+                handleDecline(request);
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            } catch (RemoteException ex) {
+                throw new RuntimeException(ex);
+            }
+        });
 
         VBox buttonsBox = new VBox(acceptBtn, declineBtn);
         buttonsBox.setSpacing(6);
@@ -192,13 +226,16 @@ public class NotificationsDialogController implements Initializable {
         return card;
     }
 
-    private void handleAccept(FriendRequest request) {
+    private void handleAccept(FriendRequest request) throws SQLException, RemoteException {
+        invitationService.updateStatus(request.invitationId, InvitationStatus.ACCEPTED);
         System.out.println("Accepted friend request from: " + request.name);
         friendRequests.remove(request);
         renderNotifications();
+        ContactsController.getInstance().refreshContactsList();
     }
 
-    private void handleDecline(FriendRequest request) {
+    private void handleDecline(FriendRequest request) throws SQLException, RemoteException {
+        invitationService.updateStatus(request.invitationId, InvitationStatus.REJECTED);
         System.out.println("Declined friend request from: " + request.name);
         friendRequests.remove(request);
         renderNotifications();
@@ -211,9 +248,10 @@ public class NotificationsDialogController implements Initializable {
     }
 
     // Data classes
-    private record FriendRequest(String name, String phone, String avatarColor, String timeAgo) {
+    private record FriendRequest(Long invitationId, String name, String phone, String avatarColor, String timeAgo) {
     }
 
     private record Announcement(String title, String content, String time) {
     }
+
 }
