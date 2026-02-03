@@ -26,6 +26,7 @@ import javafx.stage.Stage;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
+import java.util.Objects;
 import java.util.ResourceBundle;
 
 /**
@@ -300,8 +301,7 @@ public class MyProfileDialogController implements Initializable {
             userSession.setBio(bio);
         }
 
-        if(profileBytes != null &&
-                !userSession.getProfilePictureUrl().equals(newPictureUrl) ){
+        if(profileBytes != null && !Objects.equals(userSession.getProfilePictureUrl(), newPictureUrl)){
             try {
                 userService.updatePicture(profileBytes, userSession.getUserId());
             } catch (Exception serverEx) {
