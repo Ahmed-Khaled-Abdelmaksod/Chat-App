@@ -1,5 +1,6 @@
 package gov.iti.jets.controller.cell;
 
+import gov.iti.jets.dto.ChatDto;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -11,14 +12,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
 import org.kordamp.ikonli.javafx.FontIcon;
-
-/**
- * Custom ListCell for chat list items.
- * Displays avatar, name, last message, timestamp, and unread badge.
- * Supports both direct chats and group chats with visual differentiation.
- */
-import gov.iti.jets.dto.ChatDto;
-import gov.iti.jets.enums.UserStatus;
 
 import java.text.SimpleDateFormat;
 
@@ -48,7 +41,7 @@ public class ChatListCell extends ListCell<ChatDto> {
         avatar.getStyleClass().add("chat-avatar");
 
         statusDot = new Circle(6);
-        statusDot.getStyleClass().addAll("status-dot", "status-online");
+        statusDot.getStyleClass().add("status-dot");
         statusDot.setTranslateX(16);
         statusDot.setTranslateY(16);
 
@@ -138,35 +131,14 @@ public class ChatListCell extends ListCell<ChatDto> {
             // Show/hide group badge
             groupBadge.setVisible(item.isGroup());
 
-            // Status dot visibility (hide for groups)
-            boolean isOnline = item.getUserStatus() == UserStatus.ONLINE_AVAILABLE ||
-                    item.getUserStatus() == UserStatus.ONLINE_BUSY ||
-                    item.getUserStatus() == UserStatus.ONLINE_AWAY;
-
-            statusDot.setVisible(!item.isGroup() && isOnline);
-
-            // Update status color
-            statusDot.getStyleClass().removeAll("status-online", "status-busy", "status-away", "status-offline");
-            if (!item.isGroup()) {
-                String statusClass = "status-offline";
-                if (item.getUserStatus() != null) {
-                    switch (item.getUserStatus()) {
-                        case ONLINE_AVAILABLE:
-                            statusClass = "status-online";
-                            break;
-                        case ONLINE_BUSY:
-                            statusClass = "status-busy";
-                            break;
-                        case ONLINE_AWAY:
-                            statusClass = "status-away";
-                            break;
-                        case OFFLINE:
-                        default:
-                            statusClass = "status-offline";
-                            break;
-                    }
-                }
-                statusDot.getStyleClass().add(statusClass);
+            // Status dot: always visible for private chats, hidden for groups
+            // Use unified color mapping from ContactSelectCell
+            if (item.isGroup()) {
+                statusDot.setVisible(false);
+            } else {
+                statusDot.setVisible(true);
+                String statusColor = ContactSelectCell.getStatusColor(item.getUserStatus());
+                statusDot.setFill(Color.web(statusColor));
             }
 
             // Unread badge (Mocking for now as DTO doesn't have unread count yet)
