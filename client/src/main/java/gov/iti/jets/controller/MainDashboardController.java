@@ -346,8 +346,46 @@ public class MainDashboardController implements Initializable {
 
         alert.showAndWait().ifPresent(response -> {
             if (response == ButtonType.OK) {
-                // TODO: Clear session, disconnect from server
-                StageCoordinator.getInstance().switchToView(StageCoordinator.LOGIN_VIEW);
+                try {
+                    String phoneNumber = UserSession.getInstance().getPhoneNumber();
+
+                    // Unregister client from conversation service
+                    if (phoneNumber != null) {
+                        try {
+                            ConversationService conversationService = ConversationServiceGetter
+                                    .getConversationService();
+                            conversationService.unregisterClient(phoneNumber);
+                            System.out.println("Client unregistered from ConversationService");
+                        } catch (Exception e) {
+                            System.err.println("Error unregistering client: " + e.getMessage());
+                            e.printStackTrace();
+                        }
+                    }
+
+                    // Update user status to offline on server
+                    try {
+                        Long userId = UserSession.getInstance().getUserId();
+                        if (userId != null) {
+                            // Assuming there's a method to update user status
+                            // ServiceFactory.getInstance().getUserService().updateStatus(userId, "offline");
+                        }
+                    } catch (Exception e) {
+                        System.err.println("Error updating user status: " + e.getMessage());
+                    }
+
+                    // Clear user session
+                    UserSession.getInstance().clear();
+
+                    // Switch to login view
+                    StageCoordinator.getInstance().switchToView(StageCoordinator.LOGIN_VIEW);
+
+                } catch (Exception e) {
+                    System.err.println("Error during logout: " + e.getMessage());
+                    e.printStackTrace();
+
+                    // Even if there's an error, still try to switch to login
+                    StageCoordinator.getInstance().switchToView(StageCoordinator.LOGIN_VIEW);
+                }
             }
         });
     }

@@ -645,6 +645,10 @@ public class ChatViewController implements Initializable {
                 File imageFile = new File(imagePath);
                 if (imageFile.exists()) {
                     Image img = new Image(imageFile.toURI().toString());
+
+                    contactAvatarImage.setVisible(true);
+                    contactAvatar.setVisible(false);
+
                     contactAvatarImage.setImage(img);
 
                     // Disable preserve ratio to fill the circular area
@@ -678,15 +682,17 @@ public class ChatViewController implements Initializable {
                 }
             }
             }catch (Exception e) {
-                // Fallback to color circle
+                e.printStackTrace();
             }
         }
         // Generate color from name for avatar
         String hexColor = "#" + Integer.toHexString(name.hashCode()).substring(0, 6);
         if (hexColor.length() < 7)
             hexColor = "#5865F2";
-        contactAvatar.setFill(Color.web(hexColor));
+
         contactAvatarImage.setVisible(false);
+        contactAvatar.setVisible(true);
+        contactAvatar.setFill(Color.web(hexColor));
     }
 
     private String formatTimestamp(LocalDateTime time) {
