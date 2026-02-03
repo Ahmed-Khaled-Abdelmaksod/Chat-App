@@ -160,7 +160,7 @@ public class AuthController implements Initializable {
 //         load logo
         try {
             byte[] imageBytes = null;
-            try (InputStream inputStream = getClass().getResourceAsStream("/images/logo.png")) {
+            try (InputStream inputStream = getClass().getResourceAsStream("/images/logo3.jpeg")) {
                 if(inputStream != null){
                     imageBytes = inputStream.readAllBytes();
                 }
