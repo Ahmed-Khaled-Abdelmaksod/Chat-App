@@ -37,3 +37,28 @@
 .alert .dialog-pane .content {
     -fx-font-size: 14px;
 }
+/* The container for your custom VBox */
+.light-notification-container {
+    -fx-background-color: white;
+    -fx-background-radius: 5; /* Rounded corners like in the image */
+    -fx-border-color: #FAA61A; /* The yellow/orange color */
+    -fx-border-width: 0 0 0 5; /* The left thick accent bar */
+    -fx-padding: 15;           /* Spacing inside the white box */
+
+    /* Subtle bottom and right shadow */
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 10, 0, 0, 4);
+}
+
+/* Custom styles for the labels inside */
+.notification-title {
+    -fx-text-fill: #2C3E50;
+    -fx-font-family: "Segoe UI", "System";
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.notification-body {
+    -fx-text-fill: #5D6D7E;
+    -fx-font-family: "Segoe UI", "System";
+    -fx-font-size: 14px;
+}

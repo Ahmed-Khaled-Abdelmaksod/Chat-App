@@ -5,6 +5,7 @@ import gov.iti.jets.dto.BaseMessageDto;
 import gov.iti.jets.dto.GroupMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
 import gov.iti.jets.interfaces.clientcallbacks.ClientConnection;
+import gov.iti.jets.util.NotificationsManager;
 import javafx.application.Platform;
 
 import java.rmi.RemoteException;
@@ -67,6 +68,9 @@ public class ClientConnectionImpl extends UnicastRemoteObject implements ClientC
 
     @Override
     public void receiveAnnouncement(AnnouncementDto announcementDto) throws RemoteException {
+        Platform.runLater(() -> {
+            NotificationsManager.showNotification(announcementDto.getTitle(),announcementDto.getTitle());
+        });
         System.out.println("Announce title : " + announcementDto.getTitle());
         System.out.println("Announce content : " + announcementDto.getContent());
     }

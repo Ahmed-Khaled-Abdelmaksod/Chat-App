@@ -25,6 +25,7 @@ import javafx.stage.Stage;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URL;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -102,12 +103,17 @@ public class ChatViewController implements Initializable {
         }
 
 
-        // load logo
+        //         load logo
         try {
-            byte[] imageBytes = FileUtil.loadFile("C:\\Users\\arama\\OneDrive\\Desktop\\Chat-App\\client\\src\\main\\resources\\images\\logo1.png");
+            byte[] imageBytes = null;
+            try (InputStream inputStream = getClass().getResourceAsStream("/images/logo4.png")) {
+                if(inputStream != null){
+                    imageBytes = inputStream.readAllBytes();
+                }
+            }
             if(imageBytes != null) {
                 Image image = ImageUtils.bytesToImage(imageBytes);
-                logoImage.setImage(image);
+                if (image != null) logoImage.setImage(image);
             }
         } catch (IOException e) {
         }
@@ -639,6 +645,10 @@ public class ChatViewController implements Initializable {
                 File imageFile = new File(imagePath);
                 if (imageFile.exists()) {
                     Image img = new Image(imageFile.toURI().toString());
+
+                    contactAvatarImage.setVisible(true);
+                    contactAvatar.setVisible(false);
+
                     contactAvatarImage.setImage(img);
 
                     // Disable preserve ratio to fill the circular area
@@ -672,15 +682,17 @@ public class ChatViewController implements Initializable {
                 }
             }
             }catch (Exception e) {
-                // Fallback to color circle
+                e.printStackTrace();
             }
         }
         // Generate color from name for avatar
         String hexColor = "#" + Integer.toHexString(name.hashCode()).substring(0, 6);
         if (hexColor.length() < 7)
             hexColor = "#5865F2";
-        contactAvatar.setFill(Color.web(hexColor));
+
         contactAvatarImage.setVisible(false);
+        contactAvatar.setVisible(true);
+        contactAvatar.setFill(Color.web(hexColor));
     }
 
     private String formatTimestamp(LocalDateTime time) {

@@ -9,7 +9,8 @@ module gov.iti.jets.client {
     requires java.sql;
     requires java.desktop;
     requires javafx.swing;
-
+    requires org.controlsfx.controls;
+    requires javafx.media;
     // Open packages to JavaFX for FXML reflection
     opens gov.iti.jets to javafx.fxml;
     opens gov.iti.jets.controller to javafx.fxml;
