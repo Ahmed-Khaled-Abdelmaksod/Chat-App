@@ -4,6 +4,7 @@ import gov.iti.jets.dto.AttachmentDto;
 import gov.iti.jets.dto.GroupChatDto;
 import gov.iti.jets.dto.GroupMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
+import gov.iti.jets.enums.UserStatus;
 import gov.iti.jets.interfaces.clientcallbacks.ClientConnection;
 
 import java.rmi.Remote;
@@ -17,4 +18,6 @@ public interface ConversationService extends Remote {
     void sendGroupMessage(GroupMessageDto groupMessageDto) throws RemoteException, SQLException;
     void ping() throws RemoteException;
     Long createGroup(GroupChatDto groupChatDto) throws RemoteException, SQLException;
+
+    void updateMyStatus(String phone, UserStatus newStatus) throws RemoteException;
 }

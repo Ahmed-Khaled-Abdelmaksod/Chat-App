@@ -2,8 +2,10 @@ package gov.iti.jets.controller.dialog;
 
 import gov.iti.jets.commonutil.FileUtil;
 import gov.iti.jets.enums.UserStatus;
+import gov.iti.jets.interfaces.ConversationService;
 import gov.iti.jets.interfaces.User.UserServiceInt;
 import gov.iti.jets.model.UserSession;
+import gov.iti.jets.rmiservices.ConversationServiceGetter;
 import gov.iti.jets.rmiservices.UserServiceGetter;
 import gov.iti.jets.util.AlertUtils;
 import gov.iti.jets.util.ImageUtils;
@@ -24,6 +26,7 @@ import javafx.stage.Stage;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
+import java.util.Objects;
 import java.util.ResourceBundle;
 
 /**
@@ -298,8 +301,7 @@ public class MyProfileDialogController implements Initializable {
             userSession.setBio(bio);
         }
 
-        if(profileBytes != null &&
-                !userSession.getProfilePictureUrl().equals(newPictureUrl) ){
+        if(profileBytes != null && !Objects.equals(userSession.getProfilePictureUrl(), newPictureUrl)){
             try {
                 userService.updatePicture(profileBytes, userSession.getUserId());
             } catch (Exception serverEx) {
@@ -312,7 +314,9 @@ public class MyProfileDialogController implements Initializable {
         if(currentStatus != null &&
                 !currentStatus.equals(userSession.getStatus())) {
             try {
-                userService.updateUserStatus(userSession.getUserId(), UserStatus.valueOf(currentStatus));
+                // Use ConversationService to update status with broadcast to contacts
+                ConversationService conversationService = ConversationServiceGetter.getConversationService();
+                conversationService.updateMyStatus(userSession.getPhoneNumber(), UserStatus.valueOf(currentStatus));
             } catch (Exception serverEx) {
 
                 serverEx.printStackTrace();
