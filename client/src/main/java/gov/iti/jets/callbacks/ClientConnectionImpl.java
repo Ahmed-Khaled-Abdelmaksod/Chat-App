@@ -5,6 +5,7 @@ import gov.iti.jets.dto.BaseMessageDto;
 import gov.iti.jets.dto.GroupMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
 import gov.iti.jets.interfaces.clientcallbacks.ClientConnection;
+import gov.iti.jets.model.UserSession;
 import gov.iti.jets.util.NotificationsManager;
 import javafx.application.Platform;
 
@@ -12,6 +13,7 @@ import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 public class ClientConnectionImpl extends UnicastRemoteObject implements ClientConnection {
@@ -44,8 +46,10 @@ public class ClientConnectionImpl extends UnicastRemoteObject implements ClientC
 
     @Override
     public void receivePrivateMessage(BaseMessageDto messageDto) throws RemoteException {
-        System.out.println("Message received: " + messageDto.getContent() + " from " + messageDto.getSenderPhone());
-
+        System.out.println("Message received: " + messageDto.getContent() + " from " + messageDto.getSenderName());
+        if(!Objects.equals(messageDto.getChatId(), UserSession.getInstance().getCurrentOpenedChat())) {
+            NotificationsManager.showNotification("a message received from " + messageDto.getSenderName(),messageDto.getContent());
+        }
         // Notify listeners on JavaFX Application Thread
         Platform.runLater(() -> {
             for (Consumer<BaseMessageDto> listener : messageListeners) {
@@ -57,7 +61,6 @@ public class ClientConnectionImpl extends UnicastRemoteObject implements ClientC
     @Override
     public void receiveGroupMessage(GroupMessageDto messageDto) throws RemoteException {
         System.out.println("Group Message received: " + messageDto.getContent() + " from " + messageDto.getSenderPhone());
-
         // Notify listeners on JavaFX Application Thread
         Platform.runLater(() -> {
             for (Consumer<BaseMessageDto> listener : messageListeners) {

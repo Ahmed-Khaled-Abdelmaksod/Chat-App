@@ -25,6 +25,9 @@ public class UserSession {
     private String status;
     private String profilePictureUrl;
     private ChatDto pendingChatToOpen; // Used to pass chat between views
+    private Long currentOpenedChat;
+
+
 
     private UserSession() {
     }
@@ -173,5 +176,12 @@ public class UserSession {
         ChatDto chat = pendingChatToOpen;
         pendingChatToOpen = null;
         return chat;
+    }
+    public Long getCurrentOpenedChat() {
+        return currentOpenedChat;
+    }
+
+    public void setCurrentOpenedChat(Long currentOpenedChat) {
+        this.currentOpenedChat = currentOpenedChat;
     }
 }
