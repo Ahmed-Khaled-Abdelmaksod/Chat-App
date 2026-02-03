@@ -32,6 +32,7 @@ import javafx.util.Duration;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URL;
 import java.rmi.RemoteException;
 import java.util.ResourceBundle;
@@ -156,17 +157,20 @@ public class AuthController implements Initializable {
             loginPasswordField.setVisible(true);
         }
 
-
-        // load logo
+//         load logo
         try {
-            byte[] imageBytes = FileUtil.loadFile("C:\\Users\\arama\\OneDrive\\Desktop\\Chat-App\\client\\src\\main\\resources\\images\\logo.png");
+            byte[] imageBytes = null;
+            try (InputStream inputStream = getClass().getResourceAsStream("/images/logo.png")) {
+                if(inputStream != null){
+                    imageBytes = inputStream.readAllBytes();
+                }
+            }
             if(imageBytes != null) {
                 Image image = ImageUtils.bytesToImage(imageBytes);
-                logoImage.setImage(image);
+                if (image != null) logoImage.setImage(image);
             }
         } catch (IOException e) {
         }
-
     }
 
     private void initializeComboBoxes() {
