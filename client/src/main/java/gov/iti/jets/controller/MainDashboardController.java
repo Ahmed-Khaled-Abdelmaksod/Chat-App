@@ -112,6 +112,9 @@ public class MainDashboardController implements Initializable {
             e.printStackTrace();
         }
 
+        // Register for real-time status updates in the chat list
+        registerStatusListener();
+
         // check if ther are pending chats, from the contacts screen
         ChatDto pendingChat = UserSession.getInstance().consumePendingChat();
         if (pendingChat != null) {
