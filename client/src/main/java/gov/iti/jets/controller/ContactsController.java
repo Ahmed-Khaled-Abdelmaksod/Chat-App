@@ -38,6 +38,8 @@ import java.util.ResourceBundle;
  * Controller for the Contacts View with simple flat list.
  */
 public class ContactsController implements Initializable {
+    private static ContactsController instance;
+    public static ContactsController getInstance() { return instance; }
 
     @FXML
     private Button btnAddContact;
@@ -47,13 +49,15 @@ public class ContactsController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         try {
-            initializeContactsList();
+            instance = this;
+            refreshContactsList();
         } catch (SQLException | RemoteException e) {
             throw new RuntimeException(e);
         }
     }
 
-    private void initializeContactsList() throws SQLException, RemoteException {
+    public void refreshContactsList() throws SQLException, RemoteException {
+        contactsListView.getItems().clear();
         // Apply custom cell factory with chat callback
         contactsListView.setCellFactory(listView -> new ContactListCell(this::openChat));
 
