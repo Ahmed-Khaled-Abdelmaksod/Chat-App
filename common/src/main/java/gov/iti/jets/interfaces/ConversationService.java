@@ -3,6 +3,7 @@ package gov.iti.jets.interfaces;
 import gov.iti.jets.dto.AttachmentDto;
 import gov.iti.jets.dto.GroupMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
+import gov.iti.jets.enums.UserStatus;
 import gov.iti.jets.interfaces.clientcallbacks.ClientConnection;
 
 import java.rmi.Remote;
@@ -15,4 +16,6 @@ public interface ConversationService extends Remote {
     void sendPrivateMessage(PrivateMessageDto messageDto) throws RemoteException;
     void sendGroupMessage(GroupMessageDto groupMessageDto) throws RemoteException, SQLException;
     void ping() throws RemoteException;
+
+    void updateMyStatus(String phone, UserStatus newStatus) throws RemoteException;
 }
