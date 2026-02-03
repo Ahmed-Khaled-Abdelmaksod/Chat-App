@@ -54,7 +54,6 @@ public class ContactsController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         try {
-            initializeContactsList();
             registerStatusListener();
             instance = this;
             refreshContactsList();
@@ -83,7 +82,6 @@ public class ContactsController implements Initializable {
         ClientConnectionImpl.getInstance().addStatusListener(statusListener);
     }
 
-    private void initializeContactsList() throws SQLException, RemoteException {
     public void refreshContactsList() throws SQLException, RemoteException {
         contactsListView.getItems().clear();
         // Apply custom cell factory with chat callback
