@@ -8,6 +8,7 @@ import gov.iti.jets.dto.BaseMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
 import gov.iti.jets.dto.GroupMessageDto;
 import gov.iti.jets.enums.UserStatus;
+import gov.iti.jets.model.UserSession;
 import gov.iti.jets.rmiservices.ConversationServiceGetter;
 import gov.iti.jets.util.AlertUtils;
 import gov.iti.jets.util.ImageUtils;
@@ -126,6 +127,7 @@ public class ChatViewController implements Initializable {
 
     private void onIncomingMessage(BaseMessageDto msg) {
         System.out.println("ChatView received msg: " + msg);
+        System.out.println("Message from " + msg.getSenderName());
         if (currentChatId != null && currentChatId.equals(msg.getChatId())) {
             // Check if it's from the other person (to avoid duplicating own messages if
             // server echoes back)
@@ -279,7 +281,8 @@ public class ChatViewController implements Initializable {
                     groupMsgDto.setSenderPhone(gov.iti.jets.model.UserSession.getInstance().getPhoneNumber());
                     groupMsgDto.setContent(text);
                     groupMsgDto.setSentAt(java.time.LocalDateTime.now());
-
+                    groupMsgDto.setSenderName(UserSession.getInstance().getDisplayName());
+                    groupMsgDto.setGroupName(contactName.getText());
                     ConversationServiceGetter.getConversationService().sendGroupMessage(groupMsgDto);
                     System.out.println("Group message sent to group " + currentChatId);
 
@@ -291,7 +294,7 @@ public class ChatViewController implements Initializable {
                     msgDto.setSenderPhone(gov.iti.jets.model.UserSession.getInstance().getPhoneNumber());
                     msgDto.setContent(text);
                     msgDto.setSentAt(java.time.LocalDateTime.now());
-
+                    msgDto.setSenderName(UserSession.getInstance().getDisplayName());
                     ConversationServiceGetter.getConversationService().sendPrivateMessage(msgDto);
                     System.out.println("Message sent to " + receiverPhone);
                 }
@@ -350,7 +353,8 @@ public class ChatViewController implements Initializable {
                     msgDto.setAttachmentDto(attachmentDto);
                     msgDto.setSenderPhone(gov.iti.jets.model.UserSession.getInstance().getPhoneNumber());
                     msgDto.setSentAt(java.time.LocalDateTime.now());
-
+                    msgDto.setSenderName(UserSession.getInstance().getDisplayName());
+                    msgDto.setGroupName(contactName.getText());
                     ConversationServiceGetter.getConversationService().sendGroupMessage(msgDto);
                     System.out.println("Message with attachment sent to " + receiverPhone);
                 } catch (Exception e) {
@@ -366,7 +370,7 @@ public class ChatViewController implements Initializable {
                     msgDto.setAttachmentDto(attachmentDto);
                     msgDto.setSenderPhone(gov.iti.jets.model.UserSession.getInstance().getPhoneNumber());
                     msgDto.setSentAt(java.time.LocalDateTime.now());
-
+                    msgDto.setSenderName(UserSession.getInstance().getDisplayName());
                     ConversationServiceGetter.getConversationService().sendPrivateMessage(msgDto);
                     System.out.println("Message with attachment sent to " + receiverPhone);
                 } catch (Exception e) {
@@ -559,7 +563,7 @@ public class ChatViewController implements Initializable {
         this.isGroupChat = isGroup;
         this.currentUserId = userId;
         this.receiverPhone = receiverPhone;
-
+        UserSession.getInstance().setCurrentOpenedChat(chatId);
         // Set header info
         contactName.setText(name);
         updateStatusDisplay(status);
