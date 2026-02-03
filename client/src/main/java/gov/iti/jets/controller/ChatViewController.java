@@ -106,7 +106,7 @@ public class ChatViewController implements Initializable {
         //         load logo
         try {
             byte[] imageBytes = null;
-            try (InputStream inputStream = getClass().getResourceAsStream("/images/logo1.png")) {
+            try (InputStream inputStream = getClass().getResourceAsStream("/images/logo4.png")) {
                 if(inputStream != null){
                     imageBytes = inputStream.readAllBytes();
                 }
