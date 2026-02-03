@@ -277,6 +277,7 @@ public class ChatViewController implements Initializable {
                     groupMsgDto.setContent(text);
                     groupMsgDto.setSentAt(java.time.LocalDateTime.now());
                     groupMsgDto.setSenderName(UserSession.getInstance().getDisplayName());
+                    groupMsgDto.setGroupName(contactName.getText());
                     ConversationServiceGetter.getConversationService().sendGroupMessage(groupMsgDto);
                     System.out.println("Group message sent to group " + currentChatId);
 
@@ -348,7 +349,7 @@ public class ChatViewController implements Initializable {
                     msgDto.setSenderPhone(gov.iti.jets.model.UserSession.getInstance().getPhoneNumber());
                     msgDto.setSentAt(java.time.LocalDateTime.now());
                     msgDto.setSenderName(UserSession.getInstance().getDisplayName());
-
+                    msgDto.setGroupName(contactName.getText());
                     ConversationServiceGetter.getConversationService().sendGroupMessage(msgDto);
                     System.out.println("Message with attachment sent to " + receiverPhone);
                 } catch (Exception e) {
