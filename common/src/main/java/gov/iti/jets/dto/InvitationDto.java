@@ -1,11 +1,15 @@
 package gov.iti.jets.dto;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 
 public class InvitationDto implements Serializable {
     private Long id;
     private Long senderId;
+    private String senderName;
     private String phoneNumber;
+    LocalDateTime createdAt;
+
 
     public Long getId() {
         return id;
@@ -13,6 +17,14 @@ public class InvitationDto implements Serializable {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getSenderName() {
+        return senderName;
+    }
+
+    public void setSenderName(String senderName) {
+        this.senderName = senderName;
     }
 
     public Long getSenderId() {
@@ -31,6 +43,14 @@ public class InvitationDto implements Serializable {
         this.phoneNumber = phoneNumber;
     }
 
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
     @Override
     public String toString() {
         return "InvitationDto{" +
@@ -39,4 +59,5 @@ public class InvitationDto implements Serializable {
                 ", phoneNumber='" + phoneNumber + '\'' +
                 '}';
     }
+
 }
