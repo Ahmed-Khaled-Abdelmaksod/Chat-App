@@ -1,11 +1,20 @@
 package gov.iti.jets.controller.dialog;
 
+import gov.iti.jets.controller.ContactsController;
+import gov.iti.jets.dto.InvitationDto;
+import gov.iti.jets.dto.UserDto;
+import gov.iti.jets.interfaces.InvitationService;
+import gov.iti.jets.model.UserSession;
+import gov.iti.jets.rmiservices.ContactServiceGetter;
+import gov.iti.jets.rmiservices.InvitationServiceGetter;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 
 import java.net.URL;
+import java.rmi.RemoteException;
+import java.sql.SQLException;
 import java.util.ResourceBundle;
 
 /**
@@ -46,7 +55,7 @@ public class AddContactDialogController implements Initializable {
     }
 
     @FXML
-    private void handleSendInvitation() {
+    private void handleSendInvitation() throws SQLException, RemoteException, SQLException, RemoteException {
         String phone = phoneNumberField.getText().trim();
 
         // Validate phone
@@ -60,23 +69,57 @@ public class AddContactDialogController implements Initializable {
             return;
         }
 
-        // Format full phone number
+        InvitationService invitationService = InvitationServiceGetter.getInvitationService();
+        UserDto userDto = new UserDto();
+        userDto.setPhoneNumber(phone);
+
+        InvitationDto invitationDto = new InvitationDto();
+        invitationDto.setSenderId(UserSession.getInstance().getUserId());
+        invitationDto.setPhoneNumber(phone);
+        Long id =invitationService.createInvitation(invitationDto);
         String fullPhone = "+20" + phone;
 
-        // TODO: Send invitation to server
-        System.out.println("Sending invitation to: " + fullPhone);
+        if(id == -1L){
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Invitation Not Sent");
+            alert.setHeaderText(null);
+            alert.setContentText("User with Phone:  " + fullPhone
+                    + "doesn't exist!\n\nPlease Enter a valid phone number .");
 
-        // Show success and close
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Invitation Sent");
-        alert.setHeaderText(null);
-        alert.setContentText("Invitation sent to " + fullPhone
-                + "!\n\nThey will receive a notification to accept your contact request.");
+            // Style the alert
+            alert.getDialogPane().setStyle("-fx-font-family: 'Segoe UI', sans-serif;");
 
-        // Style the alert
-        alert.getDialogPane().setStyle("-fx-font-family: 'Segoe UI', sans-serif;");
+            alert.showAndWait();
+        }
 
-        alert.showAndWait();
+        else {
+            // TODO: Send invitation to server
+            System.out.println("Sending invitation to: " + fullPhone);
+
+            // Show success and close
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Invitation Sent");
+            alert.setHeaderText(null);
+            if(id== -100L){
+
+                alert.setContentText("User with phone:  " + fullPhone
+                        + " already sent you an invitation!\n\nYou are now contacts");
+                //NotificationsDialogController.getInstance().removeRequestBySenderPhone(phone);
+                ContactsController.getInstance().refreshContactsList();
+
+            }
+            else{
+                alert.setContentText("Invitation sent to " + fullPhone
+                        + "!\n\nThey will receive a notification to accept your contact request.");
+            }
+
+
+
+            // Style the alert
+            alert.getDialogPane().setStyle("-fx-font-family: 'Segoe UI', sans-serif;");
+
+            alert.showAndWait();
+        }
         closeDialog();
     }
 
