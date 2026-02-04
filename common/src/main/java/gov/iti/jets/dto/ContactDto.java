@@ -11,7 +11,7 @@ public class ContactDto implements Serializable{
     private String category;
     private String displayName;     // from users table
     private String email;           // optional
-    private String picture;         // URL or base64 for profile pic
+    private byte[] picture;         // URL or base64 for profile pic
     private String phone;
     private Timestamp addedAt;      // when added as contact
     private UserStatus status;
@@ -20,7 +20,7 @@ public class ContactDto implements Serializable{
 
     }
 
-    public ContactDto(long contactId, String category, String displayName, String email, String picture, String phone, UserStatus status) {
+    public ContactDto(long contactId, String category, String displayName, String email, byte[] picture, String phone, UserStatus status) {
         this.contactId = contactId;
         this.category = category;
         this.displayName = displayName;
@@ -63,11 +63,11 @@ public class ContactDto implements Serializable{
         this.email = email;
     }
 
-    public String getPicture() {
+    public byte[] getPicture() {
         return picture;
     }
 
-    public void setPicture(String picture) {
+    public void setPicture(byte[] picture) {
         this.picture = picture;
     }
 

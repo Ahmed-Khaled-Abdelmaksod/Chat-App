@@ -8,15 +8,18 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
+import javafx.scene.image.Image;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.scene.paint.ImagePattern;
 import javafx.scene.shape.Circle;
 import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
 import org.kordamp.ikonli.javafx.FontIcon;
 
+import java.io.ByteArrayInputStream;
 import java.util.function.Consumer;
 
 /**
@@ -101,9 +104,22 @@ public class ContactSelectCell extends ListCell<ContactSelectCell.ContactItem> {
 
         if (empty || item == null) {
             setGraphic(null);
+            avatar.setFill(null);
         } else {
             nameLabel.setText(item.name);
-            avatar.setFill(Color.web(item.avatarColor));
+
+            if (item.getDto().getPicture() != null) {
+
+                Image image = new Image(
+                        new ByteArrayInputStream(item.getDto().getPicture())
+                );
+
+                avatar.setFill(new ImagePattern(image));
+
+            } else {
+                avatar.setFill(Color.web(item.avatarColor));
+            }
+
 
             // Status - use proper color mapping
             String statusText = getStatusText(item.status);
@@ -165,6 +181,7 @@ public class ContactSelectCell extends ListCell<ContactSelectCell.ContactItem> {
         public final String id;
         public final String name;
         public final String phone;
+        public byte[] profilePicture;
         public final String avatarColor;
         public UserStatus status;
         public boolean selected;
@@ -177,6 +194,15 @@ public class ContactSelectCell extends ListCell<ContactSelectCell.ContactItem> {
             this.avatarColor = ColorsUtil.generateColor(id);
             this.status = dto.getStatus() != null ? dto.getStatus() : UserStatus.OFFLINE;
             this.selected = false;
+
+            this.profilePicture = dto.getPicture();
+        }
+
+        public void setProfilePicture(byte[] pic){
+            profilePicture = pic;
+        }
+        public byte[] getProfilePicture(){
+            return profilePicture;
         }
 
         public ContactDto getDto() {

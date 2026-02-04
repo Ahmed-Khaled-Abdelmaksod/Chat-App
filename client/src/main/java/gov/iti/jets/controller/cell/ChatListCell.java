@@ -4,15 +4,18 @@ import gov.iti.jets.dto.ChatDto;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
+import javafx.scene.image.Image;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.scene.paint.ImagePattern;
 import javafx.scene.shape.Circle;
 import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
 import org.kordamp.ikonli.javafx.FontIcon;
 
+import java.io.ByteArrayInputStream;
 import java.text.SimpleDateFormat;
 
 /**
@@ -107,6 +110,7 @@ public class ChatListCell extends ListCell<ChatDto> {
 
         if (empty || item == null) {
             setGraphic(null);
+            avatar.setFill(null);   // IMPORTANT: prevent reuse bug
         } else {
             nameLabel.setText(item.getName());
             messageLabel.setText(item.getLastMessage());
@@ -119,14 +123,24 @@ public class ChatListCell extends ListCell<ChatDto> {
                 timeLabel.setText("");
             }
 
-            // Set avatar color (Deterministic generation based on name)
-            String color = "#" + Integer.toHexString(item.getName().hashCode());
+            if (item.getProfileImage() != null && item.getProfileImage().length > 0) {
 
-            if(color.length() > 7) color = color.substring(0, 7);
-            // Ensure it's a valid hex color, fallback if short
-            if (color.length() < 7)
-                color = "#5865F2";
-            avatar.setFill(Color.web(color));
+                Image image = new Image(
+                        new ByteArrayInputStream(item.getProfileImage())
+                );
+                avatar.setFill(new ImagePattern(image));
+            }
+            else {
+                // Set avatar color (Deterministic generation based on name)
+                String color = "#" + Integer.toHexString(item.getName().hashCode());
+
+                if(color.length() > 7) color = color.substring(0, 7);
+                // Ensure it's a valid hex color, fallback if short
+                if (color.length() < 7)
+                    color = "#5865F2";
+                avatar.setFill(Color.web(color));
+            }
+
 
             // Show/hide group badge
             groupBadge.setVisible(item.isGroup());

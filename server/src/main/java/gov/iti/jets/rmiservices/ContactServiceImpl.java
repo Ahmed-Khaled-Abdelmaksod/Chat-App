@@ -1,5 +1,6 @@
 package gov.iti.jets.rmiservices;
 
+import gov.iti.jets.commonutil.FileUtil;
 import gov.iti.jets.dao.ContactDao;
 import gov.iti.jets.dao.ContactDaoImpl;
 import gov.iti.jets.dao.UserDao;
@@ -9,6 +10,7 @@ import gov.iti.jets.entity.Contact;
 import gov.iti.jets.entity.User;
 import gov.iti.jets.interfaces.contact.ContactServiceInt;
 
+import java.io.IOException;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.sql.SQLException;
@@ -42,7 +44,11 @@ public class ContactServiceImpl extends UnicastRemoteObject implements ContactSe
                     ContactDto contactDto = new ContactDto();
                     contactDto.setContactId(user.get().getId());
                     contactDto.setDisplayName(user.get().getFirstName());
-                    contactDto.setPicture(user.get().getPictureUrl());
+
+                    String url = user.get().getPictureUrl();
+                    byte[] pic = FileUtil.loadFile(url);
+                    contactDto.setPicture(pic);
+
                     contactDto.setEmail(user.get().getEmail());
                     contactDto.setPhone(user.get().getPhoneNumber());
                     contactDto.setCategory(c.getCategory());
@@ -52,6 +58,8 @@ public class ContactServiceImpl extends UnicastRemoteObject implements ContactSe
             }
         } catch (SQLException e) {
             e.printStackTrace();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
         return  contactDtos;
     }

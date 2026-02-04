@@ -3,6 +3,7 @@ package gov.iti.jets.controller;
 import gov.iti.jets.callbacks.ClientConnectionImpl;
 import gov.iti.jets.commonutil.FileUtil;
 import gov.iti.jets.controller.cell.ContactSelectCell;
+import gov.iti.jets.controller.dialog.ContactProfileViewController;
 import gov.iti.jets.dto.AttachmentDto;
 import gov.iti.jets.dto.BaseMessageDto;
 import gov.iti.jets.dto.PrivateMessageDto;
@@ -13,8 +14,11 @@ import gov.iti.jets.rmiservices.ConversationServiceGetter;
 import gov.iti.jets.util.AlertUtils;
 import gov.iti.jets.util.ImageUtils;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -91,6 +95,9 @@ public class ChatViewController implements Initializable {
     private boolean isGroupChat;
     private Long currentUserId;
     private String receiverPhone;
+    private String receiverBio ;
+    private Image receiverProfileImage;
+    private String receiverProfileImagePath;
 
     // Status listener reference
     private BiConsumer<String, UserStatus> statusListener;
@@ -529,10 +536,48 @@ public class ChatViewController implements Initializable {
 
     // ===== More Options Handlers =====
 
+    @FXML
     private void handleViewProfile() {
-        System.out.println("Viewing profile...");
-        // TODO: Show contact profile
+        // if no chat selected
+        if (currentChatId == null && (receiverPhone == null || receiverPhone.isBlank())) {
+            AlertUtils.showError("No contact", "Select a contact to view profile.");
+            return;
+        }
+
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/dialogs/ContactProfileView.fxml"));
+            Parent root = loader.load();
+
+            // Pass minimal info we have. If you have a server API to fetch full profile (bio/picture),
+            // call it here and pass the results to setContact(...)
+            ContactProfileViewController ctrl = loader.getController();
+
+            String name = contactName != null ? contactName.getText() : null;
+            String phone = receiverPhone;
+            String status = contactStatus != null ? contactStatus.getText() : null;
+
+
+            ctrl.setContact(null, name, phone, receiverProfileImagePath, receiverBio, status);
+
+            Stage stage = new Stage();
+            stage.setTitle(name != null ? name : "Contact");
+            stage.initOwner(btnMore.getScene().getWindow());
+            stage.initModality(javafx.stage.Modality.WINDOW_MODAL);
+            stage.setResizable(false);
+
+            Scene scene = new Scene(root);
+            // Optionally add your app stylesheet
+            // scene.getStylesheets().add(getClass().getResource("/styles/app.css").toExternalForm());
+
+            stage.setScene(scene);
+            stage.show();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            AlertUtils.showError("Error", "Failed to open profile view.");
+        }
     }
+
 
     private void handleBlockContact() {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
@@ -576,7 +621,7 @@ public class ChatViewController implements Initializable {
 
     public void loadChat(Long chatId, String name, String imagePath, UserStatus status,
             List<? extends BaseMessageDto> messages, Long userId, String receiverPhone,
-            boolean isGroup) {
+            boolean isGroup, String bio) {
         this.currentChatId = chatId;
         this.isGroupChat = isGroup;
         this.currentUserId = userId;
@@ -590,8 +635,9 @@ public class ChatViewController implements Initializable {
         // Set header info
         contactName.setText(name);
         updateStatusDisplay(status);
-        loadContactImage(imagePath, name);
+        loadChatImage(imagePath, name);
 
+        receiverBio = bio;
         // Clear existing messages
         messageContainer.getChildren().clear();
 
@@ -695,17 +741,19 @@ public class ChatViewController implements Initializable {
         contactStatus.setStyle("-fx-text-fill: " + color + ";");
     }
 
-    private void loadContactImage(String imagePath, String name) {
+    private void loadChatImage(String imagePath, String name) {
         if (imagePath != null && !imagePath.isEmpty()) {
             try {
                 File imageFile = new File(imagePath);
                 if (imageFile.exists()) {
-                    Image img = new Image(imageFile.toURI().toString());
+                    receiverProfileImage = new Image(imageFile.toURI().toString());
+
+                    receiverProfileImagePath = imagePath;
 
                     contactAvatarImage.setVisible(true);
                     contactAvatar.setVisible(false);
 
-                    contactAvatarImage.setImage(img);
+                    contactAvatarImage.setImage(receiverProfileImage);
 
                     // Disable preserve ratio to fill the circular area
                     contactAvatarImage.setPreserveRatio(false);
@@ -716,8 +764,8 @@ public class ChatViewController implements Initializable {
                     contactAvatarImage.setFitHeight(diameter);
 
                     // Center the image viewport to show the center of the image
-                    double imageWidth = img.getWidth();
-                    double imageHeight = img.getHeight();
+                    double imageWidth = receiverProfileImage.getWidth();
+                    double imageHeight = receiverProfileImage.getHeight();
 
                     if (imageWidth > 0 && imageHeight > 0) {
                         double aspectRatio = imageWidth / imageHeight;
