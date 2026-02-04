@@ -97,7 +97,7 @@ public class ClientConnectionImpl extends UnicastRemoteObject implements ClientC
             boolean isOnlineOfflineEvent) throws RemoteException {
         System.out.println("Status update: " + contactName + " (" + contactPhone + ") is now " + newStatus
                 + " [isOnlineOfflineEvent=" + isOnlineOfflineEvent + "]");
-        NotificationsManager.showNotification(contactName, newStatus.name());
+        // NotificationsManager.showNotification(contactName, newStatus.name());
         Platform.runLater(() -> {
             if (isOnlineOfflineEvent) {
                 if (newStatus == UserStatus.OFFLINE) {
