@@ -13,6 +13,7 @@ import gov.iti.jets.model.UserSession;
 import gov.iti.jets.rmiservices.ConversationServiceGetter;
 import gov.iti.jets.util.AlertUtils;
 import gov.iti.jets.util.ImageUtils;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -20,12 +21,13 @@ import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.media.VideoTrack;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.Region;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
@@ -99,7 +101,6 @@ public class ChatViewController implements Initializable {
 
     // Media player tracking
     private MediaPlayer currentAudioPlayer;
-    private MediaPlayer currentVideoPlayer;
     private Map<Button, MediaPlayer> audioPlayers = new HashMap<>();
 
     // Context menu for more options
@@ -150,40 +151,76 @@ public class ChatViewController implements Initializable {
         }
     }
 
+    /**
+     * Handles incoming messages from network thread - MUST use Platform.runLater for UI updates
+     */
     private void onIncomingMessage(BaseMessageDto msg) {
         System.out.println("ChatView received msg: " + msg);
         System.out.println("Message from " + msg.getSenderName());
+
+        // Check if message belongs to current chat
         if (currentChatId != null && currentChatId.equals(msg.getChatId())) {
-            // Check if it's from the other person
+            // Check if it's from the other person (not from us)
             if (!msg.getSenderId().equals(currentUserId)) {
-                String timestamp = formatTimestamp(msg.getSentAt());
-                String senderName = null;
-                if (isGroupChat) {
-                    senderName = msg.getSenderName();
-                    if (senderName == null)
-                        senderName = msg.getSenderPhone();
-                }
-                if (msg.getAttachmentDto() != null &&
-                        msg.getAttachmentDto().getBytesArr() != null &&
-                        msg.getAttachmentDto().getBytesArr().length > 0) {
-                    AttachmentDto attachment = msg.getAttachmentDto();
 
+                // CRITICAL: Network callbacks run on network thread, not FX thread
+                // Must use Platform.runLater for ALL UI updates
+                Platform.runLater(() -> {
                     try {
-                        String url = FileUtil.saveFile(
-                                attachment.getBytesArr(),
-                                msg.getSenderId() + "\\Attachments",
-                                attachment.getFileName()
-                        );
+                        String timestamp = formatTimestamp(msg.getSentAt());
+                        String senderName = null;
 
-                        addAttachmentBubble(new File(url), url, attachment.getBytesArr(), false, timestamp,
-                                attachment.getFileName(), senderName);
-                    } catch (IOException e) {
+                        if (isGroupChat) {
+                            senderName = msg.getSenderName();
+                            if (senderName == null) {
+                                senderName = msg.getSenderPhone();
+                            }
+                        }
+
+                        // Check if message has attachment
+                        if (msg.getAttachmentDto() != null &&
+                                msg.getAttachmentDto().getBytesArr() != null &&
+                                msg.getAttachmentDto().getBytesArr().length > 0) {
+
+                            AttachmentDto attachment = msg.getAttachmentDto();
+
+                            try {
+                                String url = FileUtil.saveFile(
+                                        attachment.getBytesArr(),
+                                        msg.getSenderId() + "\\Attachments",
+                                        attachment.getFileName()
+                                );
+
+                                addAttachmentBubble(
+                                        new File(url),
+                                        url,
+                                        attachment.getBytesArr(),
+                                        false,
+                                        timestamp,
+                                        attachment.getFileName(),
+                                        senderName
+                                );
+                            } catch (IOException e) {
+                                e.printStackTrace();
+                                System.err.println("IOException in onIncomingMessage: " + e.getMessage());
+
+                                // Show error in UI
+                                addMessageBubble(
+                                        "[Error: Could not load attachment]",
+                                        false,
+                                        timestamp,
+                                        senderName
+                                );
+                            }
+                        } else {
+                            // Text message only
+                            addMessageBubble(msg.getContent(), false, timestamp, senderName);
+                        }
+                    } catch (Exception e) {
+                        System.err.println("Error processing incoming message: " + e.getMessage());
                         e.printStackTrace();
-                        System.out.println("IOException in onIncomingMessage");
                     }
-                } else {
-                    addMessageBubble(msg.getContent(), false, timestamp, senderName);
-                }
+                });
             }
         }
     }
@@ -217,23 +254,6 @@ public class ChatViewController implements Initializable {
             int lines = newVal.split("\n").length;
             messageInput.setPrefRowCount(Math.min(lines, 5));
         });
-    }
-
-    private void addMockMessages() {
-        // Hide empty state and show messages
-        emptyState.setVisible(false);
-        emptyState.setManaged(false);
-
-        // Add sample incoming message
-        addMessageBubble("Hey! How are you doing?", false, "10:30 AM");
-        addMessageBubble("I'm working on the chat project", false, "10:31 AM");
-
-        // Add sample outgoing message
-        addMessageBubble("Hi! I'm doing great, thanks!", true, "10:32 AM");
-        addMessageBubble("That sounds awesome! Need any help?", true, "10:32 AM");
-
-        // Add another incoming message
-        addMessageBubble("Yes! Can you review the UI design?", false, "10:35 AM");
     }
 
     private void addMessageBubble(String text, boolean isOutgoing, String timestamp) {
@@ -529,7 +549,7 @@ public class ChatViewController implements Initializable {
                 return;
             }
 
-            // Create a thumbnail with play button overlay12312312312
+            // Create a thumbnail with play button overlay
             StackPane videoPreview = new StackPane();
             videoPreview.setPrefSize(240, 180);
             videoPreview.setMaxSize(240, 180);
@@ -558,9 +578,9 @@ public class ChatViewController implements Initializable {
 
             videoPreview.getChildren().addAll(bgRect, playButton);
 
-            // Click to play video in-chat
+            // Click to open video in new window
             videoPreview.setOnMouseClicked(ev -> {
-                playVideoInChat(bubble, videoPath, videoPreview);
+                openVideoViewer(videoPath);
             });
 
             bubble.getChildren().add(videoPreview);
@@ -571,7 +591,7 @@ public class ChatViewController implements Initializable {
         }
     }
 
-    // ===== AUDIO PREVIEW (WhatsApp-style) =====
+    // ===== AUDIO PREVIEW
     private void addAudioPreview(VBox bubble, String audioPath, String fileName, boolean isOutgoing) {
         try {
             File audioFile = new File(audioPath);
@@ -655,19 +675,154 @@ public class ChatViewController implements Initializable {
     private void addDocumentPreview(VBox bubble, String filePath, String fileName, byte[] fileBytes) {
         HBox fileRow = new HBox(8);
         fileRow.setAlignment(Pos.CENTER_LEFT);
+        fileRow.setStyle("-fx-padding: 8px; -fx-background-color: rgba(0, 0, 0, 0.05); " +
+                "-fx-background-radius: 8px; -fx-cursor: hand;");
 
-        Label clipIcon = new Label("📎");
-        clipIcon.setStyle("-fx-font-size: 16px;");
+        // Get file icon based on extension
+        String icon = getFileIcon(fileName);
+        Label fileIcon = new Label(icon);
+        fileIcon.setStyle("-fx-font-size: 24px;");
 
-        Hyperlink link = new Hyperlink(fileName);
-        link.setOnAction(ev -> openFileWithSystemApp(filePath));
+        // File info container
+        VBox fileInfo = new VBox(2);
 
+        Label fileNameLabel = new Label(fileName);
+        fileNameLabel.setStyle("-fx-font-size: 13px; -fx-font-weight: bold;");
+        fileNameLabel.setWrapText(false);
+        fileNameLabel.setMaxWidth(200);
+
+        // File size and type
         long sizeKb = fileBytes == null ? -1 : (fileBytes.length / 1024);
-        Label sizeLabel = new Label(sizeKb >= 0 ? (sizeKb + " KB") : "");
-        sizeLabel.getStyleClass().add("message-attach-size");
+        String fileType = getFileType(fileName);
+        String sizeInfo = "";
+        if (sizeKb >= 1024) {
+            sizeInfo = String.format("%.1f MB", sizeKb / 1024.0);
+        } else if (sizeKb >= 0) {
+            sizeInfo = sizeKb + " KB";
+        }
 
-        fileRow.getChildren().addAll(clipIcon, link, sizeLabel);
+        Label fileDetails = new Label(fileType + (sizeInfo.isEmpty() ? "" : " • " + sizeInfo));
+        fileDetails.setStyle("-fx-font-size: 11px; -fx-text-fill: #666666;");
+
+        fileInfo.getChildren().addAll(fileNameLabel, fileDetails);
+
+        // Download/Open icon
+        Label actionIcon = new Label("📥");
+        actionIcon.setStyle("-fx-font-size: 20px;");
+
+        fileRow.getChildren().addAll(fileIcon, fileInfo, actionIcon);
+
+        // Click handler to open file
+        fileRow.setOnMouseClicked(ev -> {
+            openFileWithSystemApp(filePath);
+        });
+
+        // Hover effect
+        fileRow.setOnMouseEntered(ev -> {
+            fileRow.setStyle("-fx-padding: 8px; -fx-background-color: rgba(0, 120, 215, 0.1); " +
+                    "-fx-background-radius: 8px; -fx-cursor: hand;");
+        });
+
+        fileRow.setOnMouseExited(ev -> {
+            fileRow.setStyle("-fx-padding: 8px; -fx-background-color: rgba(0, 0, 0, 0.05); " +
+                    "-fx-background-radius: 8px; -fx-cursor: hand;");
+        });
+
         bubble.getChildren().add(fileRow);
+    }
+
+    /**
+     * Returns an emoji icon for the file type
+     */
+    private String getFileIcon(String fileName) {
+        String lower = fileName.toLowerCase();
+
+        // Documents
+        if (lower.endsWith(".pdf")) return "📄";
+        if (lower.endsWith(".doc") || lower.endsWith(".docx")) return "📝";
+        if (lower.endsWith(".txt")) return "📃";
+        if (lower.endsWith(".rtf")) return "📄";
+
+        // Spreadsheets
+        if (lower.endsWith(".xls") || lower.endsWith(".xlsx")) return "📊";
+        if (lower.endsWith(".csv")) return "📊";
+
+        // Presentations
+        if (lower.endsWith(".ppt") || lower.endsWith(".pptx")) return "📊";
+
+        // Archives
+        if (lower.endsWith(".zip") || lower.endsWith(".rar") ||
+                lower.endsWith(".7z") || lower.endsWith(".tar") ||
+                lower.endsWith(".gz")) return "🗜️";
+
+        // Code files
+        if (lower.endsWith(".java") || lower.endsWith(".py") ||
+                lower.endsWith(".js") || lower.endsWith(".cpp") ||
+                lower.endsWith(".c") || lower.endsWith(".html") ||
+                lower.endsWith(".css") || lower.endsWith(".xml") ||
+                lower.endsWith(".json")) return "💻";
+
+        // Executable
+        if (lower.endsWith(".exe") || lower.endsWith(".msi") ||
+                lower.endsWith(".app") || lower.endsWith(".dmg")) return "⚙️";
+
+        // Default
+        return "📎";
+    }
+
+    /**
+     * Returns a human-readable file type description
+     */
+    private String getFileType(String fileName) {
+        String lower = fileName.toLowerCase();
+
+        // Documents
+        if (lower.endsWith(".pdf")) return "PDF Document";
+        if (lower.endsWith(".doc")) return "Word Document";
+        if (lower.endsWith(".docx")) return "Word Document";
+        if (lower.endsWith(".txt")) return "Text File";
+        if (lower.endsWith(".rtf")) return "Rich Text";
+
+        // Spreadsheets
+        if (lower.endsWith(".xls")) return "Excel Spreadsheet";
+        if (lower.endsWith(".xlsx")) return "Excel Spreadsheet";
+        if (lower.endsWith(".csv")) return "CSV File";
+
+        // Presentations
+        if (lower.endsWith(".ppt")) return "PowerPoint";
+        if (lower.endsWith(".pptx")) return "PowerPoint";
+
+        // Archives
+        if (lower.endsWith(".zip")) return "ZIP Archive";
+        if (lower.endsWith(".rar")) return "RAR Archive";
+        if (lower.endsWith(".7z")) return "7-Zip Archive";
+        if (lower.endsWith(".tar")) return "TAR Archive";
+        if (lower.endsWith(".gz")) return "GZ Archive";
+
+        // Code files
+        if (lower.endsWith(".java")) return "Java Source";
+        if (lower.endsWith(".py")) return "Python Script";
+        if (lower.endsWith(".js")) return "JavaScript";
+        if (lower.endsWith(".cpp") || lower.endsWith(".c")) return "C/C++ Source";
+        if (lower.endsWith(".html")) return "HTML Document";
+        if (lower.endsWith(".css")) return "Stylesheet";
+        if (lower.endsWith(".xml")) return "XML File";
+        if (lower.endsWith(".json")) return "JSON File";
+
+        // Executable
+        if (lower.endsWith(".exe")) return "Executable";
+        if (lower.endsWith(".msi")) return "Installer";
+        if (lower.endsWith(".app")) return "Application";
+        if (lower.endsWith(".dmg")) return "Disk Image";
+
+        // Get extension as fallback
+        int lastDot = fileName.lastIndexOf('.');
+        if (lastDot > 0 && lastDot < fileName.length() - 1) {
+            String ext = fileName.substring(lastDot + 1).toUpperCase();
+            return ext + " File";
+        }
+
+        return "File";
     }
 
     // ===== HELPER METHODS FOR MEDIA =====
@@ -696,91 +851,234 @@ public class ChatViewController implements Initializable {
         }
     }
 
-    private void playVideoInChat(VBox bubble, String videoPath, StackPane previewPane) {
+    /**
+     * Opens a video in a new window with proper initialization order to prevent race conditions
+     */
+    private void openVideoViewer(String videoPath) {
+        if (videoPath == null || videoPath.trim().isEmpty()) {
+            AlertUtils.showError("Error", "Video path is invalid.");
+            return;
+        }
+
+        File videoFile = new File(videoPath);
+        if (!videoFile.exists()) {
+            AlertUtils.showError("Video not found", "The video file could not be found.");
+            return;
+        }
+
+        // Create all UI components first
+        Stage viewerStage = new Stage();
+        viewerStage.setTitle("Video Player");
+
+        MediaPlayer mediaPlayer = null;
+        MediaView mediaView = null;
+
         try {
-            // Stop any current video
-            if (currentVideoPlayer != null) {
-                currentVideoPlayer.stop();
-                currentVideoPlayer.dispose();
-            }
-
-            // Remove preview, add video player
-            bubble.getChildren().remove(previewPane);
-
-            File videoFile = new File(videoPath);
+            // Create media and player
             Media media = new Media(videoFile.toURI().toString());
-            MediaPlayer mediaPlayer = new MediaPlayer(media);
-            currentVideoPlayer = mediaPlayer;
+            mediaPlayer = new MediaPlayer(media);
+            final MediaPlayer finalPlayer = mediaPlayer; // For use in lambdas
 
-            MediaView mediaView = new MediaView(mediaPlayer);
-            mediaView.setFitWidth(240);
+            mediaView = new MediaView(mediaPlayer);
             mediaView.setPreserveRatio(true);
-            mediaView.setSmooth(true);
+
+            // Create UI layout
+            VBox root = new VBox();
+            root.setStyle("-fx-background-color: #000000;");
+            root.setAlignment(Pos.CENTER);
 
             // Controls container
-            VBox videoContainer = new VBox(4);
-            videoContainer.setStyle("-fx-background-color: #000000; -fx-padding: 4px;");
+            HBox controlsContainer = new HBox(12);
+            controlsContainer.setAlignment(Pos.CENTER);
+            controlsContainer.setStyle("-fx-padding: 12px; -fx-background-color: rgba(0, 0, 0, 0.8);");
 
-            HBox controls = new HBox(8);
-            controls.setAlignment(Pos.CENTER);
-            controls.setStyle("-fx-padding: 4px;");
+            // Play/Pause button
+            Button playPauseBtn = new Button("▶");
+            playPauseBtn.setStyle("-fx-background-color: #0078d4; -fx-text-fill: white; " +
+                    "-fx-cursor: hand; -fx-font-size: 16px; -fx-min-width: 40px; -fx-min-height: 40px; " +
+                    "-fx-background-radius: 50%;");
 
-            Button playPauseBtn = new Button("⏸");
-            playPauseBtn.setStyle("-fx-background-color: #0078d4; -fx-text-fill: white; -fx-cursor: hand;");
-
+            // Time label
             Label timeLabel = new Label("0:00 / 0:00");
-            timeLabel.setStyle("-fx-text-fill: white; -fx-font-size: 10px;");
+            timeLabel.setStyle("-fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold;");
 
-            Button closeBtn = new Button("✕");
-            closeBtn.setStyle("-fx-background-color: #d13438; -fx-text-fill: white; -fx-cursor: hand;");
+            // Fullscreen button
+            Button fullscreenBtn = new Button("⛶");
+            fullscreenBtn.setStyle("-fx-background-color: #444444; -fx-text-fill: white; " +
+                    "-fx-cursor: hand; -fx-font-size: 14px; -fx-min-width: 36px; -fx-min-height: 36px; " +
+                    "-fx-background-radius: 4px;");
 
-            controls.getChildren().addAll(playPauseBtn, timeLabel, closeBtn);
+            controlsContainer.getChildren().addAll(playPauseBtn, timeLabel, fullscreenBtn);
 
-            videoContainer.getChildren().addAll(mediaView, controls);
-            bubble.getChildren().add(bubble.getChildren().indexOf(bubble.getChildren().get(bubble.getChildren().size() - 1)),
-                    videoContainer);
+            // Video container
+            StackPane videoContainer = new StackPane(mediaView);
+            videoContainer.setStyle("-fx-background-color: #000000;");
+            videoContainer.setAlignment(Pos.CENTER);
 
-            // Auto-play
-            mediaPlayer.play();
+            root.getChildren().addAll(videoContainer, controlsContainer);
+
+            // Create scene with default size
+            Scene scene = new Scene(root, 800, 600);
+            viewerStage.setScene(scene);
+
+            // Set stage properties BEFORE showing
+            try {
+                if (messageScrollPane != null && messageScrollPane.getScene() != null
+                        && messageScrollPane.getScene().getWindow() != null) {
+                    viewerStage.initOwner(messageScrollPane.getScene().getWindow());
+                }
+            } catch (Exception e) {
+                System.err.println("Could not set stage owner: " + e.getMessage());
+            }
+
+            // CRITICAL: Show stage FIRST, before setting up media player callbacks
+            viewerStage.show();
+
+            // Now set up media player callbacks (after stage is shown)
+            final MediaView finalMediaView = mediaView;
 
             mediaPlayer.setOnReady(() -> {
-                Duration total = mediaPlayer.getTotalDuration();
-                timeLabel.setText("0:00 / " + formatDuration(total));
+                Platform.runLater(() -> {
+                    try {
+                        Duration total = finalPlayer.getTotalDuration();
+                        if (total != null) {
+                            timeLabel.setText("0:00 / " + formatDuration(total));
+                        }
+
+                        // Resize window based on video dimensions
+                        double videoWidth = media.getWidth();
+                        double videoHeight = media.getHeight();
+
+                        if (videoWidth > 0 && videoHeight > 0) {
+                            double aspectRatio = videoWidth / videoHeight;
+
+                            // Calculate optimal window size
+                            double windowWidth = Math.min(videoWidth, 1200);
+                            double windowHeight = windowWidth / aspectRatio;
+
+                            if (windowHeight > 800) {
+                                windowHeight = 800;
+                                windowWidth = windowHeight * aspectRatio;
+                            }
+
+                            // Add space for controls (60px)
+                            viewerStage.setWidth(windowWidth);
+                            viewerStage.setHeight(windowHeight + 60);
+
+                            // Set MediaView size
+                            finalMediaView.setFitWidth(windowWidth);
+                            finalMediaView.setFitHeight(windowHeight);
+                        }
+
+                        // Start playback AFTER everything is set up
+                        try {
+                            finalPlayer.play();
+                            playPauseBtn.setText("⏸");
+                        } catch (Exception playEx) {
+                            System.err.println("Failed to play video: " + playEx.getMessage());
+                            playEx.printStackTrace();
+                            playPauseBtn.setText("▶");
+                        }
+                    } catch (Exception e) {
+                        System.err.println("Error in onReady: " + e.getMessage());
+                        e.printStackTrace();
+                    }
+                });
             });
 
+            // Handle errors during media loading
+            mediaPlayer.setOnError(() -> {
+                Platform.runLater(() -> {
+                    String error = "Unknown error";
+                    if (finalPlayer.getError() != null) {
+                        error = finalPlayer.getError().getMessage();
+                    }
+                    System.err.println("Media error: " + error);
+                    AlertUtils.showError("Video Error", "Could not play video: " + error);
+                    viewerStage.close();
+                });
+            });
+
+            // Update time label during playback
             mediaPlayer.currentTimeProperty().addListener((obs, oldTime, newTime) -> {
-                Duration total = mediaPlayer.getTotalDuration();
-                timeLabel.setText(formatDuration(newTime) + " / " + formatDuration(total));
+                Platform.runLater(() -> {
+                    try {
+                        Duration total = finalPlayer.getTotalDuration();
+                        if (newTime != null && total != null) {
+                            timeLabel.setText(formatDuration(newTime) + " / " + formatDuration(total));
+                        }
+                    } catch (Exception e) {
+                        // Ignore timing updates if there's an issue
+                    }
+                });
             });
 
+            // Play/Pause button action
             playPauseBtn.setOnAction(e -> {
-                if (mediaPlayer.getStatus() == MediaPlayer.Status.PLAYING) {
-                    mediaPlayer.pause();
-                    playPauseBtn.setText("▶");
-                } else {
-                    mediaPlayer.play();
-                    playPauseBtn.setText("⏸");
+                try {
+                    if (finalPlayer.getStatus() == MediaPlayer.Status.PLAYING) {
+                        finalPlayer.pause();
+                        playPauseBtn.setText("▶");
+                    } else {
+                        finalPlayer.play();
+                        playPauseBtn.setText("⏸");
+                    }
+                } catch (Exception ex) {
+                    System.err.println("Error toggling playback: " + ex.getMessage());
                 }
             });
 
-            closeBtn.setOnAction(e -> {
-                mediaPlayer.stop();
-                mediaPlayer.dispose();
-                currentVideoPlayer = null;
-                bubble.getChildren().remove(videoContainer);
-                bubble.getChildren().add(bubble.getChildren().size() - 1, previewPane);
+            // Fullscreen toggle
+            fullscreenBtn.setOnAction(e -> {
+                try {
+                    viewerStage.setFullScreen(!viewerStage.isFullScreen());
+                } catch (Exception ex) {
+                    System.err.println("Error toggling fullscreen: " + ex.getMessage());
+                }
             });
 
+            // Reset when video ends
             mediaPlayer.setOnEndOfMedia(() -> {
-                playPauseBtn.setText("▶");
+                Platform.runLater(() -> {
+                    playPauseBtn.setText("▶");
+                    finalPlayer.seek(Duration.ZERO);
+                });
+            });
+
+            // CRITICAL: Proper cleanup on close
+            viewerStage.setOnCloseRequest(e -> {
+                try {
+                    if (finalPlayer != null) {
+                        finalPlayer.stop();
+                        finalPlayer.dispose();
+                    }
+                } catch (Exception ex) {
+                    System.err.println("Error disposing media player: " + ex.getMessage());
+                }
             });
 
         } catch (Exception e) {
             e.printStackTrace();
+
+            // Clean up if initialization failed
+            if (mediaPlayer != null) {
+                try {
+                    mediaPlayer.dispose();
+                } catch (Exception disposeEx) {
+                    // Ignore disposal errors
+                }
+            }
+
+            if (viewerStage != null && viewerStage.isShowing()) {
+                viewerStage.close();
+            }
+
+            AlertUtils.showError("Video Error", "Could not open video player: " + e.getMessage());
+
+            // Fallback to system app
             openFileWithSystemApp(videoPath);
         }
     }
-
     private void stopAllAudioPlayers(Button exceptButton) {
         for (Map.Entry<Button, MediaPlayer> entry : audioPlayers.entrySet()) {
             if (entry.getKey() != exceptButton) {
@@ -812,12 +1110,216 @@ public class ChatViewController implements Initializable {
         return waveform;
     }
 
+    /*
     private void openFileWithSystemApp(String filePath) {
+        if (filePath == null || filePath.trim().isEmpty()) {
+            AlertUtils.showError("Error", "File path is invalid.");
+            return;
+        }
+
+        File file = new File(filePath);
+        if (!file.exists()) {
+            AlertUtils.showError("File Not Found",
+                    "The file could not be found. It may have been moved or deleted.");
+            return;
+        }
+
         try {
-            FileUtil.loadFile(filePath);
+
+            throw new IOException();
+//            FileUtil.loadFile(filePath);
+//            System.out.println("Opening file: " + filePath);
         } catch (IOException e) {
             e.printStackTrace();
-            AlertUtils.showError("Error", "Could not open file.");
+
+            // Provide more helpful error message
+            String fileName = file.getName();
+            String extension = "";
+            int lastDot = fileName.lastIndexOf('.');
+            if (lastDot > 0) {
+                extension = fileName.substring(lastDot);
+            }
+
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Cannot Open File");
+            alert.setHeaderText("Unable to open " + fileName);
+            alert.setContentText(
+                    "No application is associated with this file type (" + extension + ").\n\n" +
+                            "File location: " + filePath + "\n\n" +
+                            "You may need to install an application that can open this file type."
+            );
+
+            // Add button to open file location
+            ButtonType openFolderBtn = new ButtonType("Open File Location");
+            ButtonType okBtn = new ButtonType("OK", ButtonBar.ButtonData.CANCEL_CLOSE);
+            alert.getButtonTypes().setAll(openFolderBtn, okBtn);
+
+            alert.showAndWait().ifPresent(response -> {
+                if (response == openFolderBtn) {
+                    try {
+                        // Open the folder containing the file
+                        File parentDir = file.getParentFile();
+                        if (parentDir != null && parentDir.exists()) {
+                            FileUtil.loadFile(parentDir.getAbsolutePath());
+                        }
+                    } catch (IOException ex) {
+                        ex.printStackTrace();
+                    }
+                }
+            });
+        } catch (Exception e) {
+            e.printStackTrace();
+            AlertUtils.showError("Error", "An unexpected error occurred while opening the file.");
+        }
+    }
+*/
+
+    private void openFileWithSystemApp(String filePath) {
+        if (filePath == null || filePath.trim().isEmpty()) {
+            AlertUtils.showError("Error", "File path is invalid.");
+            return;
+        }
+
+        File file = new File(filePath);
+        if (!file.exists()) {
+            AlertUtils.showError("File Not Found",
+                    "The file could not be found. It may have been moved or deleted.");
+            return;
+        }
+
+        try {
+            // Try using FileUtil first (if available in your project)
+//            try {
+//                FileUtil.loadFile(filePath);
+//                System.out.println("Opening file: " + filePath);
+//                return;
+//            } catch (Exception e) {
+//                // FileUtil failed, try alternative methods
+//                System.out.println("FileUtil failed, trying Desktop API...");
+//            }
+
+            // Method 1: Try Java Desktop API (works on most platforms)
+            if (java.awt.Desktop.isDesktopSupported()) {
+                java.awt.Desktop desktop = java.awt.Desktop.getDesktop();
+
+                if (desktop.isSupported(java.awt.Desktop.Action.OPEN)) {
+                    desktop.open(file);
+                    System.out.println("Opened file using Desktop API: " + filePath);
+                    return;
+                }
+            }
+
+            // Method 2: Platform-specific commands as fallback
+            String os = System.getProperty("os.name").toLowerCase();
+            Runtime runtime = Runtime.getRuntime();
+
+            if (os.contains("win")) {
+                // Windows
+                runtime.exec(new String[]{"cmd", "/c", "start", "\"\"", file.getAbsolutePath()});
+                System.out.println("Opened file using Windows command: " + filePath);
+            } else if (os.contains("mac")) {
+                // macOS
+                runtime.exec(new String[]{"open", file.getAbsolutePath()});
+                System.out.println("Opened file using macOS command: " + filePath);
+            } else if (os.contains("nix") || os.contains("nux")) {
+                // Linux/Unix
+                runtime.exec(new String[]{"xdg-open", file.getAbsolutePath()});
+                System.out.println("Opened file using Linux command: " + filePath);
+            } else {
+                throw new IOException("Unsupported operating system: " + os);
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+
+            // Provide more helpful error message
+            String fileName = file.getName();
+            String extension = "";
+            int lastDot = fileName.lastIndexOf('.');
+            if (lastDot > 0) {
+                extension = fileName.substring(lastDot);
+            }
+
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Cannot Open File");
+            alert.setHeaderText("Unable to open " + fileName);
+            alert.setContentText(
+                    "No application is associated with this file type (" + extension + ").\n\n" +
+                            "File location: " + filePath + "\n\n" +
+                            "You may need to install an application that can open this file type."
+            );
+
+            // Add button to open file location
+            ButtonType openFolderBtn = new ButtonType("Open File Location");
+            ButtonType okBtn = new ButtonType("OK", ButtonBar.ButtonData.CANCEL_CLOSE);
+            alert.getButtonTypes().setAll(openFolderBtn, okBtn);
+
+            alert.showAndWait().ifPresent(response -> {
+                if (response == openFolderBtn) {
+                    try {
+                        // Open the folder containing the file
+                        File parentDir = file.getParentFile();
+                        if (parentDir != null && parentDir.exists()) {
+                            openFolder(parentDir.getAbsolutePath());
+                        }
+                    } catch (Exception ex) {
+                        ex.printStackTrace();
+                        AlertUtils.showError("Error", "Could not open file location.");
+                    }
+                }
+            });
+        } catch (Exception e) {
+            e.printStackTrace();
+            AlertUtils.showError("Error", "An unexpected error occurred while opening the file.");
+        }
+    }
+
+    /**
+     * Opens a folder/directory in the system file explorer
+     */
+    private void openFolder(String folderPath) throws IOException {
+        File folder = new File(folderPath);
+
+        if (!folder.exists() || !folder.isDirectory()) {
+            throw new IOException("Folder does not exist: " + folderPath);
+        }
+
+        try {
+            // Try FileUtil first if available
+            try {
+                FileUtil.loadFile(folderPath);
+                return;
+            } catch (Exception e) {
+                // FileUtil failed, try alternative methods
+            }
+
+            // Try Desktop API
+            if (java.awt.Desktop.isDesktopSupported()) {
+                java.awt.Desktop desktop = java.awt.Desktop.getDesktop();
+                if (desktop.isSupported(java.awt.Desktop.Action.OPEN)) {
+                    desktop.open(folder);
+                    return;
+                }
+            }
+
+            // Platform-specific commands
+            String os = System.getProperty("os.name").toLowerCase();
+            Runtime runtime = Runtime.getRuntime();
+
+            if (os.contains("win")) {
+                // Windows - opens in Explorer
+                runtime.exec(new String[]{"explorer", folderPath});
+            } else if (os.contains("mac")) {
+                // macOS - opens in Finder
+                runtime.exec(new String[]{"open", folderPath});
+            } else if (os.contains("nix") || os.contains("nux")) {
+                // Linux - opens in file manager
+                runtime.exec(new String[]{"xdg-open", folderPath});
+            } else {
+                throw new IOException("Unsupported operating system");
+            }
+        } catch (IOException e) {
+            throw e;
         }
     }
 
@@ -940,13 +1442,6 @@ public class ChatViewController implements Initializable {
             }
         }
         audioPlayers.clear();
-
-        // Stop and dispose current video player
-        if (currentVideoPlayer != null) {
-            currentVideoPlayer.stop();
-            currentVideoPlayer.dispose();
-            currentVideoPlayer = null;
-        }
 
         // Stop and dispose current audio player reference
         if (currentAudioPlayer != null) {
