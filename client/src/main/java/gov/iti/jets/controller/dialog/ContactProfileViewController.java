@@ -2,14 +2,15 @@ package gov.iti.jets.controller.dialog;
 
 import gov.iti.jets.commonutil.FileUtil;
 import gov.iti.jets.dto.ContactDto;
+
 import gov.iti.jets.util.ImageUtils;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Label;
-import javafx.scene.control.TextArea;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
+
 import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
 
@@ -34,13 +35,13 @@ public class ContactProfileViewController implements Initializable {
     @FXML
     private Label statusLabel;
     @FXML
-    private TextArea bioArea;
+    private Label bioLabel;
 
     private static final double AVATAR_DIAMETER = 96.0;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        // nothing by default; content is set via setContact(...)
+
     }
 
     /**
@@ -56,7 +57,7 @@ public class ContactProfileViewController implements Initializable {
         nameLabel.setText(name != null ? name : "Unknown");
         phoneLabel.setText(formatPhone(phone));
         statusLabel.setText(status != null ? status : "Offline");
-        bioArea.setText(bio != null ? bio : "");
+        bioLabel.setText(bio != null ? bio : "");
         initialsLabel.setText(getInitials(name));
 
         if (profilePicturePath != null && !profilePicturePath.isBlank()) {
@@ -160,7 +161,7 @@ public class ContactProfileViewController implements Initializable {
 
     @FXML
     private void handleClose() {
-        Stage stage = (Stage) bioArea.getScene().getWindow();
+        Stage stage = (Stage) bioLabel.getScene().getWindow();
         stage.close();
     }
 }
