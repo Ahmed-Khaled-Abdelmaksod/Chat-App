@@ -1,5 +1,6 @@
 package gov.iti.jets.callbacks;
 
+import gov.iti.jets.controller.ContactsController;
 import gov.iti.jets.dto.*;
 import gov.iti.jets.enums.UserStatus;
 import gov.iti.jets.interfaces.clientcallbacks.ClientConnection;
@@ -9,6 +10,7 @@ import javafx.application.Platform;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -117,5 +119,24 @@ public class ClientConnectionImpl extends UnicastRemoteObject implements ClientC
     public void receiveInvitation(InvitationDto invitationDto) throws RemoteException {
         System.out.println("Friend Request received from: " + invitationDto.getSenderName());
         NotificationsManager.showNotification("Friend Request received ", "You received a friend request from: " +invitationDto.getSenderName());
+    }
+    public void receiveAcceptedFriendRequest(InvitationDto invitationDto) throws RemoteException, SQLException {
+        System.out.println(invitationDto.getReceiverName());
+        Platform.runLater(() -> {
+            // Call the method that loads your contacts
+            try {
+                ContactsController.getInstance().refreshContactsList();
+            } catch (SQLException e) {
+                throw new RuntimeException(e);
+            } catch (RemoteException e) {
+                throw new RuntimeException(e);
+            }
+            NotificationsManager.showNotification("Friend Request Accepted ", invitationDto.getReceiverName()+ " with phone: "+ invitationDto.getPhoneNumber() +" accepted your friend request\n You are now contacts" );
+
+
+        });
+//        Platform.runLater( ContactsController.getInstance().refreshContactsList());
+
+
     }
 }

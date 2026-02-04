@@ -132,26 +132,33 @@ public class InvitationServiceImpl extends UnicastRemoteObject implements Invita
 
     public void updateStatus(Long invitationId, InvitationStatus status) throws SQLException, RemoteException {
         Invitation invitation= invitationDao.findById(invitationId).get();
-        User user = UserDaoImpl.getInstance().findByPhone(invitation.getPhoneNumber()).get();
+        User receiver = UserDaoImpl.getInstance().findByPhone(invitation.getPhoneNumber()).get();
+        User sender = UserDaoImpl.getInstance().findById(invitation.getSenderId()).get();
+
+        InvitationDto dto = new InvitationDto();
+        dto.setPhoneNumber(receiver.getPhoneNumber());
+        dto.setReceiverName(receiver.getFirstName());
+        dto.setId(invitationId);
 
         invitationDao.updateStatus(invitationId,status);
 
         if(status == InvitationStatus.ACCEPTED){
             Contact contact1 = new Contact();
-            contact1.setContactId(user.getId());
+            contact1.setContactId(receiver.getId());
             contact1.setOwnerId(invitation.getSenderId());
 
             Contact contact2 = new Contact();
             contact2.setContactId(invitation.getSenderId());
-            contact2.setOwnerId(user.getId());
+            contact2.setOwnerId(receiver.getId());
 
             contactDao.save(contact1);
             contactDao.save(contact2);
+
+            ClientConnection receiverCallBack = OnlineUserManager.getInstance().getClient(sender.getPhoneNumber());
+            if(receiverCallBack != null){
+                receiverCallBack.receiveAcceptedFriendRequest(dto);
+            }
         }
-
-
-
-
     }
 
     @Override

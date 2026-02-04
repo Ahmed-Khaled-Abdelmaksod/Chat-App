@@ -11,6 +11,7 @@ import gov.iti.jets.model.UserSession;
 import gov.iti.jets.rmiservices.ConversationServiceGetter;
 import gov.iti.jets.rmiservices.ServiceFactory;
 import gov.iti.jets.controller.cell.ChatListCell;
+import gov.iti.jets.util.ConfigManager;
 import gov.iti.jets.util.ImageUtils;
 import gov.iti.jets.util.StageCoordinator;
 import javafx.fxml.FXML;
@@ -402,6 +403,7 @@ public class MainDashboardController implements Initializable {
                         System.err.println("Error updating user status: " + e.getMessage());
                     }
 
+                    ConfigManager.updateState(phoneNumber,"",false,false);
                     // Clear user session
                     UserSession.getInstance().clear();
 
