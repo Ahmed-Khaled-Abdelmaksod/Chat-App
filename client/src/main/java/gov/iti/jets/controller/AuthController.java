@@ -7,10 +7,8 @@ import gov.iti.jets.exceptions.AuthenticationException;
 import gov.iti.jets.interfaces.Authentication.AuthServiceInt;
 import gov.iti.jets.model.UserSession;
 import gov.iti.jets.rmiservices.AuthServiceGetter;
-import gov.iti.jets.util.AlertUtils;
+import gov.iti.jets.util.*;
 import gov.iti.jets.commonutil.FileUtil;
-import gov.iti.jets.util.ImageUtils;
-import gov.iti.jets.util.StageCoordinator;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -223,7 +221,10 @@ public class AuthController implements Initializable {
 
         String phone = loginPhoneField.getText().trim();
         String password = loginPasswordField.getText();
-
+        if(ConfigManager.isSessionOpened(phone)) {
+            NotificationsManager.showNotification("Already opened",phone + " is online already");
+            return;
+        }
         try {
             UserDto user = AuthServiceGetter.getAuthService()
                                 .Login(new LoginDto(phone, password));
@@ -235,7 +236,7 @@ public class AuthController implements Initializable {
 
                 String url = FileUtil.saveProfilePicture(user.getPicture());
                 userSession.setProfilePictureUrl(url);
-
+                ConfigManager.updateState(phone,password,true,true);
                 StageCoordinator.getInstance()
                         .switchToView(StageCoordinator.MAIN_CHAT_VIEW);
                 // NOTE: registerClient moved to MainDashboardController.initialize()

@@ -43,18 +43,27 @@ public class ConfigManager {
     public static synchronized void updateState(String phone, String password, boolean loggedIn, boolean acquired) {
         if (phone == null || phone.isEmpty()) return;
 
-        // Update properties
+        // 1. RE-LOAD the file first to get changes from other instances
+        File file = new File(CONFIG_FILE);
+        if (file.exists()) {
+            try (FileInputStream fis = new FileInputStream(file)) {
+                props.loadFromXML(fis);
+            } catch (IOException e) {
+                System.err.println("Error reloading: " + e.getMessage());
+            }
+        }
+
+        // 2. Apply your changes to the freshly loaded props
         if (password != null) props.setProperty(phone + ".password", encode(password));
         props.setProperty(phone + ".isLoggedIn", String.valueOf(loggedIn));
         props.setProperty(phone + ".isAcquired", String.valueOf(acquired));
-        props.setProperty("last_phone", phone);
 
-        // Update the global list of users
         String allUsers = props.getProperty("all_users", "");
         if (!allUsers.contains(phone)) {
             props.setProperty("all_users", allUsers.isEmpty() ? phone : allUsers + "," + phone);
         }
 
+        // 3. Save the merged result
         saveToFile();
     }
 
@@ -76,5 +85,18 @@ public class ConfigManager {
     }
     private static String decode(String s) {
         return s.isEmpty() ? "" : new String(Base64.getDecoder().decode(s));
+    }
+    static public boolean isSessionOpened(String phone) {
+        File file = new File(CONFIG_FILE);
+        if (file.exists()) {
+            try (FileInputStream fis = new FileInputStream(file)) {
+                props.loadFromXML(fis);
+            } catch (IOException e) {
+                System.err.println("Error reloading: " + e.getMessage());
+                return false;
+            }
+        }
+        return Boolean.parseBoolean(props.getProperty(phone+".isAcquired",
+                "false"));
     }
 }
