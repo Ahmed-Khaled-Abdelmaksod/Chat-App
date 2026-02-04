@@ -22,6 +22,8 @@ A multi-user chat application built with Java RMI and JavaFX.
 <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/690de712-7677-4064-b5a2-6e92dbbfe439" />
 
 * **Administration:** Dedicated Admin Panel for system management.
+  <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/8106fe96-6b6f-49d1-85bb-4ceb334ebb26" />
+
 
 ## Architecture & Design
 
