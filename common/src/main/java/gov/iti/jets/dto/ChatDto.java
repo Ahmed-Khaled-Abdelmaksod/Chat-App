@@ -7,22 +7,46 @@ import java.sql.Timestamp;
 public class ChatDto implements Serializable {
     private Long chatId;
     private String name;
-    private String image;
     private String lastMessage;
     private Timestamp timestamp;
     private boolean isGroup;
     private String status;
     private UserStatus userStatus;
     private String receiverPhone;
+    private byte[] profileImage;
+    private String receiverBio;
+    private String profileImageUrl;
+
+    public void setProfileImage(byte[] profileImage){
+        this.profileImage = profileImage;
+    }
+    public byte[] getProfileImage() {
+        return profileImage;
+    }
+
+    public void setProfileImageUrl(String profileImageUrl){
+        this.profileImageUrl = profileImageUrl;
+    }
+    public String getProfileImageUrl() {
+        return profileImageUrl;
+    }
+
+    public void setReceiverBio(String bio){
+        receiverBio = bio;
+    }
+
+    public String getReceiverBio(){
+        return receiverBio;
+    }
 
     public ChatDto() {
     }
 
-    public ChatDto(Long chatId, String name, String image, String lastMessage, Timestamp timestamp, boolean isGroup,
+    public ChatDto(Long chatId, String name, byte[] image, String lastMessage, Timestamp timestamp, boolean isGroup,
             String status, UserStatus userStatus) {
         this.chatId = chatId;
         this.name = name;
-        this.image = image;
+        this.profileImage = image;
         this.lastMessage = lastMessage;
         this.timestamp = timestamp;
         this.isGroup = isGroup;
@@ -46,12 +70,8 @@ public class ChatDto implements Serializable {
         this.name = name;
     }
 
-    public String getImage() {
-        return image;
-    }
-
-    public void setImage(String image) {
-        this.image = image;
+    public byte[] getImage() {
+        return profileImage;
     }
 
     public String getLastMessage() {
@@ -107,7 +127,6 @@ public class ChatDto implements Serializable {
         return "ChatDto{" +
                 "chatId=" + chatId +
                 ", name='" + name + '\'' +
-                ", image='" + image + '\'' +
                 ", lastMessage='" + lastMessage + '\'' +
                 ", timestamp=" + timestamp +
                 ", isGroup=" + isGroup +

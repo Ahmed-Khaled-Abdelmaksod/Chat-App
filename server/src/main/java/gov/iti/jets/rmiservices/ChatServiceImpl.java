@@ -46,6 +46,7 @@ public class ChatServiceImpl extends UnicastRemoteObject implements ChatServiceI
             // 1. Get Direct Chats
             List<ContactChat> directChats = contactChatDao.findAllByParticipant(userId);
             for (ContactChat chat : directChats) {
+
                 long otherUserId = (chat.getFirstUserId() == userId) ? chat.getSecondUserId() : chat.getFirstUserId();
                 Optional<User> otherUserOpt = userDao.findById(otherUserId);
 
@@ -54,7 +55,14 @@ public class ChatServiceImpl extends UnicastRemoteObject implements ChatServiceI
                     ChatDto dto = new ChatDto();
                     dto.setChatId(chat.getContactChatId());
                     dto.setName(otherUser.getFirstName() + " " + otherUser.getLastName());
-                    dto.setImage(otherUser.getPictureUrl());
+
+                    String url = otherUser.getPictureUrl();
+                    byte[] pic = FileUtil.loadFile(url);
+
+                    dto.setProfileImage(pic);
+                    dto.setProfileImageUrl(url);
+                    dto.setReceiverBio(otherUser.getBio());
+
                     dto.setGroup(false);
                     dto.setTimestamp(chat.getCreatedAt());
 
@@ -88,7 +96,7 @@ public class ChatServiceImpl extends UnicastRemoteObject implements ChatServiceI
                     ChatDto dto = new ChatDto();
                     dto.setChatId(group.getId());
                     dto.setName(group.getName());
-                    dto.setImage(null); // No group image in entity yet
+                    dto.setProfileImageUrl(null); // No group image in entity yet
                     dto.setGroup(true);
                     dto.setTimestamp(group.getCreatedAt());
                     dto.setStatus(group.getDescription());
@@ -116,6 +124,8 @@ public class ChatServiceImpl extends UnicastRemoteObject implements ChatServiceI
         } catch (SQLException e) {
             e.printStackTrace();
             throw new RemoteException("Database error fetching chats", e);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
 
         return chatDtos;
@@ -205,7 +215,12 @@ public class ChatServiceImpl extends UnicastRemoteObject implements ChatServiceI
             ChatDto dto = new ChatDto();
             dto.setChatId(chat.getContactChatId());
             dto.setName(contact.getFirstName() + " " + contact.getLastName());
-            dto.setImage(contact.getPictureUrl());
+
+            String url = contact.getPictureUrl();
+            byte[] pic = FileUtil.loadFile(url);
+
+            dto.setProfileImage(pic);
+
             dto.setGroup(false);
             dto.setTimestamp(chat.getCreatedAt());
             dto.setStatus(contact.getBio());
@@ -223,6 +238,8 @@ public class ChatServiceImpl extends UnicastRemoteObject implements ChatServiceI
             return dto;
         } catch (SQLException e) {
             throw new RemoteException("Database error getting or creating chat", e);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
     }
 

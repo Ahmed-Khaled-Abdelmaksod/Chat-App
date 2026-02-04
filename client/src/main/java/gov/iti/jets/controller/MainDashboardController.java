@@ -267,12 +267,13 @@ public class MainDashboardController implements Initializable {
                 chatViewController.loadChat(
                         chat.getChatId(),
                         chat.getName(),
-                        chat.getImage(),
+                        chat.getProfileImageUrl(),
                         chat.getUserStatus(),
                         messages,
                         userId,
                         chat.getReceiverPhone(),
-                        chat.isGroup());
+                        chat.isGroup(),
+                        chat.getReceiverBio());
             }
         } catch (Exception e) {
             e.printStackTrace();

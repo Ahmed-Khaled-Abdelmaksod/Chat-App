@@ -17,7 +17,8 @@
         <!-- Contact Info -->
         <StackPane>
             <Circle fx:id="contactAvatar" radius="22" style="-fx-fill: #5865F2;"/>
-            <ImageView fx:id="contactAvatarImage" fitWidth="44" fitHeight="44" preserveRatio="true">
+            <ImageView fx:id="contactAvatarImage" fitWidth="44" fitHeight="44" preserveRatio="true"
+                onMouseClicked="#handleViewProfile">
                 <clip>
                     <Circle radius="22" centerX="22" centerY="22"/>
                 </clip>
