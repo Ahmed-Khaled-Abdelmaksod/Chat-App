@@ -151,6 +151,12 @@ public class InvitationServiceImpl extends UnicastRemoteObject implements Invita
 
 
 
+
+    }
+
+    @Override
+    public void deleteInvitation(Long id) throws SQLException, RemoteException {
+        invitationDao.deleteInvitation(id);
     }
 
     @Override
