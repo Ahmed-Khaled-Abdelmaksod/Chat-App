@@ -80,33 +80,24 @@ public class GroupParticipantsDaoImpl implements GroupParticipantsDao {
     }
 
     @Override
-    public List<GroupParticipant> findGroupParticipants(Long groupId) throws SQLException {
-        List<GroupParticipant> groupParticipants = new ArrayList<>();
+    public List<String> findGroupParticipantsPhoneNumbers(Long groupId) throws SQLException {
+        List<String> phoneNumbers = new ArrayList<>();
         String sql = """
                 SELECT
-                    id,
-                    group_id,
-                    user_id,
-                    role,
-                    joined_at
-                FROM group_participants
-                WHERE group_id = ?
+                    u.phone_number
+                FROM group_participants gp
+                JOIN users u ON gp.user_id = u.id
+                WHERE gp.group_id = ? 
                 """;
         try (Connection conn = dataSource.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setLong(1, groupId);
             ResultSet resultSet = stmt.executeQuery();
             while (resultSet.next()) {
-                GroupParticipant groupParticipant = new GroupParticipant();
-                groupParticipant.setId(resultSet.getLong("id"));
-                groupParticipant.setGroupId(resultSet.getLong("group_id"));
-                groupParticipant.setRole(GroupParticipantRole.valueOf(resultSet.getString("role").toUpperCase()));
-                groupParticipant.setUserId(resultSet.getLong("user_id"));
-                groupParticipant.setJoinedAt(resultSet.getTimestamp("joined_at"));
-                groupParticipants.add(groupParticipant);
+                phoneNumbers.add(resultSet.getString("phone_number"));
             }
         }
-        return groupParticipants;
+        return phoneNumbers;
     }
 
     @Override

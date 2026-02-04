@@ -11,7 +11,7 @@ public interface GroupParticipantsDao {
 
     List<GroupParticipant> findAll() throws SQLException;
 
-    List<GroupParticipant> findGroupParticipants(Long groupId) throws SQLException;
+    List<String> findGroupParticipantsPhoneNumbers(Long groupId) throws SQLException;
 
     boolean isUserParticipant(Long groupId, Long userId) throws SQLException;
 

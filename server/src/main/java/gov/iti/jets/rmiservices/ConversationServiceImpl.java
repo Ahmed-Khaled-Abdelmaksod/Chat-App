@@ -142,8 +142,10 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
         long groupId = groupMessageDto.getChatId();
         System.out.println("group id" + groupId);
 
+
+
         GroupParticipantsDao groupParticipantsDao = GroupParticipantsDaoImpl.getInstance();
-        List<GroupParticipant> groupParticipants = groupParticipantsDao.findGroupParticipants(groupId);
+        List<String> groupParticipantsPhoneNumbers = groupParticipantsDao.findGroupParticipantsPhoneNumbers(groupId);
         UserDao userDao = UserDaoImpl.getInstance();
         Long senderId = groupMessageDto.getSenderId();
         System.out.println("sender id" + senderId);
@@ -155,21 +157,12 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
             groupMessageDto.setSenderName(sender.getFirstName() + " " + sender.getLastName());
             groupMessageDto.setSenderPhone(sender.getPhoneNumber()); // Ensure phone is set too
         }
+        String senderPhone = senderOpt.get().getPhoneNumber();
 
-        for(GroupParticipant groupParticipant: groupParticipants) {
-            //Solve N+1 Query problem and optimize it
-            Long receiverId = groupParticipant.getUserId();
-            System.out.println("receiver id" + receiverId);
+        for(String phone: groupParticipantsPhoneNumbers) {
 
-
-            if(receiverId.equals(senderId)) continue;
-            Optional<User> user = userDao.findById(receiverId);
-            if(user.isEmpty()){
-                System.out.println("Can't Retreive GroupParticipant User");
-                continue;
-            }
-            String receiverPhone = user.get().getPhoneNumber();
-            ClientConnection receiver = OnlineUserManager.getInstance().getClient(receiverPhone);
+            if(phone.equals(senderPhone)) continue;
+            ClientConnection receiver = OnlineUserManager.getInstance().getClient(phone);
             if (receiver != null) {
                 receiver.receiveGroupMessage(groupMessageDto);
             }
