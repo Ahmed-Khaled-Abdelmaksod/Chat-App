@@ -2,6 +2,38 @@
 
 A multi-user chat application built with Java RMI and JavaFX.
 
+
+
+## Features
+
+* **User Management:** Registration, Login, and Friend invitations.
+* **Communication:** Private chat and Group chat capabilities.
+* **Media:** File and media sharing support.
+* **Real-time Updates:** Notifications and status updates via RMI callbacks.
+* **Administration:** Dedicated Admin Panel for system management.
+
+## Architecture & Design
+
+### Technical Overview
+The system is built on **Java RMI** utilizing a **Duplex Communication model**:
+* **Client to Server:** Standard RMI calls for registration, login, and fetching data.
+* **Server to Client:** RMI Callbacks used to push real-time messages, notifications, and status updates.
+* **Multi-Client Support:** Clients use **dynamic RMI ports (port 0)**, allowing multiple instances to run on the same machine without conflict.
+
+  ### Design Patterns
+1.  **Singleton:** For Database Connections and DAO Implementations.
+2.  **DAO Pattern:** For data persistence and separation of logic.
+3.  **Factory Pattern:** For RMI service exporting.
+4.  **DTO Pattern:** Efficient packaging of data for network transmission.
+
+### Tech Stack & Third-Party APIs
+* **Language:** Java 23+
+* **UI Framework:** JavaFX
+* **Database:** MySQL (Connector/J)
+* **Email Service:** Jakarta Mail (SMTP for invitations)
+* **Build Tool:** Maven 3.9+
+
+
 ## Project Structure
 
 | Module | Description |
@@ -13,13 +45,31 @@ A multi-user chat application built with Java RMI and JavaFX.
 
 ---
 
+## Prerequisites & Configuration
+
+### 1. Environment Requirements
+* **Java:** JDK 23 or higher
+* **Maven:** 3.9 or higher
+* **MySQL:** Running on port `3306`
+
+### 2. Database Setup
+1.  Ensure MySQL is running.
+2.  Execute the scripts located in:  
+    `server/src/main/resources/database/`
+
+### 3. Application Configuration
+Ensure you have configured the following before running (check configuration files):
+* Database credentials.
+* Email sender account (App Password) for Jakarta Mail.
+
+---
+
+
 ## Building Executable JARs
 
-### Prerequisites
-- Java 23+
-- Maven 3.9+
-
 ### Build Command
+
+Run the following command in the root directory to create fat JARs (bundled with dependencies):
 
 ```bash
 mvn clean package -DskipTests
@@ -70,7 +120,7 @@ java -jar admin-1.0.0.jar
 
 ---
 
-## Deployment Setup (Windows)
+## Optional Deployment Setup (Windows)
 
 ### Create Delivery Folder & Copy JARs
 
@@ -92,7 +142,7 @@ copy admin\target\admin-1.0.0.jar C:\JConnect-Delivery\
 
 ### Create Desktop Launch Scripts (Optional)
 
-##### Create three separate text files on your Desktop, paste the code provided below into them, and save them with the .bat extension.
+##### Create these three .bat files on your Desktop for easy access.
 
 **RunServer.bat**
 
@@ -126,64 +176,9 @@ start java -jar "C:\JConnect-Delivery\admin-1.0.0.jar"
 exit
 
 ```
-
 ---
 
-## Deployment Notes
-
-### Multi-Client Support
-
-* The client uses **dynamic RMI ports** (port 0), allowing multiple instances on the same PC.
-* Each client callback is exported on an ephemeral port assigned by the OS.
-
-### Database Setup
-
-1. Create the database using scripts in `server/src/main/resources/database/`
-2. Ensure MySQL is running on port **3306**
-
-### How to Run the Project
-
-1. Start MySQL and create the database
-2. Start the Server application
-3. Start one or more Client applications
-4. Login and start chatting
-
-### Architecture
-
-The system is built on Java RMI utilizing a Duplex Communication model.
-
-* **Client to Server:** Standard RMI calls for registration, login, and fetching data.
-* **Server to Client:** Utilizing RMI Callbacks to push real-time messages, notifications and status updates to clients.
-
-**Design Patterns:**
-
-1. **Singleton** for Database Connections and DAO Implementations
-2. **DAO Pattern** (Data Access Object) for data persistence
-3. **Factory Pattern** for RMI service exporting.
-4. **DTO Pattern (Data Transfer Object)**: Efficiently packages data for network transmission between the server and clients.
-
-### Features
-
-* Registration & Login
-* Private chat
-* Group chat
-* File & media sharing
-* Friend invitations
-* Notifications
-* Admin Panel
-
-## Configuration
-
-* Database credentials
-* Email sender account (App Password)
-
-## 📦 Third-Party APIs Used
-
-**Jakarta Mail** : For SMTP email invitations.
-
-**MySQL Connector** : For database connectivity.
-
-### Team Members
+## Team Members
 1. Abdelrahman Emad Elsheikh
 2. Ahmed Abdelrahman Abdelhameeed
 3. Ahmed Khaled Abdelmaksod
