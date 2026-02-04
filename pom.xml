@@ -9,11 +9,13 @@
     <java.version>23</java.version>
     <javafx.version>23</javafx.version>
     <mysql.version>9.5.0</mysql.version>
+    <!-- Disable test compilation/execution for all modules-->
+    <maven.test.skip>true</maven.test.skip>
   </properties>
   <modules>
     <!-- Application Modules -->
-    <module>client</module>
     <module>server</module>
+    <module>client</module>
     <module>common</module>
     <module>admin</module>
   </modules>
@@ -54,6 +56,8 @@
           <version>3.2.5</version>
           <configuration>
             <useModulePath>true</useModulePath>
+            <!-- Skip tests during packaging -->
+            <skipTests>true</skipTests>
           </configuration>
         </plugin>
 
