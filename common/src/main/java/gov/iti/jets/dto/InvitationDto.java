@@ -8,6 +8,17 @@ public class InvitationDto implements Serializable {
     private Long senderId;
     private String senderName;
     private String phoneNumber;
+    private String recipentEmail;
+
+
+    public String getRecipentEmail() {
+        return recipentEmail;
+    }
+
+    public void setRecipentEmail(String recipentEmail) {
+        this.recipentEmail = recipentEmail;
+    }
+
 
     public String getReceiverName() {
         return receiverName;
