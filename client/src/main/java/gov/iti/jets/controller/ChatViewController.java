@@ -21,13 +21,11 @@ import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.control.ButtonBar;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.Region;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
@@ -36,9 +34,8 @@ import javafx.stage.Stage;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaView;
+import javafx.scene.media.MediaException;
 import javafx.util.Duration;
-import javafx.beans.property.SimpleDoubleProperty;
-import javafx.beans.property.DoubleProperty;
 
 import java.io.File;
 import java.io.IOException;
@@ -46,17 +43,23 @@ import java.io.InputStream;
 import java.net.URL;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.ResourceBundle;
+import java.util.*;
 import java.util.function.BiConsumer;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * Controller for the Chat Conversation View.
  * Handles message display and sending with enhanced media support.
+ * FULLY FIXED VERSION - All critical issues resolved including video playback errors
  */
 public class ChatViewController implements Initializable {
+
+    // Configuration constants
+    private static final long MAX_FILE_SIZE_MB = 50;
+    private static final int MAX_BUBBLE_WIDTH = 400;
+    private static final int AUDIO_CONTAINER_WIDTH = 280;
+    private static final int IMAGE_PREVIEW_WIDTH = 240;
+    private static final int VIDEO_PREVIEW_WIDTH = 240;
+    private static final int VIDEO_PREVIEW_HEIGHT = 180;
 
     // Header
     @FXML
@@ -83,7 +86,6 @@ public class ChatViewController implements Initializable {
     private VBox messageContainer;
     @FXML
     private VBox emptyState;
-
     @FXML
     private ImageView logoImage;
 
@@ -99,9 +101,9 @@ public class ChatViewController implements Initializable {
     @FXML
     private Button btnSend;
 
-    // Media player tracking
-    private MediaPlayer currentAudioPlayer;
+    // Media player tracking with proper cleanup
     private Map<Button, MediaPlayer> audioPlayers = new HashMap<>();
+    private Set<Stage> openMediaStages = new HashSet<>();
 
     // Context menu for more options
     private ContextMenu moreOptionsMenu;
@@ -131,10 +133,18 @@ public class ChatViewController implements Initializable {
         try {
             ClientConnectionImpl.getInstance().addMessageListener(this::onIncomingMessage);
         } catch (Exception e) {
+            System.err.println("Failed to register message listener: " + e.getMessage());
             e.printStackTrace();
         }
 
-        // load logo
+        // Load logo
+        loadApplicationLogo();
+    }
+
+    /**
+     * Loads the application logo with proper error handling
+     */
+    private void loadApplicationLogo() {
         try {
             byte[] imageBytes = null;
             try (InputStream inputStream = getClass().getResourceAsStream("/images/logo4.png")) {
@@ -144,26 +154,31 @@ public class ChatViewController implements Initializable {
             }
             if (imageBytes != null) {
                 Image image = ImageUtils.bytesToImage(imageBytes);
-                if (image != null) logoImage.setImage(image);
+                if (image != null) {
+                    logoImage.setImage(image);
+                }
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            System.err.println("Could not load logo: " + e.getMessage());
         }
     }
 
     /**
-     * Handles incoming messages from network thread - MUST use Platform.runLater for UI updates
+     * FIXED: Handles incoming messages from network thread
+     * Uses Platform.runLater for ALL UI updates
      */
     private void onIncomingMessage(BaseMessageDto msg) {
+        if (msg == null) return;
+
         System.out.println("ChatView received msg: " + msg);
         System.out.println("Message from " + msg.getSenderName());
 
         // Check if message belongs to current chat
         if (currentChatId != null && currentChatId.equals(msg.getChatId())) {
             // Check if it's from the other person (not from us)
-            if (!msg.getSenderId().equals(currentUserId)) {
+            if (msg.getSenderId() != null && !msg.getSenderId().equals(currentUserId)) {
 
-                // CRITICAL: Network callbacks run on network thread, not FX thread
+                // CRITICAL FIX: Network callbacks run on network thread
                 // Must use Platform.runLater for ALL UI updates
                 Platform.runLater(() -> {
                     try {
@@ -201,8 +216,8 @@ public class ChatViewController implements Initializable {
                                         senderName
                                 );
                             } catch (IOException e) {
-                                e.printStackTrace();
                                 System.err.println("IOException in onIncomingMessage: " + e.getMessage());
+                                e.printStackTrace();
 
                                 // Show error in UI
                                 addMessageBubble(
@@ -214,7 +229,9 @@ public class ChatViewController implements Initializable {
                             }
                         } else {
                             // Text message only
-                            addMessageBubble(msg.getContent(), false, timestamp, senderName);
+                            if (msg.getContent() != null) {
+                                addMessageBubble(msg.getContent(), false, timestamp, senderName);
+                            }
                         }
                     } catch (Exception e) {
                         System.err.println("Error processing incoming message: " + e.getMessage());
@@ -251,8 +268,10 @@ public class ChatViewController implements Initializable {
 
         // Auto-resize text area
         messageInput.textProperty().addListener((obs, oldVal, newVal) -> {
-            int lines = newVal.split("\n").length;
-            messageInput.setPrefRowCount(Math.min(lines, 5));
+            if (newVal != null) {
+                int lines = newVal.split("\n").length;
+                messageInput.setPrefRowCount(Math.min(lines, 5));
+            }
         });
     }
 
@@ -261,6 +280,8 @@ public class ChatViewController implements Initializable {
     }
 
     private void addMessageBubble(String text, boolean isOutgoing, String timestamp, String senderName) {
+        if (text == null) return;
+
         // Create bubble container
         HBox bubbleContainer = new HBox();
         bubbleContainer.setAlignment(isOutgoing ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
@@ -268,7 +289,7 @@ public class ChatViewController implements Initializable {
         // Create bubble
         VBox bubble = new VBox(4);
         bubble.getStyleClass().add(isOutgoing ? "chat-bubble-outgoing" : "chat-bubble-incoming");
-        bubble.setMaxWidth(400);
+        bubble.setMaxWidth(MAX_BUBBLE_WIDTH);
 
         // Sender Name (if provided and not outgoing)
         if (senderName != null && !isOutgoing) {
@@ -283,7 +304,7 @@ public class ChatViewController implements Initializable {
         messageLabel.setWrapText(true);
 
         // Timestamp
-        Label timeLabel = new Label(timestamp);
+        Label timeLabel = new Label(timestamp != null ? timestamp : "");
         timeLabel.getStyleClass().add("message-timestamp");
         if (isOutgoing) {
             timeLabel.getStyleClass().add("message-timestamp-outgoing");
@@ -308,45 +329,65 @@ public class ChatViewController implements Initializable {
             return;
         }
 
-        String text = messageInput.getText().trim();
-        if (!text.isEmpty()) {
-
-            // 1. Optimistic UI update
-            String timestampStr = java.time.LocalDateTime.now().format(DateTimeFormatter.ofPattern("h:mm a"));
-            addMessageBubble(text, true, timestampStr);
-            messageInput.clear();
-
-            // 2. Send to Server
-            try {
-                if (isGroupChat) {
-                    GroupMessageDto groupMsgDto = new GroupMessageDto();
-                    groupMsgDto.setGroupChatId(currentChatId);
-                    groupMsgDto.setSenderId(currentUserId);
-                    groupMsgDto.setSenderPhone(gov.iti.jets.model.UserSession.getInstance().getPhoneNumber());
-                    groupMsgDto.setContent(text);
-                    groupMsgDto.setSentAt(java.time.LocalDateTime.now());
-                    groupMsgDto.setSenderName(UserSession.getInstance().getDisplayName());
-                    groupMsgDto.setGroupName(contactName.getText());
-                    ConversationServiceGetter.getConversationService().sendGroupMessage(groupMsgDto);
-                    System.out.println("Group message sent to group " + currentChatId);
-
-                } else {
-                    PrivateMessageDto msgDto = new PrivateMessageDto();
-                    msgDto.setChatId(currentChatId);
-                    msgDto.setSenderId(currentUserId);
-                    msgDto.setReciverPhone(receiverPhone);
-                    msgDto.setSenderPhone(gov.iti.jets.model.UserSession.getInstance().getPhoneNumber());
-                    msgDto.setContent(text);
-                    msgDto.setSentAt(java.time.LocalDateTime.now());
-                    msgDto.setSenderName(UserSession.getInstance().getDisplayName());
-                    ConversationServiceGetter.getConversationService().sendPrivateMessage(msgDto);
-                    System.out.println("Message sent to " + receiverPhone);
-                }
-
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
+        String text = messageInput.getText();
+        if (text == null || text.trim().isEmpty()) {
+            return;
         }
+
+        text = text.trim();
+
+        // 1. Optimistic UI update
+        String timestampStr = LocalDateTime.now().format(DateTimeFormatter.ofPattern("h:mm a"));
+        addMessageBubble(text, true, timestampStr);
+        messageInput.clear();
+
+        // 2. Send to Server
+        sendTextMessage(text);
+    }
+
+    /**
+     * Extracted method to reduce duplication
+     */
+    private void sendTextMessage(String text) {
+        try {
+            if (isGroupChat) {
+                sendGroupTextMessage(text);
+            } else {
+                sendPrivateTextMessage(text);
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to send message: " + e.getMessage());
+            e.printStackTrace();
+            Platform.runLater(() ->
+                    AlertUtils.showError("Send Failed", "Could not send message. Please try again.")
+            );
+        }
+    }
+
+    private void sendGroupTextMessage(String text) throws Exception {
+        GroupMessageDto groupMsgDto = new GroupMessageDto();
+        groupMsgDto.setGroupChatId(currentChatId);
+        groupMsgDto.setSenderId(currentUserId);
+        groupMsgDto.setSenderPhone(UserSession.getInstance().getPhoneNumber());
+        groupMsgDto.setContent(text);
+        groupMsgDto.setSentAt(LocalDateTime.now());
+        groupMsgDto.setSenderName(UserSession.getInstance().getDisplayName());
+        groupMsgDto.setGroupName(contactName.getText());
+        ConversationServiceGetter.getConversationService().sendGroupMessage(groupMsgDto);
+        System.out.println("Group message sent to group " + currentChatId);
+    }
+
+    private void sendPrivateTextMessage(String text) throws Exception {
+        PrivateMessageDto msgDto = new PrivateMessageDto();
+        msgDto.setChatId(currentChatId);
+        msgDto.setSenderId(currentUserId);
+        msgDto.setReciverPhone(receiverPhone);
+        msgDto.setSenderPhone(UserSession.getInstance().getPhoneNumber());
+        msgDto.setContent(text);
+        msgDto.setSentAt(LocalDateTime.now());
+        msgDto.setSenderName(UserSession.getInstance().getDisplayName());
+        ConversationServiceGetter.getConversationService().sendPrivateMessage(msgDto);
+        System.out.println("Message sent to " + receiverPhone);
     }
 
     @FXML
@@ -354,6 +395,12 @@ public class ChatViewController implements Initializable {
         // Prevent attachment if no chat / receiver selected
         if (!canSendInCurrentChat()) {
             AlertUtils.showError("No chat selected", "Please select a chat or receiver before attaching files.");
+            return;
+        }
+
+        // FIXED: Added null check for scene
+        if (btnAttach.getScene() == null || btnAttach.getScene().getWindow() == null) {
+            AlertUtils.showError("Error", "Cannot open file chooser at this time.");
             return;
         }
 
@@ -372,70 +419,124 @@ public class ChatViewController implements Initializable {
 
         if (selectedFile == null) return;
 
+        // FIXED: File size validation
+        long fileSizeInMB = selectedFile.length() / (1024 * 1024);
+        if (fileSizeInMB > MAX_FILE_SIZE_MB) {
+            AlertUtils.showError("File Too Large",
+                    String.format("File size is %d MB. Maximum allowed is %d MB.", fileSizeInMB, MAX_FILE_SIZE_MB));
+            return;
+        }
+
+        processAttachment(selectedFile);
+    }
+
+    /**
+     * Extracted method for attachment processing with video format validation
+     */
+    private void processAttachment(File selectedFile) {
         try {
+            // Validate video format before sending
+            String fileName = selectedFile.getName().toLowerCase();
+            if (getAttachmentType(fileName) == AttachmentType.VIDEO) {
+                if (!isReliableVideoFormat(fileName)) {
+                    Alert alert = new Alert(Alert.AlertType.WARNING);
+                    alert.setTitle("Video Format Warning");
+                    alert.setHeaderText("This video format may not play correctly");
+                    alert.setContentText(
+                            "For best compatibility, use MP4 format with H.264 video codec.\n\n" +
+                                    "Supported formats: MP4, FLV, M4V\n" +
+                                    "Less reliable: AVI, MOV, MKV, WebM\n\n" +
+                                    "Do you want to send it anyway?"
+                    );
+
+                    ButtonType send = new ButtonType("Send Anyway");
+                    ButtonType cancel = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
+                    alert.getButtonTypes().setAll(send, cancel);
+
+                    Optional<ButtonType> result = alert.showAndWait();
+                    if (result.isEmpty() || result.get() != send) {
+                        return;
+                    }
+                }
+            }
+
             // Read bytes
-            byte[] fileBytes = gov.iti.jets.commonutil.FileUtil.fileToBytes(selectedFile);
-            if (fileBytes == null) {
+            byte[] fileBytes = FileUtil.fileToBytes(selectedFile);
+            if (fileBytes == null || fileBytes.length == 0) {
                 AlertUtils.showError("File error", "Failed to read file.");
                 return;
             }
 
             // Save locally to attachments folder
-            String savedPath = gov.iti.jets.commonutil.FileUtil.saveFile(
+            String savedPath = FileUtil.saveFile(
                     fileBytes, "attachments", selectedFile.getName()
             );
 
             // Build attachment DTO
-            AttachmentDto attachmentDto = new AttachmentDto(
-                    currentUserId,
-                    selectedFile.getName(),
-                    "file/" + selectedFile.getName().substring(
-                            Math.max(0, selectedFile.getName().lastIndexOf('.') + 1)
-                    ),
-                    fileBytes
-            );
+            AttachmentDto attachmentDto = createAttachmentDto(selectedFile, fileBytes);
 
-            // Create message DTO and send to server
-            if (isGroupChat) {
-                try {
-                    GroupMessageDto msgDto = new GroupMessageDto();
-                    msgDto.setGroupChatId(currentChatId);
-                    msgDto.setSenderId(currentUserId);
-                    msgDto.setAttachmentDto(attachmentDto);
-                    msgDto.setSenderPhone(gov.iti.jets.model.UserSession.getInstance().getPhoneNumber());
-                    msgDto.setSentAt(java.time.LocalDateTime.now());
-                    msgDto.setSenderName(UserSession.getInstance().getDisplayName());
-                    msgDto.setGroupName(contactName.getText());
-                    ConversationServiceGetter.getConversationService().sendGroupMessage(msgDto);
-                    System.out.println("Message with attachment sent to group");
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            } else {
-                try {
-                    PrivateMessageDto msgDto = new PrivateMessageDto();
-                    msgDto.setChatId(currentChatId);
-                    msgDto.setSenderId(currentUserId);
-                    msgDto.setReciverPhone(receiverPhone);
-                    msgDto.setAttachmentDto(attachmentDto);
-                    msgDto.setSenderPhone(gov.iti.jets.model.UserSession.getInstance().getPhoneNumber());
-                    msgDto.setSentAt(java.time.LocalDateTime.now());
-                    msgDto.setSenderName(UserSession.getInstance().getDisplayName());
-                    ConversationServiceGetter.getConversationService().sendPrivateMessage(msgDto);
-                    System.out.println("Message with attachment sent to " + receiverPhone);
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
+            // Send to server
+            sendAttachmentMessage(attachmentDto);
 
             // Add preview bubble to chat (outgoing)
             String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("h:mm a"));
             addAttachmentBubble(selectedFile, savedPath, fileBytes, true, timestamp, selectedFile.getName(), null);
 
         } catch (Exception e) {
+            System.err.println("Error attaching file: " + e.getMessage());
             e.printStackTrace();
-            AlertUtils.showError("File Error", "Error while attaching file.");
+            AlertUtils.showError("File Error", "Error while attaching file: " + e.getMessage());
         }
+    }
+
+    private AttachmentDto createAttachmentDto(File selectedFile, byte[] fileBytes) {
+        String fileExtension = "";
+        String fileName = selectedFile.getName();
+        int lastDotIndex = fileName.lastIndexOf('.');
+        if (lastDotIndex > 0 && lastDotIndex < fileName.length() - 1) {
+            fileExtension = fileName.substring(lastDotIndex + 1);
+        }
+
+        return new AttachmentDto(
+                currentUserId,
+                fileName,
+                "file/" + fileExtension,
+                fileBytes
+        );
+    }
+
+    private void sendAttachmentMessage(AttachmentDto attachmentDto) throws Exception {
+        if (isGroupChat) {
+            sendGroupAttachment(attachmentDto);
+        } else {
+            sendPrivateAttachment(attachmentDto);
+        }
+    }
+
+    private void sendGroupAttachment(AttachmentDto attachmentDto) throws Exception {
+        GroupMessageDto msgDto = new GroupMessageDto();
+        msgDto.setGroupChatId(currentChatId);
+        msgDto.setSenderId(currentUserId);
+        msgDto.setAttachmentDto(attachmentDto);
+        msgDto.setSenderPhone(UserSession.getInstance().getPhoneNumber());
+        msgDto.setSentAt(LocalDateTime.now());
+        msgDto.setSenderName(UserSession.getInstance().getDisplayName());
+        msgDto.setGroupName(contactName.getText());
+        ConversationServiceGetter.getConversationService().sendGroupMessage(msgDto);
+        System.out.println("Message with attachment sent to group");
+    }
+
+    private void sendPrivateAttachment(AttachmentDto attachmentDto) throws Exception {
+        PrivateMessageDto msgDto = new PrivateMessageDto();
+        msgDto.setChatId(currentChatId);
+        msgDto.setSenderId(currentUserId);
+        msgDto.setReciverPhone(receiverPhone);
+        msgDto.setAttachmentDto(attachmentDto);
+        msgDto.setSenderPhone(UserSession.getInstance().getPhoneNumber());
+        msgDto.setSentAt(LocalDateTime.now());
+        msgDto.setSenderName(UserSession.getInstance().getDisplayName());
+        ConversationServiceGetter.getConversationService().sendPrivateMessage(msgDto);
+        System.out.println("Message with attachment sent to " + receiverPhone);
     }
 
     private void addAttachmentBubble(File selectedFile, String savedPath, byte[] fileBytes, boolean isOutgoing,
@@ -445,12 +546,14 @@ public class ChatViewController implements Initializable {
 
     private void addAttachmentBubble(File selectedFile, String savedPath, byte[] fileBytes, boolean isOutgoing,
                                      String timestamp, String fileName, String senderName) {
+        if (fileName == null) return;
+
         HBox bubbleContainer = new HBox();
         bubbleContainer.setAlignment(isOutgoing ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
 
         VBox bubble = new VBox(6);
         bubble.getStyleClass().add(isOutgoing ? "chat-bubble-outgoing" : "chat-bubble-incoming");
-        bubble.setMaxWidth(400);
+        bubble.setMaxWidth(MAX_BUBBLE_WIDTH);
 
         // Sender Name (for group chats, incoming messages)
         if (senderName != null && !isOutgoing) {
@@ -479,7 +582,7 @@ public class ChatViewController implements Initializable {
         }
 
         // Timestamp
-        Label timeLabel = new Label(timestamp);
+        Label timeLabel = new Label(timestamp != null ? timestamp : "");
         timeLabel.getStyleClass().add("message-timestamp");
         if (isOutgoing) timeLabel.getStyleClass().add("message-timestamp-outgoing");
         bubble.getChildren().add(timeLabel);
@@ -501,7 +604,8 @@ public class ChatViewController implements Initializable {
             return AttachmentType.IMAGE;
         } else if (filenameLower.endsWith(".mp4") || filenameLower.endsWith(".avi") ||
                 filenameLower.endsWith(".mov") || filenameLower.endsWith(".mkv") ||
-                filenameLower.endsWith(".webm") || filenameLower.endsWith(".flv")) {
+                filenameLower.endsWith(".webm") || filenameLower.endsWith(".flv") ||
+                filenameLower.endsWith(".m4v")) {
             return AttachmentType.VIDEO;
         } else if (filenameLower.endsWith(".mp3") || filenameLower.endsWith(".wav") ||
                 filenameLower.endsWith(".m4a") || filenameLower.endsWith(".ogg") ||
@@ -512,26 +616,37 @@ public class ChatViewController implements Initializable {
         }
     }
 
+    /**
+     * Check if video format is reliably supported by JavaFX
+     */
+    private boolean isReliableVideoFormat(String fileNameLower) {
+        return fileNameLower.endsWith(".mp4") ||
+                fileNameLower.endsWith(".flv") ||
+                fileNameLower.endsWith(".m4v");
+        // Note: AVI, MOV, MKV, WebM support varies by platform and installed codecs
+    }
+
     // ===== IMAGE PREVIEW =====
     private void addImagePreview(VBox bubble, File selectedFile, String savedPath, boolean isOutgoing) {
         try {
             String imageUri = savedPath != null ? new File(savedPath).toURI().toString()
                     : selectedFile.toURI().toString();
-            Image img = new Image(imageUri, 240, 0, true, true);
+            Image img = new Image(imageUri, IMAGE_PREVIEW_WIDTH, 0, true, true);
             ImageView iv = new ImageView(img);
             iv.setPreserveRatio(true);
-            iv.setFitWidth(240);
+            iv.setFitWidth(IMAGE_PREVIEW_WIDTH);
             iv.setSmooth(true);
             iv.setCache(true);
             iv.setStyle("-fx-cursor: hand;");
 
-            // Click to view full size in-chat
+            // Click to view full size
             iv.setOnMouseClicked(ev -> {
                 openImageViewer(savedPath != null ? savedPath : selectedFile.getAbsolutePath());
             });
 
             bubble.getChildren().add(iv);
         } catch (Exception ex) {
+            System.err.println("Failed to load image preview: " + ex.getMessage());
             ex.printStackTrace();
             // Fallback
             Hyperlink link = new Hyperlink("📎 " + selectedFile.getName());
@@ -549,50 +664,243 @@ public class ChatViewController implements Initializable {
                 return;
             }
 
-            // Create a thumbnail with play button overlay
-            StackPane videoPreview = new StackPane();
-            videoPreview.setPrefSize(240, 180);
-            videoPreview.setMaxSize(240, 180);
-            videoPreview.setStyle("-fx-background-color: #000000; -fx-cursor: hand;");
-
-            // Background rectangle
-            Rectangle bgRect = new Rectangle(240, 180);
-            bgRect.setFill(Color.BLACK);
-
-            // Play button circle
-            Circle playCircle = new Circle(30);
-            playCircle.setFill(Color.rgb(255, 255, 255, 0.9));
-            playCircle.setStroke(Color.rgb(0, 0, 0, 0.3));
-            playCircle.setStrokeWidth(2);
-
-            // Play triangle
-            javafx.scene.shape.Polygon playTriangle = new javafx.scene.shape.Polygon();
-            playTriangle.getPoints().addAll(
-                    -8.0, -12.0,
-                    -8.0, 12.0,
-                    12.0, 0.0
-            );
-            playTriangle.setFill(Color.rgb(0, 120, 215));
-
-            StackPane playButton = new StackPane(playCircle, playTriangle);
-
-            videoPreview.getChildren().addAll(bgRect, playButton);
-
-            // Click to open video in new window
-            videoPreview.setOnMouseClicked(ev -> {
-                openVideoViewer(videoPath);
-            });
-
-            bubble.getChildren().add(videoPreview);
+            // Try to create inline video player
+            try {
+                addInlineVideoPlayer(bubble, videoPath, videoFile, isOutgoing);
+            } catch (Exception e) {
+                // If inline player fails, add clickable thumbnail
+                System.err.println("Failed to create inline video player: " + e.getMessage());
+                addVideoThumbnailFallback(bubble, videoPath, videoFile);
+            }
 
         } catch (Exception ex) {
+            System.err.println("Failed to create video preview: " + ex.getMessage());
             ex.printStackTrace();
             addFallbackLink(bubble, videoPath, "📹 Video");
         }
     }
 
-    // ===== AUDIO PREVIEW
+    /**
+     * Adds an inline video player directly in the chat bubble
+     */
+    private void addInlineVideoPlayer(VBox bubble, String videoPath, File videoFile, boolean isOutgoing) {
+        String mediaUri = videoFile.toURI().toString();
+        Media media = new Media(mediaUri);
+        MediaPlayer player = new MediaPlayer(media);
+
+        // Container for video player
+        VBox videoContainer = new VBox(4);
+        videoContainer.setStyle("-fx-background-color: #000000; -fx-background-radius: 8px;");
+        videoContainer.setMaxWidth(VIDEO_PREVIEW_WIDTH);
+
+        // MediaView for video display
+        MediaView mediaView = new MediaView(player);
+        mediaView.setPreserveRatio(true);
+        mediaView.setFitWidth(VIDEO_PREVIEW_WIDTH);
+
+        // Initially hidden until ready
+        StackPane videoViewContainer = new StackPane();
+        videoViewContainer.setPrefSize(VIDEO_PREVIEW_WIDTH, VIDEO_PREVIEW_HEIGHT);
+        videoViewContainer.setStyle("-fx-background-color: #000000;");
+        videoViewContainer.getChildren().add(mediaView);
+
+        // Play/Pause overlay button
+        Circle playCircle = new Circle(25);
+        playCircle.setFill(Color.rgb(255, 255, 255, 0.85));
+        playCircle.setStroke(Color.rgb(0, 0, 0, 0.3));
+        playCircle.setStrokeWidth(2);
+
+        javafx.scene.shape.Polygon playTriangle = new javafx.scene.shape.Polygon();
+        playTriangle.getPoints().addAll(-6.0, -10.0, -6.0, 10.0, 10.0, 0.0);
+        playTriangle.setFill(Color.rgb(0, 120, 215));
+
+        StackPane playOverlay = new StackPane(playCircle, playTriangle);
+        playOverlay.setStyle("-fx-cursor: hand;");
+        playOverlay.setVisible(true); // Show initially
+
+        videoViewContainer.getChildren().add(playOverlay);
+
+        // Simple controls
+        HBox controls = new HBox(8);
+        controls.setAlignment(Pos.CENTER_LEFT);
+        controls.setStyle("-fx-padding: 6px; -fx-background-color: rgba(0,0,0,0.7);");
+
+        Button playPauseBtn = new Button("▶");
+        playPauseBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: white; " +
+                "-fx-font-size: 14px; -fx-cursor: hand; -fx-padding: 4px 8px;");
+
+        Label timeLabel = new Label("0:00");
+        timeLabel.setStyle("-fx-text-fill: white; -fx-font-size: 11px;");
+
+        Button openExternalBtn = new Button("🖥");
+        openExternalBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: white; " +
+                "-fx-font-size: 12px; -fx-cursor: hand; -fx-padding: 4px 8px;");
+        openExternalBtn.setOnAction(e -> openFileWithSystemApp(videoPath));
+
+        controls.getChildren().addAll(playPauseBtn, timeLabel, openExternalBtn);
+
+        videoContainer.getChildren().addAll(videoViewContainer, controls);
+
+        // Track if video loaded successfully
+        final boolean[] videoLoadedSuccessfully = {false};
+
+        // Error handling - fallback to system player
+        player.setOnError(() -> {
+            Platform.runLater(() -> {
+                MediaException error = player.getError();
+                System.err.println("Inline video error: " + (error != null ? error.getMessage() : "Unknown"));
+
+                // Remove video player and show system player button
+                bubble.getChildren().remove(videoContainer);
+                addVideoThumbnailFallback(bubble, videoPath, videoFile);
+
+                // Cleanup
+                try {
+                    player.dispose();
+                } catch (Exception e) {
+                    // Ignore
+                }
+            });
+        });
+
+        player.setOnReady(() -> {
+            Platform.runLater(() -> {
+                try {
+                    Duration total = player.getTotalDuration();
+                    double videoWidth = media.getWidth();
+                    double videoHeight = media.getHeight();
+
+                    // Check if video has valid dimensions
+                    if (videoWidth <= 0 || videoHeight <= 0) {
+                        System.err.println("No video track - falling back to system player");
+                        player.dispose();
+                        bubble.getChildren().remove(videoContainer);
+                        addVideoThumbnailFallback(bubble, videoPath, videoFile);
+                        return;
+                    }
+
+                    videoLoadedSuccessfully[0] = true;
+
+                    // Adjust height based on aspect ratio
+                    double aspectRatio = videoWidth / videoHeight;
+                    double height = VIDEO_PREVIEW_WIDTH / aspectRatio;
+                    height = Math.min(height, VIDEO_PREVIEW_HEIGHT);
+
+                    videoViewContainer.setPrefHeight(height);
+                    mediaView.setFitHeight(height);
+
+                    if (total != null) {
+                        timeLabel.setText(formatDuration(total));
+                    }
+
+                } catch (Exception e) {
+                    System.err.println("Error in video onReady: " + e.getMessage());
+                }
+            });
+        });
+
+        // Play/Pause toggle
+        Runnable togglePlayPause = () -> {
+            try {
+                if (player.getStatus() == MediaPlayer.Status.PLAYING) {
+                    player.pause();
+                    playPauseBtn.setText("▶");
+                    playOverlay.setVisible(true);
+                } else {
+                    player.play();
+                    playPauseBtn.setText("⏸");
+                    playOverlay.setVisible(false);
+                }
+            } catch (Exception e) {
+                System.err.println("Error toggling video playback: " + e.getMessage());
+            }
+        };
+
+        playPauseBtn.setOnAction(e -> togglePlayPause.run());
+        playOverlay.setOnMouseClicked(e -> togglePlayPause.run());
+
+        // Update time during playback
+        player.currentTimeProperty().addListener((obs, oldTime, newTime) -> {
+            Platform.runLater(() -> {
+                if (newTime != null) {
+                    timeLabel.setText(formatDuration(newTime));
+                }
+            });
+        });
+
+        // Reset on end
+        player.setOnEndOfMedia(() -> {
+            Platform.runLater(() -> {
+                player.seek(Duration.ZERO);
+                player.pause();
+                playPauseBtn.setText("▶");
+                playOverlay.setVisible(true);
+                Duration total = player.getTotalDuration();
+                if (total != null) {
+                    timeLabel.setText(formatDuration(total));
+                }
+            });
+        });
+
+        bubble.getChildren().add(videoContainer);
+
+        // Track player for cleanup
+        // Note: We don't add to audioPlayers map since this has different cleanup needs
+    }
+
+    /**
+     * Adds a simple clickable thumbnail that opens system player
+     */
+    private void addVideoThumbnailFallback(VBox bubble, String videoPath, File videoFile) {
+        StackPane videoPreview = new StackPane();
+        videoPreview.setPrefSize(VIDEO_PREVIEW_WIDTH, VIDEO_PREVIEW_HEIGHT);
+        videoPreview.setMaxSize(VIDEO_PREVIEW_WIDTH, VIDEO_PREVIEW_HEIGHT);
+        videoPreview.setStyle("-fx-background-color: #000000; -fx-cursor: hand; -fx-background-radius: 8px;");
+
+        // Background rectangle
+        Rectangle bgRect = new Rectangle(VIDEO_PREVIEW_WIDTH, VIDEO_PREVIEW_HEIGHT);
+        bgRect.setFill(Color.BLACK);
+        bgRect.setArcWidth(8);
+        bgRect.setArcHeight(8);
+
+        // Play button circle
+        Circle playCircle = new Circle(30);
+        playCircle.setFill(Color.rgb(255, 255, 255, 0.9));
+        playCircle.setStroke(Color.rgb(0, 0, 0, 0.3));
+        playCircle.setStrokeWidth(2);
+
+        // Play triangle
+        javafx.scene.shape.Polygon playTriangle = new javafx.scene.shape.Polygon();
+        playTriangle.getPoints().addAll(-8.0, -12.0, -8.0, 12.0, 12.0, 0.0);
+        playTriangle.setFill(Color.rgb(0, 120, 215));
+
+        StackPane playButton = new StackPane(playCircle, playTriangle);
+
+        // Label indicating external player
+        Label externalLabel = new Label("Open in player");
+        externalLabel.setStyle("-fx-text-fill: white; -fx-font-size: 10px; " +
+                "-fx-background-color: rgba(0,0,0,0.7); -fx-padding: 2px 6px; " +
+                "-fx-background-radius: 4px;");
+        StackPane.setAlignment(externalLabel, Pos.TOP_RIGHT);
+        StackPane.setMargin(externalLabel, new javafx.geometry.Insets(8, 8, 0, 0));
+
+        videoPreview.getChildren().addAll(bgRect, playButton, externalLabel);
+
+        // Click to open in system player
+        videoPreview.setOnMouseClicked(ev -> {
+            openFileWithSystemApp(videoPath);
+        });
+
+        bubble.getChildren().add(videoPreview);
+    }
+
+    // ===== AUDIO PREVIEW (WhatsApp-style) =====
     private void addAudioPreview(VBox bubble, String audioPath, String fileName, boolean isOutgoing) {
+        if (audioPath == null || fileName == null) {
+            addFallbackLink(bubble, audioPath, "🎵 Audio");
+            return;
+        }
+
         try {
             File audioFile = new File(audioPath);
             if (!audioFile.exists()) {
@@ -609,12 +917,13 @@ public class ChatViewController implements Initializable {
             audioContainer.setStyle("-fx-padding: 8px; -fx-background-color: " +
                     (isOutgoing ? "rgba(0,0,0,0.1)" : "rgba(255,255,255,0.1)") +
                     "; -fx-background-radius: 12px;");
-            audioContainer.setPrefWidth(280);
+            audioContainer.setPrefWidth(AUDIO_CONTAINER_WIDTH);
 
             // Play/Pause button
             Button playButton = new Button("▶");
             playButton.setStyle("-fx-background-color: #0078d4; -fx-text-fill: white; " +
                     "-fx-background-radius: 50%; -fx-min-width: 36px; -fx-min-height: 36px; " +
+                    "-fx-max-width: 36px; -fx-max-height: 36px; " +
                     "-fx-font-size: 14px; -fx-cursor: hand;");
 
             // Waveform visualization (simplified bars)
@@ -631,41 +940,79 @@ public class ChatViewController implements Initializable {
             // Track current players
             audioPlayers.put(playButton, player);
 
-            // Player ready listener to get duration
+            // FIXED: Added null check for duration
             player.setOnReady(() -> {
-                Duration total = player.getTotalDuration();
-                durationLabel.setText(formatDuration(total));
+                Platform.runLater(() -> {
+                    Duration total = player.getTotalDuration();
+                    if (total != null) {
+                        durationLabel.setText(formatDuration(total));
+                    } else {
+                        durationLabel.setText("--:--");
+                    }
+                });
             });
 
             // Play/Pause logic
             playButton.setOnAction(e -> {
-                if (player.getStatus() == MediaPlayer.Status.PLAYING) {
-                    player.pause();
-                    playButton.setText("▶");
-                } else {
-                    // Stop other audio players
-                    stopAllAudioPlayers(playButton);
-                    player.play();
-                    playButton.setText("⏸");
+                try {
+                    if (player.getStatus() == MediaPlayer.Status.PLAYING) {
+                        player.pause();
+                        playButton.setText("▶");
+                    } else {
+                        // Stop other audio players
+                        stopAllAudioPlayers(playButton);
+                        player.play();
+                        playButton.setText("⏸");
+                    }
+                } catch (Exception ex) {
+                    System.err.println("Error playing audio: " + ex.getMessage());
                 }
             });
 
             // Update duration label during playback
             player.currentTimeProperty().addListener((obs, oldTime, newTime) -> {
-                durationLabel.setText(formatDuration(newTime));
+                Platform.runLater(() -> {
+                    if (newTime != null) {
+                        durationLabel.setText(formatDuration(newTime));
+                    }
+                });
             });
 
-            // Reset when finished
+            // FIXED: Cleanup when finished
             player.setOnEndOfMedia(() -> {
-                player.stop();
-                player.seek(Duration.ZERO);
-                playButton.setText("▶");
-                durationLabel.setText(formatDuration(player.getTotalDuration()));
+                Platform.runLater(() -> {
+                    player.stop();
+                    player.seek(Duration.ZERO);
+                    playButton.setText("▶");
+                    Duration total = player.getTotalDuration();
+                    if (total != null) {
+                        durationLabel.setText(formatDuration(total));
+                    }
+
+                    // Clean up player from map
+                    audioPlayers.remove(playButton);
+                    try {
+                        player.dispose();
+                    } catch (Exception e) {
+                        System.err.println("Error disposing audio player: " + e.getMessage());
+                    }
+                });
+            });
+
+            // Error handling
+            player.setOnError(() -> {
+                Platform.runLater(() -> {
+                    System.err.println("Audio player error: " +
+                            (player.getError() != null ? player.getError().getMessage() : "Unknown"));
+                    playButton.setDisable(true);
+                    durationLabel.setText("Error");
+                });
             });
 
             bubble.getChildren().add(audioContainer);
 
         } catch (Exception ex) {
+            System.err.println("Failed to create audio preview: " + ex.getMessage());
             ex.printStackTrace();
             addFallbackLink(bubble, audioPath, "🎵 " + fileName);
         }
@@ -673,6 +1020,8 @@ public class ChatViewController implements Initializable {
 
     // ===== DOCUMENT PREVIEW =====
     private void addDocumentPreview(VBox bubble, String filePath, String fileName, byte[] fileBytes) {
+        if (fileName == null) return;
+
         HBox fileRow = new HBox(8);
         fileRow.setAlignment(Pos.CENTER_LEFT);
         fileRow.setStyle("-fx-padding: 8px; -fx-background-color: rgba(0, 0, 0, 0.05); " +
@@ -714,7 +1063,9 @@ public class ChatViewController implements Initializable {
 
         // Click handler to open file
         fileRow.setOnMouseClicked(ev -> {
-            openFileWithSystemApp(filePath);
+            if (filePath != null) {
+                openFileWithSystemApp(filePath);
+            }
         });
 
         // Hover effect
@@ -828,6 +1179,8 @@ public class ChatViewController implements Initializable {
     // ===== HELPER METHODS FOR MEDIA =====
 
     private void openImageViewer(String imagePath) {
+        if (imagePath == null) return;
+
         try {
             Stage viewerStage = new Stage();
             viewerStage.setTitle("Image Viewer");
@@ -843,249 +1196,47 @@ public class ChatViewController implements Initializable {
 
             Scene scene = new Scene(root, 800, 600);
             viewerStage.setScene(scene);
-            viewerStage.initOwner(messageScrollPane.getScene().getWindow());
+
+            setSafeStageOwner(viewerStage);
+            openMediaStages.add(viewerStage);
+
+            viewerStage.setOnCloseRequest(e -> openMediaStages.remove(viewerStage));
+
             viewerStage.show();
         } catch (Exception e) {
+            System.err.println("Failed to open image viewer: " + e.getMessage());
             e.printStackTrace();
             openFileWithSystemApp(imagePath);
         }
     }
 
     /**
-     * Opens a video in a new window with proper initialization order to prevent race conditions
+     * Safely sets stage owner with proper error handling
      */
-    private void openVideoViewer(String videoPath) {
-        if (videoPath == null || videoPath.trim().isEmpty()) {
-            AlertUtils.showError("Error", "Video path is invalid.");
-            return;
-        }
-
-        File videoFile = new File(videoPath);
-        if (!videoFile.exists()) {
-            AlertUtils.showError("Video not found", "The video file could not be found.");
-            return;
-        }
-
-        // Create all UI components first
-        Stage viewerStage = new Stage();
-        viewerStage.setTitle("Video Player");
-
-        MediaPlayer mediaPlayer = null;
-        MediaView mediaView = null;
-
+    private void setSafeStageOwner(Stage stage) {
         try {
-            // Create media and player
-            Media media = new Media(videoFile.toURI().toString());
-            mediaPlayer = new MediaPlayer(media);
-            final MediaPlayer finalPlayer = mediaPlayer; // For use in lambdas
-
-            mediaView = new MediaView(mediaPlayer);
-            mediaView.setPreserveRatio(true);
-
-            // Create UI layout
-            VBox root = new VBox();
-            root.setStyle("-fx-background-color: #000000;");
-            root.setAlignment(Pos.CENTER);
-
-            // Controls container
-            HBox controlsContainer = new HBox(12);
-            controlsContainer.setAlignment(Pos.CENTER);
-            controlsContainer.setStyle("-fx-padding: 12px; -fx-background-color: rgba(0, 0, 0, 0.8);");
-
-            // Play/Pause button
-            Button playPauseBtn = new Button("▶");
-            playPauseBtn.setStyle("-fx-background-color: #0078d4; -fx-text-fill: white; " +
-                    "-fx-cursor: hand; -fx-font-size: 16px; -fx-min-width: 40px; -fx-min-height: 40px; " +
-                    "-fx-background-radius: 50%;");
-
-            // Time label
-            Label timeLabel = new Label("0:00 / 0:00");
-            timeLabel.setStyle("-fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold;");
-
-            // Fullscreen button
-            Button fullscreenBtn = new Button("⛶");
-            fullscreenBtn.setStyle("-fx-background-color: #444444; -fx-text-fill: white; " +
-                    "-fx-cursor: hand; -fx-font-size: 14px; -fx-min-width: 36px; -fx-min-height: 36px; " +
-                    "-fx-background-radius: 4px;");
-
-            controlsContainer.getChildren().addAll(playPauseBtn, timeLabel, fullscreenBtn);
-
-            // Video container
-            StackPane videoContainer = new StackPane(mediaView);
-            videoContainer.setStyle("-fx-background-color: #000000;");
-            videoContainer.setAlignment(Pos.CENTER);
-
-            root.getChildren().addAll(videoContainer, controlsContainer);
-
-            // Create scene with default size
-            Scene scene = new Scene(root, 800, 600);
-            viewerStage.setScene(scene);
-
-            // Set stage properties BEFORE showing
-            try {
-                if (messageScrollPane != null && messageScrollPane.getScene() != null
-                        && messageScrollPane.getScene().getWindow() != null) {
-                    viewerStage.initOwner(messageScrollPane.getScene().getWindow());
-                }
-            } catch (Exception e) {
-                System.err.println("Could not set stage owner: " + e.getMessage());
+            if (messageScrollPane != null &&
+                    messageScrollPane.getScene() != null &&
+                    messageScrollPane.getScene().getWindow() != null) {
+                stage.initOwner(messageScrollPane.getScene().getWindow());
             }
-
-            // CRITICAL: Show stage FIRST, before setting up media player callbacks
-            viewerStage.show();
-
-            // Now set up media player callbacks (after stage is shown)
-            final MediaView finalMediaView = mediaView;
-
-            mediaPlayer.setOnReady(() -> {
-                Platform.runLater(() -> {
-                    try {
-                        Duration total = finalPlayer.getTotalDuration();
-                        if (total != null) {
-                            timeLabel.setText("0:00 / " + formatDuration(total));
-                        }
-
-                        // Resize window based on video dimensions
-                        double videoWidth = media.getWidth();
-                        double videoHeight = media.getHeight();
-
-                        if (videoWidth > 0 && videoHeight > 0) {
-                            double aspectRatio = videoWidth / videoHeight;
-
-                            // Calculate optimal window size
-                            double windowWidth = Math.min(videoWidth, 1200);
-                            double windowHeight = windowWidth / aspectRatio;
-
-                            if (windowHeight > 800) {
-                                windowHeight = 800;
-                                windowWidth = windowHeight * aspectRatio;
-                            }
-
-                            // Add space for controls (60px)
-                            viewerStage.setWidth(windowWidth);
-                            viewerStage.setHeight(windowHeight + 60);
-
-                            // Set MediaView size
-                            finalMediaView.setFitWidth(windowWidth);
-                            finalMediaView.setFitHeight(windowHeight);
-                        }
-
-                        // Start playback AFTER everything is set up
-                        try {
-                            finalPlayer.play();
-                            playPauseBtn.setText("⏸");
-                        } catch (Exception playEx) {
-                            System.err.println("Failed to play video: " + playEx.getMessage());
-                            playEx.printStackTrace();
-                            playPauseBtn.setText("▶");
-                        }
-                    } catch (Exception e) {
-                        System.err.println("Error in onReady: " + e.getMessage());
-                        e.printStackTrace();
-                    }
-                });
-            });
-
-            // Handle errors during media loading
-            mediaPlayer.setOnError(() -> {
-                Platform.runLater(() -> {
-                    String error = "Unknown error";
-                    if (finalPlayer.getError() != null) {
-                        error = finalPlayer.getError().getMessage();
-                    }
-                    System.err.println("Media error: " + error);
-                    AlertUtils.showError("Video Error", "Could not play video: " + error);
-                    viewerStage.close();
-                });
-            });
-
-            // Update time label during playback
-            mediaPlayer.currentTimeProperty().addListener((obs, oldTime, newTime) -> {
-                Platform.runLater(() -> {
-                    try {
-                        Duration total = finalPlayer.getTotalDuration();
-                        if (newTime != null && total != null) {
-                            timeLabel.setText(formatDuration(newTime) + " / " + formatDuration(total));
-                        }
-                    } catch (Exception e) {
-                        // Ignore timing updates if there's an issue
-                    }
-                });
-            });
-
-            // Play/Pause button action
-            playPauseBtn.setOnAction(e -> {
-                try {
-                    if (finalPlayer.getStatus() == MediaPlayer.Status.PLAYING) {
-                        finalPlayer.pause();
-                        playPauseBtn.setText("▶");
-                    } else {
-                        finalPlayer.play();
-                        playPauseBtn.setText("⏸");
-                    }
-                } catch (Exception ex) {
-                    System.err.println("Error toggling playback: " + ex.getMessage());
-                }
-            });
-
-            // Fullscreen toggle
-            fullscreenBtn.setOnAction(e -> {
-                try {
-                    viewerStage.setFullScreen(!viewerStage.isFullScreen());
-                } catch (Exception ex) {
-                    System.err.println("Error toggling fullscreen: " + ex.getMessage());
-                }
-            });
-
-            // Reset when video ends
-            mediaPlayer.setOnEndOfMedia(() -> {
-                Platform.runLater(() -> {
-                    playPauseBtn.setText("▶");
-                    finalPlayer.seek(Duration.ZERO);
-                });
-            });
-
-            // CRITICAL: Proper cleanup on close
-            viewerStage.setOnCloseRequest(e -> {
-                try {
-                    if (finalPlayer != null) {
-                        finalPlayer.stop();
-                        finalPlayer.dispose();
-                    }
-                } catch (Exception ex) {
-                    System.err.println("Error disposing media player: " + ex.getMessage());
-                }
-            });
-
         } catch (Exception e) {
-            e.printStackTrace();
-
-            // Clean up if initialization failed
-            if (mediaPlayer != null) {
-                try {
-                    mediaPlayer.dispose();
-                } catch (Exception disposeEx) {
-                    // Ignore disposal errors
-                }
-            }
-
-            if (viewerStage != null && viewerStage.isShowing()) {
-                viewerStage.close();
-            }
-
-            AlertUtils.showError("Video Error", "Could not open video player: " + e.getMessage());
-
-            // Fallback to system app
-            openFileWithSystemApp(videoPath);
+            System.err.println("Could not set stage owner: " + e.getMessage());
+            // Stage will still work, just not modal
         }
     }
+
     private void stopAllAudioPlayers(Button exceptButton) {
-        for (Map.Entry<Button, MediaPlayer> entry : audioPlayers.entrySet()) {
+        for (Map.Entry<Button, MediaPlayer> entry : new HashMap<>(audioPlayers).entrySet()) {
             if (entry.getKey() != exceptButton) {
                 MediaPlayer player = entry.getValue();
-                if (player.getStatus() == MediaPlayer.Status.PLAYING) {
-                    player.pause();
-                    entry.getKey().setText("▶");
+                try {
+                    if (player.getStatus() == MediaPlayer.Status.PLAYING) {
+                        player.pause();
+                        entry.getKey().setText("▶");
+                    }
+                } catch (Exception e) {
+                    System.err.println("Error stopping audio player: " + e.getMessage());
                 }
             }
         }
@@ -1095,7 +1246,7 @@ public class ChatViewController implements Initializable {
         HBox waveform = new HBox(2);
         waveform.setAlignment(Pos.CENTER);
 
-        // Create 20 bars with random heights for visual effect
+        // Create 20 bars with varying heights for visual effect
         int[] heights = {8, 12, 10, 14, 9, 16, 11, 13, 10, 15, 12, 14, 9, 11, 13, 10, 12, 14, 11, 9};
         String barColor = isOutgoing ? "#ffffff" : "#0078d4";
 
@@ -1110,7 +1261,10 @@ public class ChatViewController implements Initializable {
         return waveform;
     }
 
-    /*
+    /**
+     * Opens a file with the system's default application
+     * Multiple fallback mechanisms for cross-platform compatibility
+     */
     private void openFileWithSystemApp(String filePath) {
         if (filePath == null || filePath.trim().isEmpty()) {
             AlertUtils.showError("Error", "File path is invalid.");
@@ -1125,79 +1279,6 @@ public class ChatViewController implements Initializable {
         }
 
         try {
-
-            throw new IOException();
-//            FileUtil.loadFile(filePath);
-//            System.out.println("Opening file: " + filePath);
-        } catch (IOException e) {
-            e.printStackTrace();
-
-            // Provide more helpful error message
-            String fileName = file.getName();
-            String extension = "";
-            int lastDot = fileName.lastIndexOf('.');
-            if (lastDot > 0) {
-                extension = fileName.substring(lastDot);
-            }
-
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Cannot Open File");
-            alert.setHeaderText("Unable to open " + fileName);
-            alert.setContentText(
-                    "No application is associated with this file type (" + extension + ").\n\n" +
-                            "File location: " + filePath + "\n\n" +
-                            "You may need to install an application that can open this file type."
-            );
-
-            // Add button to open file location
-            ButtonType openFolderBtn = new ButtonType("Open File Location");
-            ButtonType okBtn = new ButtonType("OK", ButtonBar.ButtonData.CANCEL_CLOSE);
-            alert.getButtonTypes().setAll(openFolderBtn, okBtn);
-
-            alert.showAndWait().ifPresent(response -> {
-                if (response == openFolderBtn) {
-                    try {
-                        // Open the folder containing the file
-                        File parentDir = file.getParentFile();
-                        if (parentDir != null && parentDir.exists()) {
-                            FileUtil.loadFile(parentDir.getAbsolutePath());
-                        }
-                    } catch (IOException ex) {
-                        ex.printStackTrace();
-                    }
-                }
-            });
-        } catch (Exception e) {
-            e.printStackTrace();
-            AlertUtils.showError("Error", "An unexpected error occurred while opening the file.");
-        }
-    }
-*/
-
-    private void openFileWithSystemApp(String filePath) {
-        if (filePath == null || filePath.trim().isEmpty()) {
-            AlertUtils.showError("Error", "File path is invalid.");
-            return;
-        }
-
-        File file = new File(filePath);
-        if (!file.exists()) {
-            AlertUtils.showError("File Not Found",
-                    "The file could not be found. It may have been moved or deleted.");
-            return;
-        }
-
-        try {
-            // Try using FileUtil first (if available in your project)
-//            try {
-//                FileUtil.loadFile(filePath);
-//                System.out.println("Opening file: " + filePath);
-//                return;
-//            } catch (Exception e) {
-//                // FileUtil failed, try alternative methods
-//                System.out.println("FileUtil failed, trying Desktop API...");
-//            }
-
             // Method 1: Try Java Desktop API (works on most platforms)
             if (java.awt.Desktop.isDesktopSupported()) {
                 java.awt.Desktop desktop = java.awt.Desktop.getDesktop();
@@ -1230,9 +1311,10 @@ public class ChatViewController implements Initializable {
             }
 
         } catch (IOException e) {
+            System.err.println("Failed to open file: " + e.getMessage());
             e.printStackTrace();
 
-            // Provide more helpful error message
+            // Provide helpful error message
             String fileName = file.getName();
             String extension = "";
             int lastDot = fileName.lastIndexOf('.');
@@ -1263,12 +1345,14 @@ public class ChatViewController implements Initializable {
                             openFolder(parentDir.getAbsolutePath());
                         }
                     } catch (Exception ex) {
+                        System.err.println("Failed to open folder: " + ex.getMessage());
                         ex.printStackTrace();
                         AlertUtils.showError("Error", "Could not open file location.");
                     }
                 }
             });
         } catch (Exception e) {
+            System.err.println("Unexpected error opening file: " + e.getMessage());
             e.printStackTrace();
             AlertUtils.showError("Error", "An unexpected error occurred while opening the file.");
         }
@@ -1285,14 +1369,6 @@ public class ChatViewController implements Initializable {
         }
 
         try {
-            // Try FileUtil first if available
-            try {
-                FileUtil.loadFile(folderPath);
-                return;
-            } catch (Exception e) {
-                // FileUtil failed, try alternative methods
-            }
-
             // Try Desktop API
             if (java.awt.Desktop.isDesktopSupported()) {
                 java.awt.Desktop desktop = java.awt.Desktop.getDesktop();
@@ -1325,7 +1401,11 @@ public class ChatViewController implements Initializable {
 
     private void addFallbackLink(VBox bubble, String filePath, String displayText) {
         Hyperlink link = new Hyperlink(displayText);
-        link.setOnAction(ev -> openFileWithSystemApp(filePath));
+        link.setOnAction(ev -> {
+            if (filePath != null) {
+                openFileWithSystemApp(filePath);
+            }
+        });
         bubble.getChildren().add(link);
     }
 
@@ -1359,9 +1439,11 @@ public class ChatViewController implements Initializable {
 
     @FXML
     private void showMoreOptions() {
-        moreOptionsMenu.show(btnMore,
-                btnMore.localToScreen(btnMore.getBoundsInLocal()).getMinX(),
-                btnMore.localToScreen(btnMore.getBoundsInLocal()).getMaxY());
+        if (btnMore.getScene() != null) {
+            moreOptionsMenu.show(btnMore,
+                    btnMore.localToScreen(btnMore.getBoundsInLocal()).getMinX(),
+                    btnMore.localToScreen(btnMore.getBoundsInLocal()).getMaxY());
+        }
     }
 
     // ===== More Options Handlers =====
@@ -1387,7 +1469,7 @@ public class ChatViewController implements Initializable {
 
             Stage stage = new Stage();
             stage.setTitle(name != null ? name : "Contact");
-            stage.initOwner(btnMore.getScene().getWindow());
+            setSafeStageOwner(stage);
             stage.initModality(javafx.stage.Modality.WINDOW_MODAL);
             stage.setResizable(false);
 
@@ -1396,6 +1478,7 @@ public class ChatViewController implements Initializable {
             stage.show();
 
         } catch (IOException e) {
+            System.err.println("Failed to open profile view: " + e.getMessage());
             e.printStackTrace();
             AlertUtils.showError("Error", "Failed to open profile view.");
         }
@@ -1410,6 +1493,7 @@ public class ChatViewController implements Initializable {
         alert.showAndWait().ifPresent(response -> {
             if (response == ButtonType.OK) {
                 System.out.println("Contact blocked");
+                // TODO: Implement blocking logic
             }
         });
     }
@@ -1433,22 +1517,35 @@ public class ChatViewController implements Initializable {
         });
     }
 
+    /**
+     * FIXED: Comprehensive media cleanup with proper error handling
+     */
     private void stopAndDisposeAllMedia() {
         // Stop and dispose all audio players
-        for (MediaPlayer player : audioPlayers.values()) {
-            if (player != null) {
-                player.stop();
-                player.dispose();
+        for (Map.Entry<Button, MediaPlayer> entry : new HashMap<>(audioPlayers).entrySet()) {
+            try {
+                MediaPlayer player = entry.getValue();
+                if (player != null) {
+                    player.stop();
+                    player.dispose();
+                }
+            } catch (Exception e) {
+                System.err.println("Error disposing audio player: " + e.getMessage());
             }
         }
         audioPlayers.clear();
 
-        // Stop and dispose current audio player reference
-        if (currentAudioPlayer != null) {
-            currentAudioPlayer.stop();
-            currentAudioPlayer.dispose();
-            currentAudioPlayer = null;
+        // Close all open media stages
+        for (Stage stage : new HashSet<>(openMediaStages)) {
+            try {
+                if (stage != null && stage.isShowing()) {
+                    stage.close();
+                }
+            } catch (Exception e) {
+                System.err.println("Error closing media stage: " + e.getMessage());
+            }
         }
+        openMediaStages.clear();
     }
 
     private void showNotImplementedAlert(String feature) {
@@ -1471,17 +1568,18 @@ public class ChatViewController implements Initializable {
         this.isGroupChat = isGroup;
         this.currentUserId = userId;
         this.receiverPhone = receiverPhone;
+        this.receiverBio = bio;
 
         boolean canSend = canSendInCurrentChat();
         setInputEnabled(canSend);
 
         UserSession.getInstance().setCurrentOpenedChat(chatId);
 
-        contactName.setText(name);
+        if (name != null) {
+            contactName.setText(name);
+        }
         updateStatusDisplay(status);
-        loadChatImage(imagePath, name);
-
-        receiverBio = bio;
+        loadChatImage(imagePath, name != null ? name : "");
 
         messageContainer.getChildren().clear();
 
@@ -1491,49 +1589,61 @@ public class ChatViewController implements Initializable {
         } else {
             emptyState.setVisible(false);
             emptyState.setManaged(false);
-            for (BaseMessageDto msg : messages) {
-                boolean isOutgoing = false;
-                if (msg.getSenderId() != null) {
-                    isOutgoing = msg.getSenderId().equals(userId);
+            loadMessages(messages, userId, isGroup);
+        }
+    }
+
+    /**
+     * Extracted method for loading messages
+     */
+    private void loadMessages(List<? extends BaseMessageDto> messages, Long userId, boolean isGroup) {
+        for (BaseMessageDto msg : messages) {
+            if (msg == null) continue;
+
+            boolean isOutgoing = false;
+            if (msg.getSenderId() != null) {
+                isOutgoing = msg.getSenderId().equals(userId);
+            }
+
+            String timestamp = formatTimestamp(msg.getSentAt());
+
+            if (msg.getAttachmentDto() == null ||
+                    msg.getAttachmentDto().getBytesArr() == null ||
+                    msg.getAttachmentDto().getBytesArr().length == 0) {
+                String senderName = null;
+
+                if (isGroup && !isOutgoing) {
+                    senderName = msg.getSenderName();
+                    if (senderName == null) {
+                        senderName = msg.getSenderPhone();
+                    }
                 }
+                if (msg.getContent() != null) {
+                    addMessageBubble(msg.getContent(), isOutgoing, timestamp, senderName);
+                }
+            } else {
+                AttachmentDto attachment = msg.getAttachmentDto();
 
-                String timestamp = formatTimestamp(msg.getSentAt());
-                if (msg.getAttachmentDto() == null ||
-                        msg.getAttachmentDto().getBytesArr() == null ||
-                        msg.getAttachmentDto().getBytesArr().length == 0) {
+                try {
+                    String url = FileUtil.saveFile(
+                            attachment.getBytesArr(),
+                            msg.getSenderId() + "\\Attachments",
+                            attachment.getFileName()
+                    );
+
                     String senderName = null;
-
                     if (isGroup && !isOutgoing) {
                         senderName = msg.getSenderName();
                         if (senderName == null) {
                             senderName = msg.getSenderPhone();
                         }
                     }
-                    addMessageBubble(msg.getContent(), isOutgoing, timestamp, senderName);
-                } else {
-                    AttachmentDto attachment = msg.getAttachmentDto();
 
-                    try {
-                        String url = FileUtil.saveFile(
-                                attachment.getBytesArr(),
-                                msg.getSenderId() + "\\Attachments",
-                                attachment.getFileName()
-                        );
-
-                        String senderName = null;
-                        if (isGroup && !isOutgoing) {
-                            senderName = msg.getSenderName();
-                            if (senderName == null) {
-                                senderName = msg.getSenderPhone();
-                            }
-                        }
-
-                        addAttachmentBubble(new File(url), url, attachment.getBytesArr(), isOutgoing, timestamp,
-                                attachment.getFileName(), senderName);
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                        System.out.println("IOException in loadChat");
-                    }
+                    addAttachmentBubble(new File(url), url, attachment.getBytesArr(), isOutgoing, timestamp,
+                            attachment.getFileName(), senderName);
+                } catch (IOException e) {
+                    System.err.println("IOException in loadChat: " + e.getMessage());
+                    e.printStackTrace();
                 }
             }
         }
@@ -1563,8 +1673,10 @@ public class ChatViewController implements Initializable {
     private void registerStatusListener() {
         statusListener = (contactPhone, newStatus) -> {
             if (!isGroupChat && contactPhone != null && contactPhone.equals(receiverPhone)) {
-                updateStatusDisplay(newStatus);
-                System.out.println("Chat header updated: " + contactPhone + " is now " + newStatus);
+                Platform.runLater(() -> {
+                    updateStatusDisplay(newStatus);
+                    System.out.println("Chat header updated: " + contactPhone + " is now " + newStatus);
+                });
             }
         };
         ClientConnectionImpl.getInstance().addStatusListener(statusListener);
@@ -1616,13 +1728,22 @@ public class ChatViewController implements Initializable {
                     }
                 }
             } catch (Exception e) {
+                System.err.println("Failed to load chat image: " + e.getMessage());
                 e.printStackTrace();
             }
         }
         // Generate color from name for avatar
-        String hexColor = "#" + Integer.toHexString(name.hashCode()).substring(0, 6);
-        if (hexColor.length() < 7)
-            hexColor = "#5865F2";
+        String hexColor = "#5865F2"; // Default color
+        if (name != null && !name.isEmpty()) {
+            try {
+                hexColor = "#" + Integer.toHexString(name.hashCode()).substring(0, 6);
+                if (hexColor.length() < 7) {
+                    hexColor = "#5865F2";
+                }
+            } catch (Exception e) {
+                hexColor = "#5865F2";
+            }
+        }
 
         contactAvatarImage.setVisible(false);
         contactAvatar.setVisible(true);
@@ -1630,18 +1751,17 @@ public class ChatViewController implements Initializable {
     }
 
     private String formatTimestamp(LocalDateTime time) {
-        if (time == null)
-            return "";
+        if (time == null) return "";
         return time.format(DateTimeFormatter.ofPattern("h:mm a"));
     }
 
+    /**
+     * FIXED: Reduced nested Platform.runLater calls
+     */
     private void scrollToBottom() {
-        javafx.application.Platform.runLater(() -> {
+        Platform.runLater(() -> {
             messageScrollPane.layout();
             messageScrollPane.setVvalue(1.0);
-            javafx.application.Platform.runLater(() -> {
-                messageScrollPane.setVvalue(1.0);
-            });
         });
     }
 
