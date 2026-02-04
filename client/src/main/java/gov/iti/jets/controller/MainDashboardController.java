@@ -14,6 +14,10 @@ import gov.iti.jets.controller.cell.ChatListCell;
 import gov.iti.jets.util.ConfigManager;
 import gov.iti.jets.util.ImageUtils;
 import gov.iti.jets.util.StageCoordinator;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -81,6 +85,11 @@ public class MainDashboardController implements Initializable {
     @FXML
     private ChatViewController chatViewController;
 
+    // Chat list management
+    private ObservableList<ChatDto> allChatsItems = FXCollections.observableArrayList();
+    private FilteredList<ChatDto> filteredChats;
+    private SortedList<ChatDto> sortedChats;
+
     // Status context menu
     private ContextMenu statusMenu;
 
@@ -142,7 +151,7 @@ public class MainDashboardController implements Initializable {
     private void registerStatusListener() {
         statusListener = (contactPhone, newStatus) -> {
             // Find matching chat by receiver phone and update status (private chats only)
-            for (ChatDto chat : chatListView.getItems()) {
+            for (ChatDto chat : allChatsItems) {
                 if (!chat.isGroup() && contactPhone.equals(chat.getReceiverPhone())) {
                     chat.setUserStatus(newStatus);
                     chatListView.refresh();
@@ -212,19 +221,8 @@ public class MainDashboardController implements Initializable {
                 newChat.setLastMessage(lastMessage);
                 newChat.setTimestamp(new java.sql.Timestamp(System.currentTimeMillis()));
 
-                // Add to the list
-                chatListView.getItems().add(0, newChat); // Add at top
-
-                // Sort the list
-                chatListView.getItems().sort((c1, c2) -> {
-                    if (c1.getTimestamp() == null && c2.getTimestamp() == null)
-                        return 0;
-                    if (c1.getTimestamp() == null)
-                        return 1;
-                    if (c2.getTimestamp() == null)
-                        return -1;
-                    return c2.getTimestamp().compareTo(c1.getTimestamp());
-                });
+                // Add to the underlying list (SortedList will handle sorting)
+                allChatsItems.add(newChat);
 
                 chatListView.refresh();
                 System.out.println("New chat added to list: " + newChat.getName());
@@ -312,12 +310,30 @@ public class MainDashboardController implements Initializable {
         // Apply custom cell factory
         chatListView.setCellFactory(listView -> new ChatListCell());
 
+        // Initialize lists for search and sort
+        filteredChats = new FilteredList<>(allChatsItems, p -> true);
+        sortedChats = new SortedList<>(filteredChats);
+
+        // Set the comparator for sorting (most recent first)
+        sortedChats.setComparator((c1, c2) -> {
+            if (c1.getTimestamp() == null && c2.getTimestamp() == null)
+                return 0;
+            if (c1.getTimestamp() == null)
+                return 1;
+            if (c2.getTimestamp() == null)
+                return -1;
+            return c2.getTimestamp().compareTo(c1.getTimestamp());
+        });
+
+        // Bind the list to the view
+        chatListView.setItems(sortedChats);
+
         // Fetch chats from server
         try {
             Long userId = UserSession.getInstance().getUserId();
             if (userId != null) {
-                ServiceFactory.getInstance().getChatService().getAllChats(userId)
-                        .forEach(chat -> chatListView.getItems().add(chat));
+                List<ChatDto> chats = ServiceFactory.getInstance().getChatService().getAllChats(userId);
+                allChatsItems.setAll(chats);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -379,12 +395,12 @@ public class MainDashboardController implements Initializable {
     private void setupSearchListener() {
         searchField.textProperty().addListener((obs, oldVal, newVal) -> {
             String search = newVal.toLowerCase().trim();
-            if (search.isEmpty()) {
-                // Show all items - would need to implement filtering properly
-                System.out.println("Showing all chats");
-            } else {
-                System.out.println("Searching: " + search);
-            }
+            filteredChats.setPredicate(chat -> {
+                if (search.isEmpty()) {
+                    return true;
+                }
+                return chat.getName().toLowerCase().contains(search);
+            });
         });
     }
 
@@ -396,23 +412,12 @@ public class MainDashboardController implements Initializable {
      * @return true if the chat was found and updated, false otherwise.
      */
     private boolean updateChatListItem(Long chatId, String lastMessage) {
-        // Find the chat in the list
-        for (ChatDto chat : chatListView.getItems()) {
+        // Find the chat in the underlying list
+        for (ChatDto chat : allChatsItems) {
             if (chat.getChatId().equals(chatId)) {
                 // Update last message and timestamp
                 chat.setLastMessage(lastMessage);
                 chat.setTimestamp(new java.sql.Timestamp(System.currentTimeMillis()));
-
-                // Sort the list by timestamp (most recent first)
-                chatListView.getItems().sort((c1, c2) -> {
-                    if (c1.getTimestamp() == null && c2.getTimestamp() == null)
-                        return 0;
-                    if (c1.getTimestamp() == null)
-                        return 1;
-                    if (c2.getTimestamp() == null)
-                        return -1;
-                    return c2.getTimestamp().compareTo(c1.getTimestamp());
-                });
 
                 // Refresh the list view to update the UI
                 chatListView.refresh();
