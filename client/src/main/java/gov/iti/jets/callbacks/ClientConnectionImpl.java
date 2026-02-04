@@ -1,9 +1,6 @@
 package gov.iti.jets.callbacks;
 
-import gov.iti.jets.dto.AnnouncementDto;
-import gov.iti.jets.dto.BaseMessageDto;
-import gov.iti.jets.dto.GroupMessageDto;
-import gov.iti.jets.dto.PrivateMessageDto;
+import gov.iti.jets.dto.*;
 import gov.iti.jets.enums.UserStatus;
 import gov.iti.jets.interfaces.clientcallbacks.ClientConnection;
 import gov.iti.jets.model.UserSession;
@@ -114,5 +111,11 @@ public class ClientConnectionImpl extends UnicastRemoteObject implements ClientC
                 listener.accept(contactPhone, newStatus);
             }
         });
+    }
+
+    @Override
+    public void receiveInvitation(InvitationDto invitationDto) throws RemoteException {
+        System.out.println("Friend Request received from: " + invitationDto.getSenderName());
+        NotificationsManager.showNotification("Friend Request received ", "You received a friend request from: " +invitationDto.getSenderName());
     }
 }
