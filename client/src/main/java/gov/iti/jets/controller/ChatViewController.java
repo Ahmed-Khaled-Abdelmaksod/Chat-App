@@ -101,6 +101,9 @@ public class ChatViewController implements Initializable {
         setupInputListeners();
         registerStatusListener();
 
+        // Initially disable input until a chat/receiver is selected
+        setInputEnabled(false);
+
         // Listen for incoming messages
         try {
             ClientConnectionImpl.getInstance().addMessageListener(this::onIncomingMessage);
@@ -108,8 +111,7 @@ public class ChatViewController implements Initializable {
             e.printStackTrace();
         }
 
-
-        //         load logo
+        // load logo
         try {
             byte[] imageBytes = null;
             try (InputStream inputStream = getClass().getResourceAsStream("/images/logo4.png")) {
@@ -262,6 +264,12 @@ public class ChatViewController implements Initializable {
 
     @FXML
     private void handleSendMessage() {
+        // Prevent sending if no chat / receiver selected (extra guard)
+        if (!canSendInCurrentChat()) {
+            AlertUtils.showError("No chat selected", "Please select a chat or receiver before sending messages.");
+            return;
+        }
+
         String text = messageInput.getText().trim();
         if (!text.isEmpty()) {
 
@@ -308,6 +316,12 @@ public class ChatViewController implements Initializable {
 
     @FXML
     private void handleAttachment() {
+        // Prevent attachment if no chat / receiver selected (extra guard)
+        if (!canSendInCurrentChat()) {
+            AlertUtils.showError("No chat selected", "Please select a chat or receiver before attaching files.");
+            return;
+        }
+
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Select File to Send");
         fileChooser.getExtensionFilters().addAll(
@@ -484,6 +498,10 @@ public class ChatViewController implements Initializable {
     @FXML
     private void showEmojiPicker() {
         // Simple emoji insertion for now
+        if (!canSendInCurrentChat()) {
+            AlertUtils.showError("No chat selected", "Please select a chat to use emojis.");
+            return;
+        }
         messageInput.appendText("😊");
         // TODO: Show proper emoji picker popup
     }
@@ -563,6 +581,11 @@ public class ChatViewController implements Initializable {
         this.isGroupChat = isGroup;
         this.currentUserId = userId;
         this.receiverPhone = receiverPhone;
+
+        // Enable/disable input according to whether the chat is valid
+        boolean canSend = canSendInCurrentChat();
+        setInputEnabled(canSend);
+
         UserSession.getInstance().setCurrentOpenedChat(chatId);
         // Set header info
         contactName.setText(name);
@@ -621,6 +644,29 @@ public class ChatViewController implements Initializable {
                 }
             }
         }
+    }
+
+    /**
+     * Clears the current chat selection and disables input UI.
+     * Call this when user deselects a chat in the main dashboard.
+     */
+    public void clearChatSelection() {
+        this.currentChatId = null;
+        this.receiverPhone = null;
+        this.isGroupChat = false;
+        this.currentUserId = null;
+
+        contactName.setText("Select a chat");
+        contactAvatarImage.setVisible(false);
+        contactAvatar.setVisible(true);
+        contactAvatar.setFill(Color.web("#5865F2"));
+        contactStatus.setText("");
+        messageContainer.getChildren().clear();
+        messageContainer.getChildren().add(emptyState);
+        emptyState.setVisible(true);
+        emptyState.setManaged(true);
+
+        setInputEnabled(false);
     }
 
     /**
@@ -688,9 +734,9 @@ public class ChatViewController implements Initializable {
                             double yOffset = (imageHeight - viewportHeight) / 2.0;
                             contactAvatarImage.setViewport(new javafx.geometry.Rectangle2D(0, yOffset, imageWidth, viewportHeight));
                         }
-                    return;
+                        return;
+                    }
                 }
-            }
             }catch (Exception e) {
                 e.printStackTrace();
             }
@@ -720,5 +766,34 @@ public class ChatViewController implements Initializable {
                 messageScrollPane.setVvalue(1.0);
             });
         });
+    }
+
+    // ===== Helper methods for input locking =====
+
+    /**
+     * Enable or disable input-related controls (attach, input area, emoji, send).
+     */
+    private void setInputEnabled(boolean enabled) {
+        btnAttach.setDisable(!enabled);
+        messageInput.setDisable(!enabled);
+        btnEmoji.setDisable(!enabled);
+        btnSend.setDisable(!enabled);
+
+        if (!enabled) {
+            messageInput.clear();
+            messageInput.setPromptText("Select a chat to start messaging");
+        } else {
+            messageInput.setPromptText("Type a message...");
+        }
+    }
+
+    /**
+     * Returns true if the current chat state allows sending messages / attachments.
+     * For group chats only chatId is required; for private chats we require a receiver phone.
+     */
+    private boolean canSendInCurrentChat() {
+        if (currentChatId == null) return false;
+        if (isGroupChat) return true;
+        return receiverPhone != null && !receiverPhone.trim().isEmpty();
     }
 }
