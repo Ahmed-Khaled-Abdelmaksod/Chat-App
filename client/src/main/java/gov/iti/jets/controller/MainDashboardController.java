@@ -102,6 +102,10 @@ public class MainDashboardController implements Initializable {
     // Incoming message listener reference
     private java.util.function.Consumer<BaseMessageDto> incomingMessageListener;
 
+    // Track current open chat to avoid redundant loads and maintain selection
+    // stability
+    private Long currentChatId;
+
     // New group listener reference
     private java.util.function.Consumer<ChatDto> newGroupListener;
 
@@ -160,8 +164,14 @@ public class MainDashboardController implements Initializable {
             for (ChatDto chat : allChatsItems) {
                 if (!chat.isGroup() && contactPhone.equals(chat.getReceiverPhone())) {
                     chat.setUserStatus(newStatus);
-                    // Trigger refresh by replacing the item (consistency)
+
+                    // Maintain selection if this chat is selected
+                    ChatDto selectedChat = chatListView.getSelectionModel().getSelectedItem();
                     allChatsItems.set(allChatsItems.indexOf(chat), chat);
+                    if (selectedChat != null && selectedChat.getChatId().equals(chat.getChatId())) {
+                        chatListView.getSelectionModel().select(chat);
+                    }
+
                     System.out.println("Chat list updated: " + chat.getName() + " is now " + newStatus);
                     break;
                 }
@@ -375,7 +385,17 @@ public class MainDashboardController implements Initializable {
     }
 
     private void openChat(ChatDto chat) {
+        if (chat == null)
+            return;
+
+        // Avoid redundant loading if already open
+        if (chat.getChatId().equals(currentChatId)) {
+            System.out.println("Chat already open: " + chat.getName());
+            return;
+        }
+
         try {
+            currentChatId = chat.getChatId();
             Long userId = UserSession.getInstance().getUserId();
             if (userId == null) {
                 System.err.println("User not logged in");
@@ -438,6 +458,9 @@ public class MainDashboardController implements Initializable {
      * @return true if the chat was found and updated, false otherwise.
      */
     private boolean updateChatListItem(Long chatId, String lastMessage) {
+        // Find the currently selected chat to maintain selection after move
+        ChatDto selectedChat = chatListView.getSelectionModel().getSelectedItem();
+
         // Find the chat in the underlying list
         for (int i = 0; i < allChatsItems.size(); i++) {
             ChatDto chat = allChatsItems.get(i);
@@ -448,6 +471,11 @@ public class MainDashboardController implements Initializable {
 
                 // Trigger re-sort and refresh by replacing the item
                 allChatsItems.set(i, chat);
+
+                // If the updated chat was selected, re-select it to follow its new position
+                if (selectedChat != null && selectedChat.getChatId().equals(chatId)) {
+                    chatListView.getSelectionModel().select(chat);
+                }
 
                 System.out.println("Chat list updated and sorted: " + chat.getName() + " - " + lastMessage);
                 return true;
