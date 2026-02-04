@@ -1,0 +1,271 @@
+/* ===== CHAT MESSAGE BUBBLES ===== */
+.chat-bubble-outgoing {
+    -fx-background-color: #0078d4;
+    -fx-background-radius: 12px;
+    -fx-padding: 8px 12px;
+}
+
+.chat-bubble-incoming {
+    -fx-background-color: #e8e8e8;
+    -fx-background-radius: 12px;
+    -fx-padding: 8px 12px;
+}
+
+.message-text {
+    -fx-font-size: 14px;
+    -fx-text-fill: #ffffff;
+}
+
+.chat-bubble-incoming .message-text {
+    -fx-text-fill: #1f1f1f;
+}
+
+.message-timestamp {
+    -fx-font-size: 10px;
+    -fx-text-fill: rgba(255, 255, 255, 0.7);
+}
+
+.chat-bubble-incoming .message-timestamp {
+    -fx-text-fill: #888888;
+}
+
+.message-timestamp-outgoing {
+    -fx-text-fill: rgba(255, 255, 255, 0.8);
+}
+
+.message-attach-size {
+    -fx-font-size: 10px;
+    -fx-text-fill: #888888;
+}
+
+/* ===== MEDIA COMPONENTS ===== */
+
+/* Image preview styling */
+.image-preview {
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 4, 0, 0, 2);
+    -fx-cursor: hand;
+}
+
+/* Video preview styling */
+.video-preview-container {
+    -fx-background-color: #000000;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 4, 0, 0, 2);
+}
+
+.video-play-button {
+    -fx-background-color: rgba(255, 255, 255, 0.9);
+    -fx-background-radius: 50%;
+    -fx-cursor: hand;
+}
+
+.video-play-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 1.0);
+}
+
+/* Audio player styling */
+.audio-player-container {
+    -fx-background-radius: 12px;
+    -fx-padding: 8px;
+}
+
+.audio-play-button {
+    -fx-background-color: #0078d4;
+    -fx-text-fill: white;
+    -fx-background-radius: 50%;
+    -fx-min-width: 36px;
+    -fx-min-height: 36px;
+    -fx-max-width: 36px;
+    -fx-max-height: 36px;
+    -fx-font-size: 14px;
+    -fx-cursor: hand;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+}
+
+.audio-play-button:hover {
+    -fx-background-color: #005a9e;
+}
+
+.audio-waveform {
+    -fx-spacing: 2px;
+}
+
+.audio-duration-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: #666666;
+}
+
+.chat-bubble-outgoing .audio-duration-label {
+    -fx-text-fill: #ffffff;
+}
+
+/* Video controls styling */
+.video-controls-container {
+    -fx-background-color: rgba(0, 0, 0, 0.7);
+    -fx-padding: 4px 8px;
+    -fx-spacing: 8px;
+}
+
+.video-control-button {
+    -fx-background-radius: 4px;
+    -fx-text-fill: white;
+    -fx-cursor: hand;
+    -fx-font-size: 12px;
+    -fx-padding: 4px 8px;
+}
+
+.video-play-pause-button {
+    -fx-background-color: #0078d4;
+}
+
+.video-close-button {
+    -fx-background-color: #d13438;
+}
+
+.video-time-label {
+    -fx-text-fill: white;
+    -fx-font-size: 10px;
+}
+
+/* Document attachment styling */
+.document-attachment {
+    -fx-spacing: 8px;
+    -fx-padding: 4px;
+}
+
+.document-icon {
+    -fx-font-size: 16px;
+}
+
+.document-link {
+    -fx-cursor: hand;
+}
+
+.document-link:hover {
+    -fx-underline: true;
+}
+
+/* Hyperlink styling in bubbles */
+.chat-bubble-outgoing .hyperlink {
+    -fx-text-fill: #ffffff;
+}
+
+.chat-bubble-incoming .hyperlink {
+    -fx-text-fill: #0078d4;
+}
+
+.hyperlink:visited {
+    -fx-text-fill: inherit;
+}
+
+/* Sender name in group chats */
+.sender-name-label {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0078d4;
+}
+
+.chat-bubble-outgoing .sender-name-label {
+    -fx-text-fill: #ffffff;
+}
+
+/* Empty state styling */
+.empty-state {
+    -fx-alignment: center;
+    -fx-spacing: 16px;
+    -fx-padding: 32px;
+}
+
+.empty-state-text {
+    -fx-font-size: 16px;
+    -fx-text-fill: #888888;
+}
+
+/* Scroll pane styling */
+.message-scroll-pane {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+}
+
+.message-scroll-pane .viewport {
+    -fx-background-color: transparent;
+}
+
+.message-scroll-pane .scroll-bar:vertical {
+    -fx-background-color: transparent;
+}
+
+.message-scroll-pane .scroll-bar:vertical .thumb {
+    -fx-background-color: rgba(0, 0, 0, 0.2);
+    -fx-background-radius: 4px;
+}
+
+.message-scroll-pane .scroll-bar:vertical .track {
+    -fx-background-color: transparent;
+}
+
+/* Message container spacing */
+.message-container {
+    -fx-spacing: 8px;
+    -fx-padding: 16px;
+}
+
+/* Input area styling */
+.input-area {
+    -fx-padding: 12px;
+    -fx-spacing: 8px;
+    -fx-background-color: #f5f5f5;
+}
+
+.message-input {
+    -fx-background-color: white;
+    -fx-background-radius: 20px;
+    -fx-border-color: #d0d0d0;
+    -fx-border-radius: 20px;
+    -fx-padding: 8px 16px;
+}
+
+.message-input:focused {
+    -fx-border-color: #0078d4;
+}
+
+/* Button styling */
+.attach-button,
+.emoji-button,
+.send-button {
+    -fx-background-radius: 50%;
+    -fx-cursor: hand;
+}
+
+.send-button {
+    -fx-background-color: #0078d4;
+    -fx-text-fill: white;
+}
+
+.send-button:hover {
+    -fx-background-color: #005a9e;
+}
+
+.send-button:disabled {
+    -fx-background-color: #cccccc;
+    -fx-cursor: default;
+}
+
+/* Media viewer modal styling */
+.media-viewer-container {
+    -fx-background-color: rgba(0, 0, 0, 0.95);
+}
+
+.media-viewer-close-button {
+    -fx-background-color: rgba(255, 255, 255, 0.2);
+    -fx-text-fill: white;
+    -fx-cursor: hand;
+    -fx-background-radius: 4px;
+    -fx-padding: 8px 16px;
+}
+
+.media-viewer-close-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.3);
+}
