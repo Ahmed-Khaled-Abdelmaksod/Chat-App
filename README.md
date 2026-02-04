@@ -31,6 +31,7 @@ The system is built on **Java RMI** utilizing a **Duplex Communication model**:
 * **UI Framework:** JavaFX
 * **Database:** MySQL (Connector/J)
 * **Email Service:** Jakarta Mail (SMTP for invitations)
+* **jBCrypt:** For secure password hashing and verification.
 * **Build Tool:** Maven 3.9+
 
 
