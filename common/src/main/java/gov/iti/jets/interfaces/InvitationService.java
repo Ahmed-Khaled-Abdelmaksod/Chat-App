@@ -12,5 +12,6 @@ public interface InvitationService extends Remote {
     Long createInvitation(InvitationDto invitationDto) throws SQLException, RemoteException;
     List<InvitationDto> getPendingInvitations(String phoneNumber) throws SQLException, RemoteException;
     void updateStatus(Long invitationId, InvitationStatus status) throws SQLException, RemoteException;
+    void deleteInvitation(Long id) throws SQLException,RemoteException;
     void ping() throws RemoteException;
 }

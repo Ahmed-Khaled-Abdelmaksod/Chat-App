@@ -235,7 +235,7 @@ public class NotificationsDialogController implements Initializable {
     }
 
     private void handleDecline(FriendRequest request) throws SQLException, RemoteException {
-        invitationService.updateStatus(request.invitationId, InvitationStatus.REJECTED);
+        invitationService.deleteInvitation(request.invitationId);
         System.out.println("Declined friend request from: " + request.name);
         friendRequests.remove(request);
         renderNotifications();

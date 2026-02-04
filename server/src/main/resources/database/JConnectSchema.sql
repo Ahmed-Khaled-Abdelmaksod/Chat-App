@@ -135,6 +135,7 @@ CREATE TABLE invitations (
     status VARCHAR(20) NOT NULL DEFAULT 'PENDING', -- PENDING, ACCEPTED, REJECTED
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+ALTER TABLE invitations ADD UNIQUE (sender_id, phone_number);
 
 
 

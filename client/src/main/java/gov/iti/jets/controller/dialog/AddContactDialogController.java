@@ -91,6 +91,44 @@ public class AddContactDialogController implements Initializable {
 
             alert.showAndWait();
         }
+        else if(id == -500L){
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Invitation Not Sent");
+            alert.setHeaderText(null);
+            alert.setContentText("Phone:  " + fullPhone
+                    + "is already your number!\n\nYou can't send an invitation to yourself .");
+
+            // Style the alert
+            alert.getDialogPane().setStyle("-fx-font-family: 'Segoe UI', sans-serif;");
+
+            alert.showAndWait();
+
+        }
+        else if(id == -200L){
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Invitation Not Sent");
+            alert.setHeaderText(null);
+            alert.setContentText("You already sent an invitation to user with phone: " + fullPhone
+                    + "\n\nplease wait for his response .");
+
+            // Style the alert
+            alert.getDialogPane().setStyle("-fx-font-family: 'Segoe UI', sans-serif;");
+
+            alert.showAndWait();
+
+        }
+        else if(id == -300L){
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Invitation Not Sent");
+            alert.setHeaderText(null);
+            alert.setContentText("You are already contacts with user with phone: " + fullPhone);
+
+            // Style the alert
+            alert.getDialogPane().setStyle("-fx-font-family: 'Segoe UI', sans-serif;");
+
+            alert.showAndWait();
+
+        }
 
         else {
             // TODO: Send invitation to server

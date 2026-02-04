@@ -21,10 +21,12 @@ import java.util.Optional;
 public class InvitationServiceImpl extends UnicastRemoteObject implements InvitationService {
     private final InvitationDao invitationDao;
     private final ContactDao contactDao;
+    private final UserDao userDao;
     public InvitationServiceImpl() throws RemoteException {
         super();
         this.invitationDao = InvitationDaoImpl.getInstance();
         this.contactDao = ContactDaoImpl.getInstance();
+        this.userDao = UserDaoImpl.getInstance();
     }
 
     @Override
@@ -36,38 +38,65 @@ public class InvitationServiceImpl extends UnicastRemoteObject implements Invita
         invitation.setStatus(InvitationStatus.PENDING);
         invitation.setCreatedAt(LocalDateTime.now());
 
-        Long userId = null;
-        String phone = null;
+        Long recipentUserId = null;
+        String recipentPhone = null;
+        String senderPhone = null;
+        Long senderUserId = null;
 
-        Optional<User> user1 = UserDaoImpl.getInstance().findByPhone(dto.getPhoneNumber());
-        if(user1.isPresent()){
-            userId = user1.get().getId();
+        Optional<User> recipent_user = userDao.findByPhone(dto.getPhoneNumber());
+        if(recipent_user.isPresent()){
+            recipentUserId = recipent_user.get().getId();
+            recipentPhone = recipent_user.get().getPhoneNumber();
+            if(recipentUserId .equals(dto.getSenderId())){
+                System.out.println("You can't send an invitation to yourself!");
+                return -500L;
+            }
         }
         else{
             return -1L;
             //throw new UserNotFoundException("couldn't find user with Phonenumber: "+ phone);
         }
 
-        Optional<User> user2 = UserDaoImpl.getInstance().findById(dto.getSenderId());
-        if(user2.isPresent()){
-            phone = user2.get().getPhoneNumber();
-            Optional<Invitation> reverseInvitation = invitationDao.findBySenderId_Phone(userId,phone);
-            if(reverseInvitation.isPresent()){
-                updateStatus(reverseInvitation.get().getId(), InvitationStatus.ACCEPTED);
+        Optional<User> senderUser = userDao.findById(dto.getSenderId());
+        if(senderUser.isPresent()) {
+            senderUserId = senderUser.get().getId();
+            senderPhone = senderUser.get().getPhoneNumber();
 
-                return  -100L;
+            Optional<Invitation> duplicateInvitation =
+                    invitationDao.findBySenderId_Phone(senderUserId, recipentPhone);
+
+            if(duplicateInvitation.isPresent()){
+                if(duplicateInvitation.get().getStatus() == InvitationStatus.PENDING){
+                    System.out.println("You already sent an invitation to that user");
+                    return -200L;
+                }
+                else if(duplicateInvitation.get().getStatus() == InvitationStatus.ACCEPTED){
+                    System.out.println("You are already contacts with that user");
+                    return -300L;
+                }
+            }
+
+            Optional<Invitation> reverseInvitation = invitationDao.findBySenderId_Phone(recipentUserId, senderPhone);
+            if (reverseInvitation.isPresent()) {
+                if (reverseInvitation.get().getStatus() == InvitationStatus.PENDING) {
+                    updateStatus(reverseInvitation.get().getId(), InvitationStatus.ACCEPTED);
+                    return -100L;
+                } else if (reverseInvitation.get().getStatus() == InvitationStatus.ACCEPTED) {
+                    System.out.println("You are already contacts with that user");
+                    return -300L;
+                }
             }
         }
 
+
         Long invitationId = invitationDao.createInvitation(invitation);
         dto.setId(invitationId);
-        dto.setSenderName(UserDaoImpl.getInstance().findById(dto.getSenderId()).get().getFirstName());
+        dto.setSenderName(senderUser.get().getFirstName());
 
         ClientConnection receiverCallBack = OnlineUserManager.getInstance().getClient(dto.getPhoneNumber());
         if(receiverCallBack != null){
             receiverCallBack.receiveInvitation(dto);
         }
-
 
         return invitationId;
     }
@@ -103,25 +132,38 @@ public class InvitationServiceImpl extends UnicastRemoteObject implements Invita
 
     public void updateStatus(Long invitationId, InvitationStatus status) throws SQLException, RemoteException {
         Invitation invitation= invitationDao.findById(invitationId).get();
-        User user = UserDaoImpl.getInstance().findByPhone(invitation.getPhoneNumber()).get();
+        User receiver = UserDaoImpl.getInstance().findByPhone(invitation.getPhoneNumber()).get();
+        User sender = UserDaoImpl.getInstance().findById(invitation.getSenderId()).get();
+
+        InvitationDto dto = new InvitationDto();
+        dto.setPhoneNumber(receiver.getPhoneNumber());
+        dto.setReceiverName(receiver.getFirstName());
+        dto.setId(invitationId);
 
         invitationDao.updateStatus(invitationId,status);
 
         if(status == InvitationStatus.ACCEPTED){
             Contact contact1 = new Contact();
-            contact1.setContactId(user.getId());
+            contact1.setContactId(receiver.getId());
             contact1.setOwnerId(invitation.getSenderId());
 
             Contact contact2 = new Contact();
             contact2.setContactId(invitation.getSenderId());
-            contact2.setOwnerId(user.getId());
+            contact2.setOwnerId(receiver.getId());
 
             contactDao.save(contact1);
             contactDao.save(contact2);
+
+            ClientConnection receiverCallBack = OnlineUserManager.getInstance().getClient(sender.getPhoneNumber());
+            if(receiverCallBack != null){
+                receiverCallBack.receiveAcceptedFriendRequest(dto);
+            }
         }
+    }
 
-
-
+    @Override
+    public void deleteInvitation(Long id) throws SQLException, RemoteException {
+        invitationDao.deleteInvitation(id);
     }
 
     @Override
