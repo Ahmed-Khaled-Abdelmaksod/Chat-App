@@ -1,0 +1,112 @@
+/* Container Card */
+.contact-profile-container {
+    -fx-background-color: white;
+    -fx-background-radius: 18;
+    -fx-border-radius: 18;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 25, 0.2, 0, 4);
+}
+
+/* Title */
+.contact-profile-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2E3338;
+}
+
+/* Avatar */
+.contact-avatar-pane {
+    -fx-padding: 10;
+}
+
+.contact-avatar-circle {
+    -fx-fill: #5865F2;
+}
+
+.contact-avatar-initials {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+/* Name */
+.contact-name {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2E3338;
+}
+
+/* Phone */
+.contact-phone {
+    -fx-font-size: 13px;
+    -fx-text-fill: #72767D;
+}
+
+/* Status */
+.contact-status {
+    -fx-font-size: 13px;
+    -fx-text-fill: #72767D;
+}
+
+.status-dot {
+    -fx-fill: #747F8D;
+}
+
+/* Bio Section */
+.section-header {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5865F2;
+}
+
+.contact-bio {
+    -fx-background-color: #F2F3F5;
+    -fx-padding: 12;
+    -fx-background-radius: 12;
+    -fx-font-size: 14px;
+    -fx-text-fill: #2E3338;
+}
+
+
+/* Status Dot Colors */
+.status-dot {
+    -fx-stroke: transparent;
+    -fx-stroke-width: 0;
+}
+
+.status-online {
+    -fx-fill: #23A55A;  /* Green */
+}
+
+.status-busy {
+    -fx-fill: #F23F43;  /* Red */
+}
+
+.status-away {
+    -fx-fill: #F0B232;  /* Orange/Yellow */
+}
+
+.status-offline {
+    -fx-fill: #80848E;  /* Gray */
+}
+
+/* Alternative: Use CSS variables for easy theming */
+.status-dot {
+    -status-color: #80848E;
+    -fx-fill: -status-color;
+}
+
+.status-online {
+    -status-color: #23A55A;
+}
+
+.status-busy {
+    -status-color: #F23F43;
+}
+
+.status-away {
+    -status-color: #F0B232;
+}
+
+.status-offline {
+    -status-color: #80848E;
+}

@@ -24,6 +24,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.scene.media.VideoTrack;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.stage.FileChooser;
@@ -545,11 +546,14 @@ public class ChatViewController implements Initializable {
         }
 
         try {
+
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/dialogs/ContactProfileView.fxml"));
             Parent root = loader.load();
 
-            // Pass minimal info we have. If you have a server API to fetch full profile (bio/picture),
-            // call it here and pass the results to setContact(...)
+            root.getStylesheets().add(
+                    getClass().getResource("/styles/contact-profile.css").toExternalForm()
+            );
+
             ContactProfileViewController ctrl = loader.getController();
 
             String name = contactName != null ? contactName.getText() : null;
