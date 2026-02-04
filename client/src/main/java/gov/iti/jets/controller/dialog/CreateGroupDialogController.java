@@ -55,7 +55,6 @@ public class CreateGroupDialogController implements Initializable {
     @FXML
     private Button btnCreate;
 
-
     private List<Contact> contacts = new ArrayList<>();
     private List<Contact> selectedMembers = new ArrayList<>();
 
@@ -77,7 +76,6 @@ public class CreateGroupDialogController implements Initializable {
         });
     }
 
-
     private void loadContacts() throws SQLException, RemoteException {
 
         Long userId = UserSession.getInstance().getUserId();
@@ -92,12 +90,11 @@ public class CreateGroupDialogController implements Initializable {
         contactsContainer.getChildren().clear();
 
         for (ContactDto dto : contactDtos) {
-            if(!(dto.getContactId() == userId)){
+            if (!(dto.getContactId() == userId)) {
                 Contact contact = new Contact(
                         dto.getContactId(),
                         dto.getDisplayName(),
-                        ColorsUtil.generateColor(dto.getDisplayName())
-                );
+                        ColorsUtil.generateColor(dto.getDisplayName()));
 
                 contacts.add(contact);
                 contactsContainer.getChildren().add(createContactCard(contact));
@@ -225,7 +222,7 @@ public class CreateGroupDialogController implements Initializable {
 
         GroupChatDto newGroup = new GroupChatDto();
         newGroup.setName(groupName);
-        //newGroup.setDescription("For RMI practice");
+        // newGroup.setDescription("For RMI practice");
         Long userId = UserSession.getInstance().getUserId();
         newGroup.setCreatedBy(userId);
 
@@ -238,15 +235,32 @@ public class CreateGroupDialogController implements Initializable {
         List<Long> participantIds = new ArrayList<>(
                 selectedMembers.stream()
                         .map(c -> c.id)
-                        .toList()
-        );
-        //Adding current user in participants
+                        .toList());
+        // Adding current user in participants
         participantIds.add(userId);
         newGroup.setParticpants(participantIds);
         ConversationService conversationService = ConversationServiceGetter.getConversationService();
         Long groupId = conversationService.createGroup(newGroup);
         System.out.println("Created group with ID: " + groupId);
-        //System.out.println("Creating group: " + groupName + " with members: " + memberNames);
+        // System.out.println("Creating group: " + groupName + " with members: " +
+        // memberNames);
+
+        // Add the new group to the creator's chat list directly
+        if (groupId != null) {
+            gov.iti.jets.dto.ChatDto chatDto = new gov.iti.jets.dto.ChatDto();
+            chatDto.setChatId(groupId);
+            chatDto.setName(groupName);
+            chatDto.setGroup(true);
+            chatDto.setLastMessage("No messages yet");
+            chatDto.setStatus(newGroup.getDescription());
+            chatDto.setTimestamp(new java.sql.Timestamp(System.currentTimeMillis()));
+
+            // Trigger the callback to add to chat list (without notification)
+            javafx.application.Platform.runLater(() -> {
+                gov.iti.jets.callbacks.ClientConnectionImpl.getInstance().addNewGroupToList(chatDto);
+            });
+        }
+
         // Show success and close
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("Group Created");

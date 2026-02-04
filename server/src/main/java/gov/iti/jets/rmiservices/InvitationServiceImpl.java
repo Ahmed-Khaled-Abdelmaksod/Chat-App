@@ -8,6 +8,7 @@ import gov.iti.jets.enums.InvitationStatus;
 import gov.iti.jets.entity.User;
 import gov.iti.jets.interfaces.InvitationService;
 import gov.iti.jets.interfaces.clientcallbacks.ClientConnection;
+import gov.iti.jets.util.EmailUtil;
 import gov.iti.jets.util.OnlineUserManager;
 
 import java.rmi.RemoteException;
@@ -92,6 +93,10 @@ public class InvitationServiceImpl extends UnicastRemoteObject implements Invita
         Long invitationId = invitationDao.createInvitation(invitation);
         dto.setId(invitationId);
         dto.setSenderName(senderUser.get().getFirstName());
+        dto.setRecipentEmail(recipent_user.get().getEmail());
+        dto.setReceiverName(recipent_user.get().getFirstName());
+
+        EmailUtil.sendInvitationEmail(dto);
 
         ClientConnection receiverCallBack = OnlineUserManager.getInstance().getClient(dto.getPhoneNumber());
         if(receiverCallBack != null){

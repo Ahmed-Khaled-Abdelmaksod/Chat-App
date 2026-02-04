@@ -49,7 +49,7 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
                 }
                 String userName = user.getFirstName() + " " + user.getLastName();
 
-                //(isOnlineOfflineEvent=true for login)
+                // (isOnlineOfflineEvent=true for login)
                 broadcastStatusToContacts(user.getId(), phone, userName, status, true);
             }
         } catch (SQLException e) {
@@ -69,7 +69,7 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
                 userDao.updateUserStatus(user.getId(), UserStatus.OFFLINE);
                 String userName = user.getFirstName() + " " + user.getLastName();
 
-                //  (isOnlineOfflineEvent=true for logout)
+                // (isOnlineOfflineEvent=true for logout)
                 broadcastStatusToContacts(user.getId(), phone, userName, UserStatus.OFFLINE, true);
             }
         } catch (SQLException e) {
@@ -93,7 +93,6 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
             System.err.println("Error updating and broadcasting status: " + e.getMessage());
         }
     }
-
 
     private void broadcastStatusToContacts(Long userId, String phone, String userName,
             UserStatus status, boolean isOnlineOfflineEvent) {
@@ -156,15 +155,15 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
             groupMessageDto.setSenderPhone(sender.getPhoneNumber()); // Ensure phone is set too
         }
 
-        for(GroupParticipant groupParticipant: groupParticipants) {
-            //Solve N+1 Query problem and optimize it
+        for (GroupParticipant groupParticipant : groupParticipants) {
+            // Solve N+1 Query problem and optimize it
             Long receiverId = groupParticipant.getUserId();
             System.out.println("receiver id" + receiverId);
 
-
-            if(receiverId.equals(senderId)) continue;
+            if (receiverId.equals(senderId))
+                continue;
             Optional<User> user = userDao.findById(receiverId);
-            if(user.isEmpty()){
+            if (user.isEmpty()) {
                 System.out.println("Can't Retreive GroupParticipant User");
                 continue;
             }
@@ -174,38 +173,78 @@ public class ConversationServiceImpl extends UnicastRemoteObject implements Conv
                 receiver.receiveGroupMessage(groupMessageDto);
             }
         }
-            GroupMessage groupMessage = ContactMessageMapper.toEntity(groupMessageDto);
-            try {
-                GroupMessageDaoImpl.getInstance().save(groupMessage);
-            } catch (SQLException e) {
-                System.err.println("Error in database in saving a group message method");
-            }
+        GroupMessage groupMessage = ContactMessageMapper.toEntity(groupMessageDto);
+        try {
+            GroupMessageDaoImpl.getInstance().save(groupMessage);
+        } catch (SQLException e) {
+            System.err.println("Error in database in saving a group message method");
         }
+    }
 
     @Override
     public Long createGroup(GroupChatDto dto) throws RemoteException, SQLException {
-        //System.out.println("Creating group now");
+        // System.out.println("Creating group now");
         GroupChats groupChat = new GroupChats();
         groupChat.setName(dto.getName());
         groupChat.setDescription(dto.getDescription());
         groupChat.setCreatedBy(dto.getCreatedBy());
         Long groupId = GroupChatsDaoImpl.getInstance().save(groupChat);
 
-        //System.out.println("Group id : " + groupId);
-        if(groupId != null) {
+        // System.out.println("Group id : " + groupId);
+        if (groupId != null) {
             GroupParticipant groupParticipant = new GroupParticipant();
             for (Long userId : dto.getParticpants()) {
-                if(userId == dto.getCreatedBy()) groupParticipant.setRole(GroupParticipantRole.OWNER);
-                else groupParticipant.setRole(GroupParticipantRole.MEMBER);
+                if (userId == dto.getCreatedBy())
+                    groupParticipant.setRole(GroupParticipantRole.OWNER);
+                else
+                    groupParticipant.setRole(GroupParticipantRole.MEMBER);
                 groupParticipant.setGroupId(groupId);
                 groupParticipant.setUserId(userId);
                 GroupParticipantsDaoImpl.getInstance().save(groupParticipant);
             }
-        }
-        else{
+
+            // Notify all online participants about the new group
+            notifyGroupParticipants(groupId, dto);
+        } else {
             System.out.println("Error Creating the group");
         }
         return groupId;
+    }
+
+    /**
+     * Notifies all online group participants that they have been added to a new
+     * group.
+     */
+    private void notifyGroupParticipants(Long groupId, GroupChatDto dto) {
+        // Build ChatDto to send to clients
+        gov.iti.jets.dto.ChatDto chatDto = new gov.iti.jets.dto.ChatDto();
+        chatDto.setChatId(groupId);
+        chatDto.setName(dto.getName());
+        chatDto.setGroup(true);
+        chatDto.setLastMessage("No messages yet");
+        chatDto.setStatus(dto.getDescription());
+        chatDto.setTimestamp(new java.sql.Timestamp(System.currentTimeMillis()));
+
+        // Notify each online participant (except the creator)
+        for (Long userId : dto.getParticpants()) {
+            // Skip the creator - they already know about the group
+            if (userId.equals(dto.getCreatedBy())) {
+                continue;
+            }
+            try {
+                Optional<User> userOpt = userDao.findById(userId);
+                if (userOpt.isPresent()) {
+                    String phone = userOpt.get().getPhoneNumber();
+                    ClientConnection client = OnlineUserManager.getInstance().getClient(phone);
+                    if (client != null) {
+                        client.receiveNewGroupChat(chatDto);
+                        System.out.println("Notified user " + phone + " about new group: " + dto.getName());
+                    }
+                }
+            } catch (Exception e) {
+                System.err.println("Failed to notify user " + userId + " about new group: " + e.getMessage());
+            }
+        }
     }
 
     @Override

@@ -72,9 +72,11 @@ public class AddContactDialogController implements Initializable {
         InvitationService invitationService = InvitationServiceGetter.getInvitationService();
         UserDto userDto = new UserDto();
         userDto.setPhoneNumber(phone);
+        Long userId = UserSession.getInstance().getUserId();
+
 
         InvitationDto invitationDto = new InvitationDto();
-        invitationDto.setSenderId(UserSession.getInstance().getUserId());
+        invitationDto.setSenderId(userId);
         invitationDto.setPhoneNumber(phone);
         Long id =invitationService.createInvitation(invitationDto);
         String fullPhone = "+20" + phone;
@@ -142,13 +144,12 @@ public class AddContactDialogController implements Initializable {
 
                 alert.setContentText("User with phone:  " + fullPhone
                         + " already sent you an invitation!\n\nYou are now contacts");
-                //NotificationsDialogController.getInstance().removeRequestBySenderPhone(phone);
                 ContactsController.getInstance().refreshContactsList();
 
             }
             else{
                 alert.setContentText("Invitation sent to " + fullPhone
-                        + "!\n\nThey will receive a notification to accept your contact request.");
+                        + "!\n\nThey received a mail and a notification to accept your contact request.");
             }
 
 

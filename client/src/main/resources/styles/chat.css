@@ -32,31 +32,39 @@
     -fx-padding: 16 0;
 }
 
+/* ===== Enhanced Navigation Rail Items ===== */
 .nav-rail-item {
     -fx-background-color: transparent;
-    -fx-background-radius: 12;
-    -fx-padding: 12;
+    -fx-background-radius: 16;
+    -fx-padding: 14;
     -fx-cursor: hand;
     -fx-pref-width: 56;
     -fx-pref-height: 56;
     -fx-alignment: center;
+    -fx-effect: null;
 }
 
 .nav-rail-item:hover {
-    -fx-background-color: #2D2D44;
+    -fx-background-color: rgba(88, 101, 242, 0.1);
+    -fx-effect: dropshadow(gaussian, rgba(88, 101, 242, 0.2), 8, 0, 0, 2);
 }
 
 .nav-rail-item.active {
-    -fx-background-color: #3D3D54;
+    -fx-background-color: linear-gradient(to bottom right, #5865F2, #7289DA);
+    -fx-effect: dropshadow(gaussian, rgba(88, 101, 242, 0.4), 12, 0, 0, 3);
 }
 
 .nav-rail-item .ikonli-font-icon {
-    -fx-icon-color: #FFFFFF;
-    -fx-icon-size: 24;
+    -fx-icon-color: rgba(255, 255, 255, 0.6);
+    -fx-icon-size: 22;
 }
 
 .nav-rail-item:hover .ikonli-font-icon {
     -fx-icon-color: #5865F2;
+}
+
+.nav-rail-item.active .ikonli-font-icon {
+    -fx-icon-color: #FFFFFF;
 }
 
 /* ===== User Avatar with Status ===== */

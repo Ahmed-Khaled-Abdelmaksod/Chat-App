@@ -14,6 +14,10 @@ import gov.iti.jets.controller.cell.ChatListCell;
 import gov.iti.jets.util.ConfigManager;
 import gov.iti.jets.util.ImageUtils;
 import gov.iti.jets.util.StageCoordinator;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -81,6 +85,11 @@ public class MainDashboardController implements Initializable {
     @FXML
     private ChatViewController chatViewController;
 
+    // Chat list management
+    private ObservableList<ChatDto> allChatsItems = FXCollections.observableArrayList();
+    private FilteredList<ChatDto> filteredChats;
+    private SortedList<ChatDto> sortedChats;
+
     // Status context menu
     private ContextMenu statusMenu;
 
@@ -89,6 +98,16 @@ public class MainDashboardController implements Initializable {
 
     // Status listener reference
     private BiConsumer<String, UserStatus> statusListener;
+
+    // Incoming message listener reference
+    private java.util.function.Consumer<BaseMessageDto> incomingMessageListener;
+
+    // Track current open chat to avoid redundant loads and maintain selection
+    // stability
+    private Long currentChatId;
+
+    // New group listener reference
+    private java.util.function.Consumer<ChatDto> newGroupListener;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -116,6 +135,12 @@ public class MainDashboardController implements Initializable {
         // Register for real-time status updates in the chat list
         registerStatusListener();
 
+        // Register for incoming messages to update chat list
+        registerIncomingMessageListener();
+
+        // Register for new group chat notifications
+        registerNewGroupListener();
+
         // check if ther are pending chats, from the contacts screen
         ChatDto pendingChat = UserSession.getInstance().consumePendingChat();
         if (pendingChat != null) {
@@ -136,16 +161,112 @@ public class MainDashboardController implements Initializable {
     private void registerStatusListener() {
         statusListener = (contactPhone, newStatus) -> {
             // Find matching chat by receiver phone and update status (private chats only)
-            for (ChatDto chat : chatListView.getItems()) {
+            for (ChatDto chat : allChatsItems) {
                 if (!chat.isGroup() && contactPhone.equals(chat.getReceiverPhone())) {
                     chat.setUserStatus(newStatus);
-                    chatListView.refresh();
+
+                    // Maintain selection if this chat is selected
+                    ChatDto selectedChat = chatListView.getSelectionModel().getSelectedItem();
+                    allChatsItems.set(allChatsItems.indexOf(chat), chat);
+                    if (selectedChat != null && selectedChat.getChatId().equals(chat.getChatId())) {
+                        chatListView.getSelectionModel().select(chat);
+                    }
+
                     System.out.println("Chat list updated: " + chat.getName() + " is now " + newStatus);
                     break;
                 }
             }
         };
         ClientConnectionImpl.getInstance().addStatusListener(statusListener);
+    }
+
+    /**
+     * Registers a listener for incoming messages to update the chat list in
+     * real-time.
+     * Updates the last message and sorts the chat list when a message is received.
+     */
+    private void registerIncomingMessageListener() {
+        incomingMessageListener = (message) -> {
+            // Extract message content
+            String lastMessage;
+            if (message.getAttachmentDto() != null &&
+                    message.getAttachmentDto().getBytesArr() != null &&
+                    message.getAttachmentDto().getBytesArr().length > 0) {
+                lastMessage = "📎 Attachment";
+            } else {
+                lastMessage = message.getContent();
+            }
+
+            // Update chat list (already on JavaFX thread via ClientConnectionImpl)
+            Long chatId = message.getChatId();
+            if (chatId != null) {
+                // Try to update existing chat
+                boolean chatExists = updateChatListItem(chatId, lastMessage);
+
+                // If chat doesn't exist, fetch it and add to list
+                if (!chatExists) {
+                    addNewChatToList(chatId, lastMessage);
+                }
+            }
+        };
+        ClientConnectionImpl.getInstance().addMessageListener(incomingMessageListener);
+    }
+
+    /**
+     * Registers a listener for new group chat notifications.
+     * Adds the new group to the chat list when received via RMI callback.
+     */
+    private void registerNewGroupListener() {
+        newGroupListener = (chatDto) -> {
+            // Check if this chat already exists in the list
+            boolean exists = allChatsItems.stream()
+                    .anyMatch(c -> c.getChatId().equals(chatDto.getChatId()) && c.isGroup());
+
+            if (!exists) {
+                allChatsItems.add(chatDto);
+                chatListView.refresh();
+                System.out.println("New group added to chat list: " + chatDto.getName());
+            }
+        };
+        ClientConnectionImpl.getInstance().addNewGroupListener(newGroupListener);
+    }
+
+    /**
+     * Fetches a single chat from the server and adds it to the list.
+     * Called when a message arrives for a chat that's not in the local list.
+     */
+    private void addNewChatToList(Long chatId, String lastMessage) {
+        try {
+            Long userId = UserSession.getInstance().getUserId();
+            if (userId == null)
+                return;
+
+            // Fetch all chats from server (this will include the new chat)
+            List<ChatDto> allChats = ServiceFactory.getInstance()
+                    .getChatService()
+                    .getAllChats(userId);
+
+            // Find the new chat
+            ChatDto newChat = allChats.stream()
+                    .filter(c -> c.getChatId().equals(chatId))
+                    .findFirst()
+                    .orElse(null);
+
+            if (newChat != null) {
+                // Update with the latest message
+                newChat.setLastMessage(lastMessage);
+                newChat.setTimestamp(new java.sql.Timestamp(System.currentTimeMillis()));
+
+                // Add to the underlying list (SortedList will handle sorting)
+                allChatsItems.add(newChat);
+
+                chatListView.refresh();
+                System.out.println("New chat added to list: " + newChat.getName());
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.err.println("Error adding new chat to list: " + e.getMessage());
+        }
     }
 
     /**
@@ -184,12 +305,14 @@ public class MainDashboardController implements Initializable {
                             // Image is wider - crop sides to center the content
                             double viewportWidth = imageHeight;
                             double xOffset = (imageWidth - viewportWidth) / 2.0;
-                            userAvatarImage.setViewport(new javafx.geometry.Rectangle2D(xOffset, 0, viewportWidth, imageHeight));
+                            userAvatarImage.setViewport(
+                                    new javafx.geometry.Rectangle2D(xOffset, 0, viewportWidth, imageHeight));
                         } else if (aspectRatio < targetRatio) {
                             // Image is taller - crop top/bottom to center the content
                             double viewportHeight = imageWidth;
                             double yOffset = (imageHeight - viewportHeight) / 2.0;
-                            userAvatarImage.setViewport(new javafx.geometry.Rectangle2D(0, yOffset, imageWidth, viewportHeight));
+                            userAvatarImage.setViewport(
+                                    new javafx.geometry.Rectangle2D(0, yOffset, imageWidth, viewportHeight));
                         }
                         // If aspectRatio == targetRatio, no viewport adjustment needed
                     }
@@ -223,12 +346,30 @@ public class MainDashboardController implements Initializable {
         // Apply custom cell factory
         chatListView.setCellFactory(listView -> new ChatListCell());
 
+        // Initialize lists for search and sort
+        filteredChats = new FilteredList<>(allChatsItems, p -> true);
+        sortedChats = new SortedList<>(filteredChats);
+
+        // Set the comparator for sorting (most recent first)
+        sortedChats.setComparator((c1, c2) -> {
+            if (c1.getTimestamp() == null && c2.getTimestamp() == null)
+                return 0;
+            if (c1.getTimestamp() == null)
+                return 1;
+            if (c2.getTimestamp() == null)
+                return -1;
+            return c2.getTimestamp().compareTo(c1.getTimestamp());
+        });
+
+        // Bind the list to the view
+        chatListView.setItems(sortedChats);
+
         // Fetch chats from server
         try {
             Long userId = UserSession.getInstance().getUserId();
             if (userId != null) {
-                ServiceFactory.getInstance().getChatService().getAllChats(userId)
-                        .forEach(chat -> chatListView.getItems().add(chat));
+                List<ChatDto> chats = ServiceFactory.getInstance().getChatService().getAllChats(userId);
+                allChatsItems.setAll(chats);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -244,7 +385,17 @@ public class MainDashboardController implements Initializable {
     }
 
     private void openChat(ChatDto chat) {
+        if (chat == null)
+            return;
+
+        // Avoid redundant loading if already open
+        if (chat.getChatId().equals(currentChatId)) {
+            System.out.println("Chat already open: " + chat.getName());
+            return;
+        }
+
         try {
+            currentChatId = chat.getChatId();
             Long userId = UserSession.getInstance().getUserId();
             if (userId == null) {
                 System.err.println("User not logged in");
@@ -275,6 +426,11 @@ public class MainDashboardController implements Initializable {
                         chat.getReceiverPhone(),
                         chat.isGroup(),
                         chat.getReceiverBio());
+
+                // Register callback to update chat list when messages are sent
+                chatViewController.setOnMessageSentCallback((chatId, lastMessage) -> {
+                    javafx.application.Platform.runLater(() -> updateChatListItem(chatId, lastMessage));
+                });
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -285,13 +441,47 @@ public class MainDashboardController implements Initializable {
     private void setupSearchListener() {
         searchField.textProperty().addListener((obs, oldVal, newVal) -> {
             String search = newVal.toLowerCase().trim();
-            if (search.isEmpty()) {
-                // Show all items - would need to implement filtering properly
-                System.out.println("Showing all chats");
-            } else {
-                System.out.println("Searching: " + search);
-            }
+            filteredChats.setPredicate(chat -> {
+                if (search.isEmpty()) {
+                    return true;
+                }
+                return chat.getName().toLowerCase().contains(search);
+            });
         });
+    }
+
+    /**
+     * Updates a chat list item with new last message and timestamp, then sorts the
+     * list.
+     * Called when a message is sent to update the chat list in real-time.
+     * 
+     * @return true if the chat was found and updated, false otherwise.
+     */
+    private boolean updateChatListItem(Long chatId, String lastMessage) {
+        // Find the currently selected chat to maintain selection after move
+        ChatDto selectedChat = chatListView.getSelectionModel().getSelectedItem();
+
+        // Find the chat in the underlying list
+        for (int i = 0; i < allChatsItems.size(); i++) {
+            ChatDto chat = allChatsItems.get(i);
+            if (chat.getChatId().equals(chatId)) {
+                // Update last message and timestamp
+                chat.setLastMessage(lastMessage);
+                chat.setTimestamp(new java.sql.Timestamp(System.currentTimeMillis()));
+
+                // Trigger re-sort and refresh by replacing the item
+                allChatsItems.set(i, chat);
+
+                // If the updated chat was selected, re-select it to follow its new position
+                if (selectedChat != null && selectedChat.getChatId().equals(chatId)) {
+                    chatListView.getSelectionModel().select(chat);
+                }
+
+                System.out.println("Chat list updated and sorted: " + chat.getName() + " - " + lastMessage);
+                return true;
+            }
+        }
+        return false;
     }
 
     // ===== Status Methods =====
@@ -397,13 +587,14 @@ public class MainDashboardController implements Initializable {
                         Long userId = UserSession.getInstance().getUserId();
                         if (userId != null) {
                             // Assuming there's a method to update user status
-                            // ServiceFactory.getInstance().getUserService().updateStatus(userId, "offline");
+                            // ServiceFactory.getInstance().getUserService().updateStatus(userId,
+                            // "offline");
                         }
                     } catch (Exception e) {
                         System.err.println("Error updating user status: " + e.getMessage());
                     }
 
-                    ConfigManager.updateState(phoneNumber,"",false,false);
+                    ConfigManager.updateState(phoneNumber, "", false, false);
                     // Clear user session
                     UserSession.getInstance().clear();
 
