@@ -2,22 +2,11 @@ package gov.iti.jets;
 
 import gov.iti.jets.commonutil.FileUtil;
 import gov.iti.jets.dto.*;
-import gov.iti.jets.callbacks.ClientConnectionImpl;
-//import gov.iti.jets.dto.ChatDto;
-import gov.iti.jets.enums.InvitationStatus;
 import gov.iti.jets.interfaces.Authentication.AuthServiceInt;
-import gov.iti.jets.interfaces.ConversationService;
-import gov.iti.jets.interfaces.InvitationService;
-import gov.iti.jets.interfaces.clientcallbacks.ClientConnection;
 import gov.iti.jets.model.UserSession;
 import gov.iti.jets.rmiservices.AuthServiceGetter;
 import gov.iti.jets.rmiservices.ConversationServiceGetter;
-import gov.iti.jets.rmiservices.InvitationServiceGetter;
 import gov.iti.jets.rmiservices.ServiceFactory;
-//import gov.iti.jets.dto.ContactDto;
-//import gov.iti.jets.exceptions.ServerStartException;
-//import gov.iti.jets.interfaces.contact.ContactServiceInt;
-//import gov.iti.jets.rmiservices.ContactServiceGetter;
 import gov.iti.jets.util.ConfigManager;
 import gov.iti.jets.util.NotificationsManager;
 import gov.iti.jets.util.StageCoordinator;
@@ -27,9 +16,6 @@ import javafx.stage.Stage;
 import java.io.IOException;
 import java.rmi.RemoteException;
 import java.sql.SQLException;
-import java.util.List;
-
-//import java.rmi.RemoteException;
 
 /**
  * JConnect Chat Application - Client Entry Point.
@@ -120,17 +106,6 @@ public class Client extends Application {
 
     public static void main(String[] args) throws SQLException, RemoteException {
         System.out.println("Starting JConnect Client...");
-//        InvitationService invitationService = InvitationServiceGetter.getInvitationService();
-//        InvitationDto invitationDto = new InvitationDto();
-//        invitationDto.setSenderId(28L);
-//        invitationDto.setPhoneNumber("01223717199");
-//        Long id =invitationService.createInvitation(invitationDto);
-//        System.out.println("Invitation created with id = " +id);
-//        List<InvitationDto> invitationList= invitationService.getPendingInvitations("01270772881");
-//        for(InvitationDto invitationDto1 : invitationList){
-//            System.out.println(invitationDto1);
-//        }
-//        invitationService.updateStatus(2L, InvitationStatus.ACCEPTED);
         launch(args);
     }
 }
