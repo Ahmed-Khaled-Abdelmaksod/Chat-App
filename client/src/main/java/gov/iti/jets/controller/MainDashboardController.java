@@ -174,10 +174,65 @@ public class MainDashboardController implements Initializable {
             // Update chat list (already on JavaFX thread via ClientConnectionImpl)
             Long chatId = message.getChatId();
             if (chatId != null) {
-                updateChatListItem(chatId, lastMessage);
+                // Try to update existing chat
+                boolean chatExists = updateChatListItem(chatId, lastMessage);
+
+                // If chat doesn't exist, fetch it and add to list
+                if (!chatExists) {
+                    addNewChatToList(chatId, lastMessage);
+                }
             }
         };
         ClientConnectionImpl.getInstance().addMessageListener(incomingMessageListener);
+    }
+
+    /**
+     * Fetches a single chat from the server and adds it to the list.
+     * Called when a message arrives for a chat that's not in the local list.
+     */
+    private void addNewChatToList(Long chatId, String lastMessage) {
+        try {
+            Long userId = UserSession.getInstance().getUserId();
+            if (userId == null)
+                return;
+
+            // Fetch all chats from server (this will include the new chat)
+            List<ChatDto> allChats = ServiceFactory.getInstance()
+                    .getChatService()
+                    .getAllChats(userId);
+
+            // Find the new chat
+            ChatDto newChat = allChats.stream()
+                    .filter(c -> c.getChatId().equals(chatId))
+                    .findFirst()
+                    .orElse(null);
+
+            if (newChat != null) {
+                // Update with the latest message
+                newChat.setLastMessage(lastMessage);
+                newChat.setTimestamp(new java.sql.Timestamp(System.currentTimeMillis()));
+
+                // Add to the list
+                chatListView.getItems().add(0, newChat); // Add at top
+
+                // Sort the list
+                chatListView.getItems().sort((c1, c2) -> {
+                    if (c1.getTimestamp() == null && c2.getTimestamp() == null)
+                        return 0;
+                    if (c1.getTimestamp() == null)
+                        return 1;
+                    if (c2.getTimestamp() == null)
+                        return -1;
+                    return c2.getTimestamp().compareTo(c1.getTimestamp());
+                });
+
+                chatListView.refresh();
+                System.out.println("New chat added to list: " + newChat.getName());
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.err.println("Error adding new chat to list: " + e.getMessage());
+        }
     }
 
     /**
@@ -337,8 +392,10 @@ public class MainDashboardController implements Initializable {
      * Updates a chat list item with new last message and timestamp, then sorts the
      * list.
      * Called when a message is sent to update the chat list in real-time.
+     * 
+     * @return true if the chat was found and updated, false otherwise.
      */
-    private void updateChatListItem(Long chatId, String lastMessage) {
+    private boolean updateChatListItem(Long chatId, String lastMessage) {
         // Find the chat in the list
         for (ChatDto chat : chatListView.getItems()) {
             if (chat.getChatId().equals(chatId)) {
@@ -361,9 +418,10 @@ public class MainDashboardController implements Initializable {
                 chatListView.refresh();
 
                 System.out.println("Chat list updated: " + chat.getName() + " - " + lastMessage);
-                break;
+                return true;
             }
         }
+        return false;
     }
 
     // ===== Status Methods =====
