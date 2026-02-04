@@ -66,6 +66,53 @@ java -jar admin-1.0.0.jar
 
 ---
 
+## Deployment Setup (Windows)
+
+###  Create Delivery Folder & Copy JARs
+
+:: Create the directory
+```bash
+mkdir C:\JConnect-Delivery
+```
+:: Copy the JAR files
+```bash
+copy server\target\server-1.0.0.jar C:\JConnect-Delivery\
+copy client\target\client-1.0.0.jar C:\JConnect-Delivery\
+copy admin\target\admin-1.0.0.jar C:\JConnect-Delivery\
+```
+
+### Create Desktop Launch Scripts (Optional)
+##### Create three separate text files on your Desktop, paste the code provided below into them, and save them with the .bat extension.
+
+RunServer.bat
+```bash
+@echo off
+title JConnect Server
+echo Starting Server...
+java -jar "C:\JConnect-Delivery\server-1.0.0.jar"
+pause
+```
+
+
+RunClient.bat
+```bash
+@echo off
+title JConnect Client
+echo Starting Client...
+start java -jar "C:\JConnect-Delivery\client-1.0.0.jar"
+exit
+```
+
+RunAdmin.bat
+```bash
+@echo off
+title JConnect Admin
+echo Starting Admin Panel...
+start java -jar "C:\JConnect-Delivery\admin-1.0.0.jar"
+exit
+```
+
+---
 ## Deployment Notes
 
 ### Multi-Client Support
