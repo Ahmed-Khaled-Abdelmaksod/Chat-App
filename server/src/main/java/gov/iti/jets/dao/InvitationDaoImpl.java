@@ -158,4 +158,18 @@ public class InvitationDaoImpl implements InvitationDao {
         return null;
     }
 
+    @Override
+    public void deleteInvitation(Long id) throws SQLException {
+        String sql = "DELETE FROM invitations WHERE id = ?";
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setLong(1, id);
+            int affectedRows = stmt.executeUpdate();
+            if (affectedRows > 0) {
+                System.out.println("Invitation with id= "+ id +" is deleted");
+            }
+        }
+
+    }
+
 }
