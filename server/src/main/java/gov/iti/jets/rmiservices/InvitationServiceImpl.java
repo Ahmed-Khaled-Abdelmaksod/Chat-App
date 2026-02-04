@@ -7,6 +7,8 @@ import gov.iti.jets.entity.Invitation;
 import gov.iti.jets.enums.InvitationStatus;
 import gov.iti.jets.entity.User;
 import gov.iti.jets.interfaces.InvitationService;
+import gov.iti.jets.interfaces.clientcallbacks.ClientConnection;
+import gov.iti.jets.util.OnlineUserManager;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
@@ -52,11 +54,20 @@ public class InvitationServiceImpl extends UnicastRemoteObject implements Invita
             Optional<Invitation> reverseInvitation = invitationDao.findBySenderId_Phone(userId,phone);
             if(reverseInvitation.isPresent()){
                 updateStatus(reverseInvitation.get().getId(), InvitationStatus.ACCEPTED);
+
                 return  -100L;
             }
         }
 
         Long invitationId = invitationDao.createInvitation(invitation);
+        dto.setId(invitationId);
+        dto.setSenderName(UserDaoImpl.getInstance().findById(dto.getSenderId()).get().getFirstName());
+
+        ClientConnection receiverCallBack = OnlineUserManager.getInstance().getClient(dto.getPhoneNumber());
+        if(receiverCallBack != null){
+            receiverCallBack.receiveInvitation(dto);
+        }
+
 
         return invitationId;
     }
@@ -95,6 +106,7 @@ public class InvitationServiceImpl extends UnicastRemoteObject implements Invita
         User user = UserDaoImpl.getInstance().findByPhone(invitation.getPhoneNumber()).get();
 
         invitationDao.updateStatus(invitationId,status);
+
         if(status == InvitationStatus.ACCEPTED){
             Contact contact1 = new Contact();
             contact1.setContactId(user.getId());
