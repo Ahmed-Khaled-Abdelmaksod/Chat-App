@@ -102,6 +102,9 @@ public class MainDashboardController implements Initializable {
     // Incoming message listener reference
     private java.util.function.Consumer<BaseMessageDto> incomingMessageListener;
 
+    // New group listener reference
+    private java.util.function.Consumer<ChatDto> newGroupListener;
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         activeNavItem = navChats;
@@ -130,6 +133,9 @@ public class MainDashboardController implements Initializable {
 
         // Register for incoming messages to update chat list
         registerIncomingMessageListener();
+
+        // Register for new group chat notifications
+        registerNewGroupListener();
 
         // check if ther are pending chats, from the contacts screen
         ChatDto pendingChat = UserSession.getInstance().consumePendingChat();
@@ -194,6 +200,25 @@ public class MainDashboardController implements Initializable {
             }
         };
         ClientConnectionImpl.getInstance().addMessageListener(incomingMessageListener);
+    }
+
+    /**
+     * Registers a listener for new group chat notifications.
+     * Adds the new group to the chat list when received via RMI callback.
+     */
+    private void registerNewGroupListener() {
+        newGroupListener = (chatDto) -> {
+            // Check if this chat already exists in the list
+            boolean exists = allChatsItems.stream()
+                    .anyMatch(c -> c.getChatId().equals(chatDto.getChatId()) && c.isGroup());
+
+            if (!exists) {
+                allChatsItems.add(chatDto);
+                chatListView.refresh();
+                System.out.println("New group added to chat list: " + chatDto.getName());
+            }
+        };
+        ClientConnectionImpl.getInstance().addNewGroupListener(newGroupListener);
     }
 
     /**

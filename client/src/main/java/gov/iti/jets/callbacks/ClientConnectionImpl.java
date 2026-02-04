@@ -22,6 +22,7 @@ public class ClientConnectionImpl extends UnicastRemoteObject implements ClientC
     private static ClientConnectionImpl instance;
     private final List<Consumer<BaseMessageDto>> messageListeners = new ArrayList<>();
     private final List<BiConsumer<String, UserStatus>> statusListeners = new ArrayList<>();
+    private final List<Consumer<ChatDto>> newGroupListeners = new ArrayList<>();
 
     private ClientConnectionImpl() throws RemoteException {
         super();
@@ -54,11 +55,20 @@ public class ClientConnectionImpl extends UnicastRemoteObject implements ClientC
         statusListeners.remove(listener);
     }
 
+    public void addNewGroupListener(Consumer<ChatDto> listener) {
+        newGroupListeners.add(listener);
+    }
+
+    public void removeNewGroupListener(Consumer<ChatDto> listener) {
+        newGroupListeners.remove(listener);
+    }
+
     @Override
     public void receivePrivateMessage(BaseMessageDto messageDto) throws RemoteException {
         System.out.println("Message received: " + messageDto.getContent() + " from " + messageDto.getSenderName());
-        if(!Objects.equals(messageDto.getChatId(), UserSession.getInstance().getCurrentOpenedChat())) {
-            NotificationsManager.showNotification("a message received from " + messageDto.getSenderName(),messageDto.getContent());
+        if (!Objects.equals(messageDto.getChatId(), UserSession.getInstance().getCurrentOpenedChat())) {
+            NotificationsManager.showNotification("a message received from " + messageDto.getSenderName(),
+                    messageDto.getContent());
         }
         // Notify listeners on JavaFX Application Thread
         Platform.runLater(() -> {
@@ -70,10 +80,12 @@ public class ClientConnectionImpl extends UnicastRemoteObject implements ClientC
 
     @Override
     public void receiveGroupMessage(GroupMessageDto messageDto) throws RemoteException {
-        System.out.println("Group Message received: " + messageDto.getContent() + " from " + messageDto.getSenderPhone());
+        System.out
+                .println("Group Message received: " + messageDto.getContent() + " from " + messageDto.getSenderPhone());
 
-        if(!Objects.equals(messageDto.getChatId(),UserSession.getInstance().getCurrentOpenedChat())) {
-            NotificationsManager.showNotification(messageDto.getGroupName() + " : " + messageDto.getSenderName(),messageDto.getContent());
+        if (!Objects.equals(messageDto.getChatId(), UserSession.getInstance().getCurrentOpenedChat())) {
+            NotificationsManager.showNotification(messageDto.getGroupName() + " : " + messageDto.getSenderName(),
+                    messageDto.getContent());
 
         }
 
@@ -118,8 +130,11 @@ public class ClientConnectionImpl extends UnicastRemoteObject implements ClientC
     @Override
     public void receiveInvitation(InvitationDto invitationDto) throws RemoteException {
         System.out.println("Friend Request received from: " + invitationDto.getSenderName());
-        NotificationsManager.showNotification("Friend Request received ", "You received a friend request from: " +invitationDto.getSenderName());
+        NotificationsManager.showNotification("Friend Request received ",
+                "You received a friend request from: " + invitationDto.getSenderName());
     }
+
+    @Override
     public void receiveAcceptedFriendRequest(InvitationDto invitationDto) throws RemoteException, SQLException {
         System.out.println(invitationDto.getReceiverName());
         Platform.runLater(() -> {
@@ -131,12 +146,35 @@ public class ClientConnectionImpl extends UnicastRemoteObject implements ClientC
             } catch (RemoteException e) {
                 throw new RuntimeException(e);
             }
-            NotificationsManager.showNotification("Friend Request Accepted ", invitationDto.getReceiverName()+ " with phone: "+ invitationDto.getPhoneNumber() +" accepted your friend request\n You are now contacts" );
-
+            NotificationsManager.showNotification("Friend Request Accepted ",
+                    invitationDto.getReceiverName() + " with phone: " + invitationDto.getPhoneNumber()
+                            + " accepted your friend request\n You are now contacts");
 
         });
-//        Platform.runLater( ContactsController.getInstance().refreshContactsList());
+    }
 
+    @Override
+    public void receiveNewGroupChat(ChatDto chatDto) throws RemoteException {
+        System.out.println("New group chat received: " + chatDto.getName());
+        NotificationsManager.showNotification("New Group", "You were added to group: " + chatDto.getName());
 
+        Platform.runLater(() -> {
+            for (Consumer<ChatDto> listener : newGroupListeners) {
+                listener.accept(chatDto);
+            }
+        });
+    }
+
+    /**
+     * Adds a new group chat to the list without showing a notification.
+     * Used by the group creator to refresh their own chat list.
+     */
+    public void addNewGroupToList(ChatDto chatDto) {
+        System.out.println("Adding new group to list: " + chatDto.getName());
+        Platform.runLater(() -> {
+            for (Consumer<ChatDto> listener : newGroupListeners) {
+                listener.accept(chatDto);
+            }
+        });
     }
 }
