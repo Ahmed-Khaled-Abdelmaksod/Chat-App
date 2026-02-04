@@ -18,20 +18,24 @@ import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.scene.paint.ImagePattern;
 import javafx.scene.shape.Circle;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.URL;
 import java.rmi.RemoteException;
 import java.sql.SQLException;
+import java.util.Base64;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.function.BiConsumer;
@@ -167,6 +171,7 @@ public class ContactsController implements Initializable {
         private final HBox container;
         private final Circle avatar;
         private final Circle statusDot;
+        private final Label initialsLabel;
         private final Label nameLabel;
         private final Label phoneLabel;
         private final Button chatBtn;
@@ -178,12 +183,16 @@ public class ContactsController implements Initializable {
             // Avatar
             avatar = new Circle(22);
 
+            // Initials label (fallback when no avatar image)
+            initialsLabel = new Label();
+            initialsLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: white;");
+
             // Status dot
             statusDot = new Circle(5);
             statusDot.setTranslateX(14);
             statusDot.setTranslateY(14);
 
-            StackPane avatarPane = new StackPane(avatar, statusDot);
+            StackPane avatarPane = new StackPane(avatar, initialsLabel, statusDot);
             avatarPane.setMinWidth(52);
 
             // Name
@@ -226,12 +235,38 @@ public class ContactsController implements Initializable {
             } else {
                 nameLabel.setText(item.name);
                 phoneLabel.setText(item.phone);
-                avatar.setFill(Color.web(item.avatarColor));
+
+                // --- Avatar: consistent with ContactSelectCell (use profilePicture) ---
+                initialsLabel.setVisible(false);
+
+                if (item.getProfilePicture() != null) {
+                    Image image = new Image(
+                            new ByteArrayInputStream(item.getProfilePicture())
+                    );
+                    avatar.setFill(new ImagePattern(image));
+                } else {
+                    avatar.setFill(Color.web(item.avatarColor));
+                    initialsLabel.setText(buildInitials(item.name));
+                    initialsLabel.setVisible(true);
+                }
+
                 // Status - use proper color mapping from ContactSelectCell
                 String statusColor = ContactSelectCell.getStatusColor(item.status);
                 statusDot.setFill(Color.web(statusColor));
 
                 setGraphic(container);
+            }
+        }
+
+        private String buildInitials(String name) {
+            if (name == null || name.isBlank()) return "?";
+            String[] parts = name.trim().split("\\s+");
+            if (parts.length == 1) {
+                return parts[0].substring(0, Math.min(2, parts[0].length())).toUpperCase();
+            } else {
+                String a = parts[0].substring(0, 1);
+                String b = parts[parts.length - 1].substring(0, 1);
+                return (a + b).toUpperCase();
             }
         }
     }
