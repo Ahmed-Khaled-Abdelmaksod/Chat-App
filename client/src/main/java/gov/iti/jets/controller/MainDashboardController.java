@@ -154,7 +154,8 @@ public class MainDashboardController implements Initializable {
             for (ChatDto chat : allChatsItems) {
                 if (!chat.isGroup() && contactPhone.equals(chat.getReceiverPhone())) {
                     chat.setUserStatus(newStatus);
-                    chatListView.refresh();
+                    // Trigger refresh by replacing the item (consistency)
+                    allChatsItems.set(allChatsItems.indexOf(chat), chat);
                     System.out.println("Chat list updated: " + chat.getName() + " is now " + newStatus);
                     break;
                 }
@@ -413,16 +414,17 @@ public class MainDashboardController implements Initializable {
      */
     private boolean updateChatListItem(Long chatId, String lastMessage) {
         // Find the chat in the underlying list
-        for (ChatDto chat : allChatsItems) {
+        for (int i = 0; i < allChatsItems.size(); i++) {
+            ChatDto chat = allChatsItems.get(i);
             if (chat.getChatId().equals(chatId)) {
                 // Update last message and timestamp
                 chat.setLastMessage(lastMessage);
                 chat.setTimestamp(new java.sql.Timestamp(System.currentTimeMillis()));
 
-                // Refresh the list view to update the UI
-                chatListView.refresh();
+                // Trigger re-sort and refresh by replacing the item
+                allChatsItems.set(i, chat);
 
-                System.out.println("Chat list updated: " + chat.getName() + " - " + lastMessage);
+                System.out.println("Chat list updated and sorted: " + chat.getName() + " - " + lastMessage);
                 return true;
             }
         }
