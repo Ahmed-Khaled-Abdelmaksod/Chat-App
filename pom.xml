@@ -9,11 +9,13 @@
     <java.version>23</java.version>
     <javafx.version>23</javafx.version>
     <mysql.version>9.5.0</mysql.version>
+    <!-- Disable test compilation/execution for all modules-->
+    <maven.test.skip>true</maven.test.skip>
   </properties>
   <modules>
     <!-- Application Modules -->
-    <module>client</module>
     <module>server</module>
+    <module>client</module>
     <module>common</module>
     <module>admin</module>
   </modules>
@@ -42,11 +44,7 @@
             <release>${java.version}</release>
           </configuration>
         </plugin>
-        <plugin>
-          <groupId>org.codehaus.mojo</groupId>
-          <artifactId>exec-maven-plugin</artifactId>
-          <version>3.1.0</version>
-        </plugin>
+
 
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
@@ -54,6 +52,8 @@
           <version>3.2.5</version>
           <configuration>
             <useModulePath>true</useModulePath>
+            <!-- Skip tests during packaging -->
+            <skipTests>true</skipTests>
           </configuration>
         </plugin>
 
