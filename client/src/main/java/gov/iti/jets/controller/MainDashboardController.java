@@ -90,6 +90,9 @@ public class MainDashboardController implements Initializable {
     // Status listener reference
     private BiConsumer<String, UserStatus> statusListener;
 
+    // Incoming message listener reference
+    private java.util.function.Consumer<BaseMessageDto> incomingMessageListener;
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         activeNavItem = navChats;
@@ -115,6 +118,9 @@ public class MainDashboardController implements Initializable {
 
         // Register for real-time status updates in the chat list
         registerStatusListener();
+
+        // Register for incoming messages to update chat list
+        registerIncomingMessageListener();
 
         // check if ther are pending chats, from the contacts screen
         ChatDto pendingChat = UserSession.getInstance().consumePendingChat();
@@ -146,6 +152,32 @@ public class MainDashboardController implements Initializable {
             }
         };
         ClientConnectionImpl.getInstance().addStatusListener(statusListener);
+    }
+
+    /**
+     * Registers a listener for incoming messages to update the chat list in
+     * real-time.
+     * Updates the last message and sorts the chat list when a message is received.
+     */
+    private void registerIncomingMessageListener() {
+        incomingMessageListener = (message) -> {
+            // Extract message content
+            String lastMessage;
+            if (message.getAttachmentDto() != null &&
+                    message.getAttachmentDto().getBytesArr() != null &&
+                    message.getAttachmentDto().getBytesArr().length > 0) {
+                lastMessage = "📎 Attachment";
+            } else {
+                lastMessage = message.getContent();
+            }
+
+            // Update chat list (already on JavaFX thread via ClientConnectionImpl)
+            Long chatId = message.getChatId();
+            if (chatId != null) {
+                updateChatListItem(chatId, lastMessage);
+            }
+        };
+        ClientConnectionImpl.getInstance().addMessageListener(incomingMessageListener);
     }
 
     /**
@@ -184,12 +216,14 @@ public class MainDashboardController implements Initializable {
                             // Image is wider - crop sides to center the content
                             double viewportWidth = imageHeight;
                             double xOffset = (imageWidth - viewportWidth) / 2.0;
-                            userAvatarImage.setViewport(new javafx.geometry.Rectangle2D(xOffset, 0, viewportWidth, imageHeight));
+                            userAvatarImage.setViewport(
+                                    new javafx.geometry.Rectangle2D(xOffset, 0, viewportWidth, imageHeight));
                         } else if (aspectRatio < targetRatio) {
                             // Image is taller - crop top/bottom to center the content
                             double viewportHeight = imageWidth;
                             double yOffset = (imageHeight - viewportHeight) / 2.0;
-                            userAvatarImage.setViewport(new javafx.geometry.Rectangle2D(0, yOffset, imageWidth, viewportHeight));
+                            userAvatarImage.setViewport(
+                                    new javafx.geometry.Rectangle2D(0, yOffset, imageWidth, viewportHeight));
                         }
                         // If aspectRatio == targetRatio, no viewport adjustment needed
                     }
@@ -275,6 +309,11 @@ public class MainDashboardController implements Initializable {
                         chat.getReceiverPhone(),
                         chat.isGroup(),
                         chat.getReceiverBio());
+
+                // Register callback to update chat list when messages are sent
+                chatViewController.setOnMessageSentCallback((chatId, lastMessage) -> {
+                    javafx.application.Platform.runLater(() -> updateChatListItem(chatId, lastMessage));
+                });
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -292,6 +331,39 @@ public class MainDashboardController implements Initializable {
                 System.out.println("Searching: " + search);
             }
         });
+    }
+
+    /**
+     * Updates a chat list item with new last message and timestamp, then sorts the
+     * list.
+     * Called when a message is sent to update the chat list in real-time.
+     */
+    private void updateChatListItem(Long chatId, String lastMessage) {
+        // Find the chat in the list
+        for (ChatDto chat : chatListView.getItems()) {
+            if (chat.getChatId().equals(chatId)) {
+                // Update last message and timestamp
+                chat.setLastMessage(lastMessage);
+                chat.setTimestamp(new java.sql.Timestamp(System.currentTimeMillis()));
+
+                // Sort the list by timestamp (most recent first)
+                chatListView.getItems().sort((c1, c2) -> {
+                    if (c1.getTimestamp() == null && c2.getTimestamp() == null)
+                        return 0;
+                    if (c1.getTimestamp() == null)
+                        return 1;
+                    if (c2.getTimestamp() == null)
+                        return -1;
+                    return c2.getTimestamp().compareTo(c1.getTimestamp());
+                });
+
+                // Refresh the list view to update the UI
+                chatListView.refresh();
+
+                System.out.println("Chat list updated: " + chat.getName() + " - " + lastMessage);
+                break;
+            }
+        }
     }
 
     // ===== Status Methods =====
@@ -397,13 +469,14 @@ public class MainDashboardController implements Initializable {
                         Long userId = UserSession.getInstance().getUserId();
                         if (userId != null) {
                             // Assuming there's a method to update user status
-                            // ServiceFactory.getInstance().getUserService().updateStatus(userId, "offline");
+                            // ServiceFactory.getInstance().getUserService().updateStatus(userId,
+                            // "offline");
                         }
                     } catch (Exception e) {
                         System.err.println("Error updating user status: " + e.getMessage());
                     }
 
-                    ConfigManager.updateState(phoneNumber,"",false,false);
+                    ConfigManager.updateState(phoneNumber, "", false, false);
                     // Clear user session
                     UserSession.getInstance().clear();
 

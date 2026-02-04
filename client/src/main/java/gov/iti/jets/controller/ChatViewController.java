@@ -87,7 +87,6 @@ public class ChatViewController implements Initializable {
     @FXML
     private Button btnSend;
 
-
     // Context menu for more options
     private ContextMenu moreOptionsMenu;
 
@@ -96,12 +95,15 @@ public class ChatViewController implements Initializable {
     private boolean isGroupChat;
     private Long currentUserId;
     private String receiverPhone;
-    private String receiverBio ;
+    private String receiverBio;
     private Image receiverProfileImage;
     private String receiverProfileImagePath;
 
     // Status listener reference
     private BiConsumer<String, UserStatus> statusListener;
+
+    // Callback to notify when a message is sent (chatId, lastMessage)
+    private BiConsumer<Long, String> onMessageSentCallback;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -123,13 +125,14 @@ public class ChatViewController implements Initializable {
         try {
             byte[] imageBytes = null;
             try (InputStream inputStream = getClass().getResourceAsStream("/images/logo4.png")) {
-                if(inputStream != null){
+                if (inputStream != null) {
                     imageBytes = inputStream.readAllBytes();
                 }
             }
-            if(imageBytes != null) {
+            if (imageBytes != null) {
                 Image image = ImageUtils.bytesToImage(imageBytes);
-                if (image != null) logoImage.setImage(image);
+                if (image != null)
+                    logoImage.setImage(image);
             }
         } catch (IOException e) {
         }
@@ -151,27 +154,24 @@ public class ChatViewController implements Initializable {
                     if (senderName == null)
                         senderName = msg.getSenderPhone();
                 }
-                if(
-                        msg.getAttachmentDto() != null &&
-                        msg.getAttachmentDto().getBytesArr()!=null &&
-                        msg.getAttachmentDto().getBytesArr().length > 0
-                ){
+                if (msg.getAttachmentDto() != null &&
+                        msg.getAttachmentDto().getBytesArr() != null &&
+                        msg.getAttachmentDto().getBytesArr().length > 0) {
                     AttachmentDto attachment = msg.getAttachmentDto();
 
                     try {
                         String url = FileUtil.saveFile(
                                 attachment.getBytesArr(),
                                 msg.getSenderId() + "\\Attachments",
-                                attachment.getFileName()
-                        );
+                                attachment.getFileName());
 
-                        addAttachmentBubble( new File(url) , url, attachment.getBytesArr(), false, timestamp, attachment.getFileName());
+                        addAttachmentBubble(new File(url), url, attachment.getBytesArr(), false, timestamp,
+                                attachment.getFileName());
                     } catch (IOException e) {
                         e.printStackTrace();
                         System.out.println("IOException in onIncomingMessage");
                     }
-                }
-                else {
+                } else {
                     addMessageBubble(msg.getContent(), false, timestamp, senderName);
                 }
             }
@@ -302,6 +302,11 @@ public class ChatViewController implements Initializable {
                     ConversationServiceGetter.getConversationService().sendGroupMessage(groupMsgDto);
                     System.out.println("Group message sent to group " + currentChatId);
 
+                    // Notify chat list update
+                    if (onMessageSentCallback != null) {
+                        onMessageSentCallback.accept(currentChatId, text);
+                    }
+
                 } else {
                     PrivateMessageDto msgDto = new PrivateMessageDto();
                     msgDto.setChatId(currentChatId);
@@ -313,6 +318,11 @@ public class ChatViewController implements Initializable {
                     msgDto.setSenderName(UserSession.getInstance().getDisplayName());
                     ConversationServiceGetter.getConversationService().sendPrivateMessage(msgDto);
                     System.out.println("Message sent to " + receiverPhone);
+
+                    // Notify chat list update
+                    if (onMessageSentCallback != null) {
+                        onMessageSentCallback.accept(currentChatId, text);
+                    }
                 }
 
             } catch (Exception e) {
@@ -335,13 +345,13 @@ public class ChatViewController implements Initializable {
         fileChooser.getExtensionFilters().addAll(
                 new FileChooser.ExtensionFilter("All Files", "*.*"),
                 new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.gif"),
-                new FileChooser.ExtensionFilter("Documents", "*.pdf", "*.doc", "*.docx", "*.txt")
-        );
+                new FileChooser.ExtensionFilter("Documents", "*.pdf", "*.doc", "*.docx", "*.txt"));
 
         Stage stage = (Stage) btnAttach.getScene().getWindow();
         File selectedFile = fileChooser.showOpenDialog(stage);
 
-        if (selectedFile == null) return;
+        if (selectedFile == null)
+            return;
 
         try {
             // Read bytes
@@ -353,21 +363,18 @@ public class ChatViewController implements Initializable {
 
             // Save locally to attachments folder
             String savedPath = gov.iti.jets.commonutil.FileUtil.saveFile(
-                    fileBytes, "attachments", selectedFile.getName()
-            );
+                    fileBytes, "attachments", selectedFile.getName());
 
             // Build attachment DTO (you already do this)
             AttachmentDto attachmentDto = new AttachmentDto(
                     currentUserId,
                     selectedFile.getName(),
                     "file/" + selectedFile.getName().substring(
-                            Math.max(0, selectedFile.getName().lastIndexOf('.') + 1)
-                    ),
-                    fileBytes
-            );
+                            Math.max(0, selectedFile.getName().lastIndexOf('.') + 1)),
+                    fileBytes);
 
             // Create message DTO and send to server (optimistic UI)
-            if(isGroupChat){
+            if (isGroupChat) {
                 try {
                     GroupMessageDto msgDto = new GroupMessageDto();
                     msgDto.setGroupChatId(currentChatId);
@@ -379,11 +386,16 @@ public class ChatViewController implements Initializable {
                     msgDto.setGroupName(contactName.getText());
                     ConversationServiceGetter.getConversationService().sendGroupMessage(msgDto);
                     System.out.println("Message with attachment sent to " + receiverPhone);
+
+                    // Notify chat list update
+                    if (onMessageSentCallback != null) {
+                        onMessageSentCallback.accept(currentChatId, "📎 Attachment");
+                    }
                 } catch (Exception e) {
                     e.printStackTrace();
                     // Optionally mark the bubble as failed (future improvement)
                 }
-            }else {
+            } else {
                 try {
                     PrivateMessageDto msgDto = new PrivateMessageDto();
                     msgDto.setChatId(currentChatId);
@@ -395,12 +407,16 @@ public class ChatViewController implements Initializable {
                     msgDto.setSenderName(UserSession.getInstance().getDisplayName());
                     ConversationServiceGetter.getConversationService().sendPrivateMessage(msgDto);
                     System.out.println("Message with attachment sent to " + receiverPhone);
+
+                    // Notify chat list update
+                    if (onMessageSentCallback != null) {
+                        onMessageSentCallback.accept(currentChatId, "📎 Attachment");
+                    }
                 } catch (Exception e) {
                     e.printStackTrace();
                     // Optionally mark the bubble as failed (future improvement)
                 }
             }
-
 
             // Add preview bubble to chat (outgoing)
             String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("h:mm a"));
@@ -412,8 +428,8 @@ public class ChatViewController implements Initializable {
         }
     }
 
-
-    private void addAttachmentBubble(File selectedFile, String savedPath, byte[] fileBytes, boolean isOutgoing, String timestamp, String fileName) {
+    private void addAttachmentBubble(File selectedFile, String savedPath, byte[] fileBytes, boolean isOutgoing,
+            String timestamp, String fileName) {
         HBox bubbleContainer = new HBox();
         bubbleContainer.setAlignment(isOutgoing ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
 
@@ -430,7 +446,8 @@ public class ChatViewController implements Initializable {
         if (isImage) {
             // Image preview (scale down to fit)
             try {
-                Image img = new Image(savedPath == null ? selectedFile.toURI().toString() : new File(savedPath).toURI().toString(),
+                Image img = new Image(
+                        savedPath == null ? selectedFile.toURI().toString() : new File(savedPath).toURI().toString(),
                         240, 0, true, true);
                 ImageView iv = new ImageView(img);
                 iv.setPreserveRatio(true);
@@ -494,7 +511,8 @@ public class ChatViewController implements Initializable {
         // Timestamp
         Label timeLabel = new Label(timestamp);
         timeLabel.getStyleClass().add("message-timestamp");
-        if (isOutgoing) timeLabel.getStyleClass().add("message-timestamp-outgoing");
+        if (isOutgoing)
+            timeLabel.getStyleClass().add("message-timestamp-outgoing");
         bubble.getChildren().add(timeLabel);
 
         bubbleContainer.getChildren().add(bubble);
@@ -551,15 +569,13 @@ public class ChatViewController implements Initializable {
             Parent root = loader.load();
 
             root.getStylesheets().add(
-                    getClass().getResource("/styles/contact-profile.css").toExternalForm()
-            );
+                    getClass().getResource("/styles/contact-profile.css").toExternalForm());
 
             ContactProfileViewController ctrl = loader.getController();
 
             String name = contactName != null ? contactName.getText() : null;
             String phone = receiverPhone;
             String status = contactStatus != null ? contactStatus.getText() : null;
-
 
             ctrl.setContact(null, name, phone, receiverProfileImagePath, receiverBio, status);
 
@@ -581,7 +597,6 @@ public class ChatViewController implements Initializable {
             AlertUtils.showError("Error", "Failed to open profile view.");
         }
     }
-
 
     private void handleBlockContact() {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
@@ -659,12 +674,10 @@ public class ChatViewController implements Initializable {
                 }
 
                 String timestamp = formatTimestamp(msg.getSentAt());
-                if(
-                        msg.getAttachmentDto() == null ||
+                if (msg.getAttachmentDto() == null ||
                         msg.getAttachmentDto().getBytesArr() == null ||
-                        msg.getAttachmentDto().getBytesArr().length == 0
-                ) {
-//                    addMessageBubble(msg.getContent(), isOutgoing, timestamp);
+                        msg.getAttachmentDto().getBytesArr().length == 0) {
+                    // addMessageBubble(msg.getContent(), isOutgoing, timestamp);
                     String senderName = null;
 
                     if (isGroup && !isOutgoing) {
@@ -674,18 +687,17 @@ public class ChatViewController implements Initializable {
                         }
                     }
                     addMessageBubble(msg.getContent(), isOutgoing, timestamp, senderName);
-                }
-                else {
+                } else {
                     AttachmentDto attachment = msg.getAttachmentDto();
 
                     try {
                         String url = FileUtil.saveFile(
                                 attachment.getBytesArr(),
                                 msg.getSenderId() + "\\Attachments",
-                                attachment.getFileName()
-                                );
+                                attachment.getFileName());
 
-                        addAttachmentBubble( new File(url) , url, attachment.getBytesArr(), isOutgoing, timestamp, attachment.getFileName());
+                        addAttachmentBubble(new File(url), url, attachment.getBytesArr(), isOutgoing, timestamp,
+                                attachment.getFileName());
                     } catch (IOException e) {
                         e.printStackTrace();
                         System.out.println("IOException in loadChat");
@@ -779,17 +791,19 @@ public class ChatViewController implements Initializable {
                             // Image is wider - crop sides to center the content
                             double viewportWidth = imageHeight;
                             double xOffset = (imageWidth - viewportWidth) / 2.0;
-                            contactAvatarImage.setViewport(new javafx.geometry.Rectangle2D(xOffset, 0, viewportWidth, imageHeight));
+                            contactAvatarImage.setViewport(
+                                    new javafx.geometry.Rectangle2D(xOffset, 0, viewportWidth, imageHeight));
                         } else if (aspectRatio < targetRatio) {
                             // Image is taller - crop top/bottom to center the content
                             double viewportHeight = imageWidth;
                             double yOffset = (imageHeight - viewportHeight) / 2.0;
-                            contactAvatarImage.setViewport(new javafx.geometry.Rectangle2D(0, yOffset, imageWidth, viewportHeight));
+                            contactAvatarImage.setViewport(
+                                    new javafx.geometry.Rectangle2D(0, yOffset, imageWidth, viewportHeight));
                         }
                         return;
                     }
                 }
-            }catch (Exception e) {
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         }
@@ -840,12 +854,23 @@ public class ChatViewController implements Initializable {
     }
 
     /**
+     * Sets the callback to be invoked when a message is sent.
+     * Used by MainDashboardController to update the chat list.
+     */
+    public void setOnMessageSentCallback(BiConsumer<Long, String> callback) {
+        this.onMessageSentCallback = callback;
+    }
+
+    /**
      * Returns true if the current chat state allows sending messages / attachments.
-     * For group chats only chatId is required; for private chats we require a receiver phone.
+     * For group chats only chatId is required; for private chats we require a
+     * receiver phone.
      */
     private boolean canSendInCurrentChat() {
-        if (currentChatId == null) return false;
-        if (isGroupChat) return true;
+        if (currentChatId == null)
+            return false;
+        if (isGroupChat)
+            return true;
         return receiverPhone != null && !receiverPhone.trim().isEmpty();
     }
 }
