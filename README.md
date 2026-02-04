@@ -177,16 +177,15 @@ The system is built on Java RMI utilizing a Duplex Communication model.
 * Database credentials
 * Email sender account (App Password)
 
-### Team Members
-
-1. Abdelrahman Emad Elsheikh
-2. Ahmed Abdelrahman Abdelhameeed
-3. Ahmed Khaled Abdelmaksod
-4. Ahmed Ramadan Ahmed
-5. Sarah Sameh Noshy
-
 ## 📦 Third-Party APIs Used
 
 **Jakarta Mail** : For SMTP email invitations.
 
 **MySQL Connector** : For database connectivity.
+
+### Team Members
+1. Abdelrahman Emad Elsheikh
+2. Ahmed Abdelrahman Abdelhameeed
+3. Ahmed Khaled Abdelmaksod
+4. Ahmed Ramadan Ahmed
+5. Sarah Sameh Noshy
