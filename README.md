@@ -7,9 +7,20 @@ A multi-user chat application built with Java RMI and JavaFX.
 ## Features
 
 * **User Management:** Registration, Login, and Friend invitations.
+<img width="1916" height="1016" alt="login" src="https://github.com/user-attachments/assets/9f180529-4c07-465a-8d25-e89198d245c3" />
+<img width="1916" height="1013" alt="register" src="https://github.com/user-attachments/assets/b31accb6-2b9b-4b7f-80dd-40fb9cb38eff" />
+<img width="502" height="697" alt="friendReq" src="https://github.com/user-attachments/assets/a11c88fc-aad7-4eba-be35-b4a1a3e39c65" />
+
 * **Communication:** Private chat and Group chat capabilities.
+<img width="568" height="722" alt="group" src="https://github.com/user-attachments/assets/8474c410-8ae4-46d5-863b-6e82f210d13b" />
+<img width="1912" height="1007" alt="g3" src="https://github.com/user-attachments/assets/08e13e67-efe9-4d8b-b775-26f95e75c5bf" />
+
 * **Media:** File and media sharing support.
+<img width="1918" height="1020" alt="media" src="https://github.com/user-attachments/assets/db94bd1d-eabc-4605-9714-562241fdfa72" />
+
 * **Real-time Updates:** Notifications and status updates via RMI callbacks.
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/690de712-7677-4064-b5a2-6e92dbbfe439" />
+
 * **Administration:** Dedicated Admin Panel for system management.
 
 ## Architecture & Design
