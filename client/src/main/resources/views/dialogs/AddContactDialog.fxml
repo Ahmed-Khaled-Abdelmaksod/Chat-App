@@ -19,27 +19,33 @@
     <HBox alignment="CENTER_RIGHT">
         <Button fx:id="btnClose" styleClass="dialog-close-btn" 
                 onAction="#handleCancel" mnemonicParsing="false">
-            <graphic>
-                <FontIcon iconLiteral="fas-times" iconSize="16"/>
-            </graphic>
+
         </Button>
     </HBox>
 
     <!-- Icon & Title -->
-    <VBox alignment="CENTER" spacing="8">
-        <StackPane style="-fx-background-color: #5865F2; -fx-background-radius: 50; -fx-padding: 16;">
-            <FontIcon iconLiteral="fas-user-plus" iconSize="32" style="-fx-icon-color: white;"/>
-        </StackPane>
+    <VBox alignment="CENTER" spacing="12">
         <Label text="Add New Contact" styleClass="dialog-title"/>
-        <Label text="Enter phone number to send invitation" styleClass="dialog-subtitle" 
+        <Label text="Enter phone number to send invitation" styleClass="dialog-subtitle"
                style="-fx-text-alignment: center;"/>
+        <!-- Modern Icon with Gradient Background -->
+        <StackPane>
+            <StackPane style="-fx-background-color: linear-gradient(to bottom right, #5865F2, #7289DA); -fx-background-radius: 20; -fx-effect: dropshadow(gaussian, rgba(88, 101, 242, 0.3), 10, 0, 0, 2);">
+                <padding>
+                    <Insets top="20" right="20" bottom="20" left="20"/>
+                </padding>
+                <FontIcon iconLiteral="fas-user-plus" iconSize="28" style="-fx-icon-color: white;"/>
+            </StackPane>
+        </StackPane>
+        
+
     </VBox>
 
     <!-- Phone Number Input -->
     <VBox spacing="8" fillWidth="true">
         <Label text="PHONE NUMBER" styleClass="section-header"/>
         <HBox styleClass="phone-input-container" spacing="8" alignment="CENTER_LEFT">
-            <Label text="+20" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #72767D;"/>
+            <Label text="+2" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #72767D;"/>
             <TextField fx:id="phoneNumberField" promptText="1012345678" 
                        styleClass="phone-field" HBox.hgrow="ALWAYS"
                        style="-fx-font-size: 16px;"/>
