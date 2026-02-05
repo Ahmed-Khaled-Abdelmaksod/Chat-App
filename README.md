@@ -140,18 +140,21 @@ java -jar admin-1.0.0.jar
 
 :: Create the directory
 
-```batch
+```bash
 mkdir C:\JConnect-Delivery
 
 ```
 
-:: Copy the JAR files
+Copy the JAR files
 
-```batch
+```bash
 copy server\target\server-1.0.0.jar C:\JConnect-Delivery\
+```
+```bash
 copy client\target\client-1.0.0.jar C:\JConnect-Delivery\
+```
+```bash
 copy admin\target\admin-1.0.0.jar C:\JConnect-Delivery\
-
 ```
 
 ### Create Desktop Launch Scripts (Optional)

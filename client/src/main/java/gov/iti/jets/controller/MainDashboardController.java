@@ -471,6 +471,7 @@ public class MainDashboardController implements Initializable {
 
                 // Trigger re-sort and refresh by replacing the item
                 allChatsItems.set(i, chat);
+                chatListView.refresh();
 
                 // If the updated chat was selected, re-select it to follow its new position
                 if (selectedChat != null && selectedChat.getChatId().equals(chatId)) {
