@@ -57,8 +57,8 @@ public class ChatViewController implements Initializable {
     private static final int MAX_BUBBLE_WIDTH = 400;
     private static final int AUDIO_CONTAINER_WIDTH = 280;
     private static final int IMAGE_PREVIEW_WIDTH = 240;
-    private static final int VIDEO_PREVIEW_WIDTH = 240;
-    private static final int VIDEO_PREVIEW_HEIGHT = 180;
+    private static final int VIDEO_PREVIEW_WIDTH = 330;
+    private static final int VIDEO_PREVIEW_HEIGHT = 280;
 
     // Header
     @FXML
@@ -848,13 +848,13 @@ public class ChatViewController implements Initializable {
      */
     private void addVideoThumbnailFallback(VBox bubble, String videoPath, File videoFile) {
         StackPane videoPreview = new StackPane();
-        videoPreview.setPrefSize(VIDEO_PREVIEW_WIDTH, VIDEO_PREVIEW_HEIGHT);
-        videoPreview.setMaxSize(VIDEO_PREVIEW_WIDTH, VIDEO_PREVIEW_HEIGHT);
+        videoPreview.setPrefSize(VIDEO_PREVIEW_WIDTH-150, VIDEO_PREVIEW_HEIGHT-100);
+        videoPreview.setMaxSize(VIDEO_PREVIEW_WIDTH-150, VIDEO_PREVIEW_HEIGHT-100);
         videoPreview.setStyle("-fx-background-color: #000000; -fx-cursor: hand; -fx-background-radius: 8px;");
 
         // Background rectangle
-        Rectangle bgRect = new Rectangle(VIDEO_PREVIEW_WIDTH, VIDEO_PREVIEW_HEIGHT);
-        bgRect.setFill(Color.BLACK);
+        Rectangle bgRect = new Rectangle(VIDEO_PREVIEW_WIDTH-150, VIDEO_PREVIEW_HEIGHT-100);
+        bgRect.setFill(Color.SLATEGRAY);
         bgRect.setArcWidth(8);
         bgRect.setArcHeight(8);
 
@@ -876,6 +876,7 @@ public class ChatViewController implements Initializable {
         externalLabel.setStyle("-fx-text-fill: white; -fx-font-size: 10px; " +
                 "-fx-background-color: rgba(0,0,0,0.7); -fx-padding: 2px 6px; " +
                 "-fx-background-radius: 4px;");
+
         StackPane.setAlignment(externalLabel, Pos.TOP_RIGHT);
         StackPane.setMargin(externalLabel, new javafx.geometry.Insets(8, 8, 0, 0));
 
@@ -1243,7 +1244,7 @@ public class ChatViewController implements Initializable {
 
         // Create 20 bars with varying heights for visual effect
         int[] heights = {8, 12, 10, 14, 9, 16, 11, 13, 10, 15, 12, 14, 9, 11, 13, 10, 12, 14, 11, 9};
-        String barColor = isOutgoing ? "#ffffff" : "#0078d4";
+        String barColor = isOutgoing ? "#ffffff" : "#007ad4";
 
         for (int height : heights) {
             Rectangle bar = new Rectangle(2, height);
