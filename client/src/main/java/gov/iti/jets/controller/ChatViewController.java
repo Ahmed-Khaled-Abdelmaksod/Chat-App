@@ -48,8 +48,7 @@ import java.util.function.BiConsumer;
 
 /**
  * Controller for the Chat Conversation View.
- * Handles message display and sending with enhanced media support.
- * FULLY FIXED VERSION - All critical issues resolved including video playback errors
+ * Handles message display and sending.
  */
 public class ChatViewController implements Initializable {
 
@@ -86,6 +85,7 @@ public class ChatViewController implements Initializable {
     private VBox messageContainer;
     @FXML
     private VBox emptyState;
+
     @FXML
     private ImageView logoImage;
 
@@ -120,6 +120,9 @@ public class ChatViewController implements Initializable {
     // Status listener reference
     private BiConsumer<String, UserStatus> statusListener;
 
+    // Callback to notify when a message is sent (chatId, lastMessage)
+    private BiConsumer<Long, String> onMessageSentCallback;
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         initializeMoreOptionsMenu();
@@ -148,32 +151,24 @@ public class ChatViewController implements Initializable {
         try {
             byte[] imageBytes = null;
             try (InputStream inputStream = getClass().getResourceAsStream("/images/logo4.png")) {
-                if (inputStream != null) {
+                if(inputStream != null){
                     imageBytes = inputStream.readAllBytes();
                 }
             }
-            if (imageBytes != null) {
+            if(imageBytes != null) {
                 Image image = ImageUtils.bytesToImage(imageBytes);
-                if (image != null) {
-                    logoImage.setImage(image);
-                }
+                if (image != null) logoImage.setImage(image);
             }
         } catch (IOException e) {
             System.err.println("Could not load logo: " + e.getMessage());
         }
     }
 
-    /**
-     * FIXED: Handles incoming messages from network thread
-     * Uses Platform.runLater for ALL UI updates
-     */
     private void onIncomingMessage(BaseMessageDto msg) {
         if (msg == null) return;
 
         System.out.println("ChatView received msg: " + msg);
         System.out.println("Message from " + msg.getSenderName());
-
-        // Check if message belongs to current chat
         if (currentChatId != null && currentChatId.equals(msg.getChatId())) {
             // Check if it's from the other person (not from us)
             if (msg.getSenderId() != null && !msg.getSenderId().equals(currentUserId)) {
@@ -323,7 +318,7 @@ public class ChatViewController implements Initializable {
 
     @FXML
     private void handleSendMessage() {
-        // Prevent sending if no chat / receiver selected
+        // Prevent sending if no chat / receiver selected (extra guard)
         if (!canSendInCurrentChat()) {
             AlertUtils.showError("No chat selected", "Please select a chat or receiver before sending messages.");
             return;
@@ -392,7 +387,7 @@ public class ChatViewController implements Initializable {
 
     @FXML
     private void handleAttachment() {
-        // Prevent attachment if no chat / receiver selected
+        // Prevent attachment if no chat / receiver selected (extra guard)
         if (!canSendInCurrentChat()) {
             AlertUtils.showError("No chat selected", "Please select a chat or receiver before attaching files.");
             return;
@@ -1418,22 +1413,26 @@ public class ChatViewController implements Initializable {
 
     @FXML
     private void showEmojiPicker() {
+        // Simple emoji insertion for now
         if (!canSendInCurrentChat()) {
             AlertUtils.showError("No chat selected", "Please select a chat to use emojis.");
             return;
         }
         messageInput.appendText("😊");
+        // TODO: Show proper emoji picker popup
     }
 
     @FXML
     private void handleVoiceCall() {
         System.out.println("Starting voice call...");
+        // TODO: Implement voice call (Bonus feature)
         showNotImplementedAlert("Voice Call");
     }
 
     @FXML
     private void handleVideoCall() {
         System.out.println("Starting video call...");
+        // TODO: Implement video call (Bonus feature)
         showNotImplementedAlert("Video Call");
     }
 
@@ -1450,20 +1449,27 @@ public class ChatViewController implements Initializable {
 
     @FXML
     private void handleViewProfile() {
+        // if no chat selected
         if (currentChatId == null && (receiverPhone == null || receiverPhone.isBlank())) {
             AlertUtils.showError("No contact", "Select a contact to view profile.");
             return;
         }
 
         try {
+
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/dialogs/ContactProfileView.fxml"));
             Parent root = loader.load();
+
+            root.getStylesheets().add(
+                    getClass().getResource("/styles/contact-profile.css").toExternalForm()
+            );
 
             ContactProfileViewController ctrl = loader.getController();
 
             String name = contactName != null ? contactName.getText() : null;
             String phone = receiverPhone;
             String status = contactStatus != null ? contactStatus.getText() : null;
+
 
             ctrl.setContact(null, name, phone, receiverProfileImagePath, receiverBio, status);
 
@@ -1493,7 +1499,7 @@ public class ChatViewController implements Initializable {
         alert.showAndWait().ifPresent(response -> {
             if (response == ButtonType.OK) {
                 System.out.println("Contact blocked");
-                // TODO: Implement blocking logic
+                // TODO: Implement blocking
             }
         });
     }
@@ -1570,6 +1576,7 @@ public class ChatViewController implements Initializable {
         this.receiverPhone = receiverPhone;
         this.receiverBio = bio;
 
+        // Enable/disable input according to whether the chat is valid
         boolean canSend = canSendInCurrentChat();
         setInputEnabled(canSend);
 
@@ -1670,8 +1677,13 @@ public class ChatViewController implements Initializable {
         setInputEnabled(false);
     }
 
+    /**
+     * Registers a listener for contact status updates to refresh the header in
+     * real-time.
+     */
     private void registerStatusListener() {
         statusListener = (contactPhone, newStatus) -> {
+            // Update header if this is the current chat contact (private chats only)
             if (!isGroupChat && contactPhone != null && contactPhone.equals(receiverPhone)) {
                 Platform.runLater(() -> {
                     updateStatusDisplay(newStatus);
@@ -1699,13 +1711,18 @@ public class ChatViewController implements Initializable {
 
                     contactAvatarImage.setVisible(true);
                     contactAvatar.setVisible(false);
+
                     contactAvatarImage.setImage(receiverProfileImage);
+
+                    // Disable preserve ratio to fill the circular area
                     contactAvatarImage.setPreserveRatio(false);
 
+                    // Get the circle diameter from the userAvatar circle
                     double diameter = contactAvatar.getRadius() * 2.0;
                     contactAvatarImage.setFitWidth(diameter);
                     contactAvatarImage.setFitHeight(diameter);
 
+                    // Center the image viewport to show the center of the image
                     double imageWidth = receiverProfileImage.getWidth();
                     double imageHeight = receiverProfileImage.getHeight();
 
@@ -1714,11 +1731,13 @@ public class ChatViewController implements Initializable {
                         double targetRatio = 1.0;
 
                         if (aspectRatio > targetRatio) {
+                            // Image is wider - crop sides to center the content
                             double viewportWidth = imageHeight;
                             double xOffset = (imageWidth - viewportWidth) / 2.0;
                             contactAvatarImage.setViewport(
                                     new javafx.geometry.Rectangle2D(xOffset, 0, viewportWidth, imageHeight));
                         } else if (aspectRatio < targetRatio) {
+                            // Image is taller - crop top/bottom to center the content
                             double viewportHeight = imageWidth;
                             double yOffset = (imageHeight - viewportHeight) / 2.0;
                             contactAvatarImage.setViewport(
@@ -1755,9 +1774,6 @@ public class ChatViewController implements Initializable {
         return time.format(DateTimeFormatter.ofPattern("h:mm a"));
     }
 
-    /**
-     * FIXED: Reduced nested Platform.runLater calls
-     */
     private void scrollToBottom() {
         Platform.runLater(() -> {
             messageScrollPane.layout();
@@ -1765,6 +1781,11 @@ public class ChatViewController implements Initializable {
         });
     }
 
+    // ===== Helper methods for input locking =====
+
+    /**
+     * Enable or disable input-related controls (attach, input area, emoji, send).
+     */
     private void setInputEnabled(boolean enabled) {
         btnAttach.setDisable(!enabled);
         messageInput.setDisable(!enabled);
@@ -1779,6 +1800,19 @@ public class ChatViewController implements Initializable {
         }
     }
 
+    /**
+     * Sets the callback to be invoked when a message is sent.
+     * Used by MainDashboardController to update the chat list.
+     */
+    public void setOnMessageSentCallback(BiConsumer<Long, String> callback) {
+        this.onMessageSentCallback = callback;
+    }
+
+    /**
+     * Returns true if the current chat state allows sending messages / attachments.
+     * For group chats only chatId is required; for private chats we require a
+     * receiver phone.
+     */
     private boolean canSendInCurrentChat() {
         if (currentChatId == null) return false;
         if (isGroupChat) return true;
