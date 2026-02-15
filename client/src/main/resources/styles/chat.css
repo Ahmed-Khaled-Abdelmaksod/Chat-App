@@ -96,18 +96,22 @@
 
 .status-online {
     -fx-background-color: #3BA55C;
+    -fx-fill: #3BA55C;
 }
 
 .status-busy {
     -fx-background-color: #ED4245;
+    -fx-fill: #ED4245;
 }
 
 .status-away {
     -fx-background-color: #FAA61A;
+    -fx-fill: #FAA61A;
 }
 
 .status-offline {
     -fx-background-color: #747F8D;
+    -fx-fill: #747F8D;
 }
 
 /* ===== List Pane (Center-Left) ===== */
