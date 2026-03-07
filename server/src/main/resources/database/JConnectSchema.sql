@@ -182,3 +182,4 @@ CREATE TABLE announcements (
     CONSTRAINT fk_announcement_admin FOREIGN KEY (admin_id) REFERENCES admins(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
+ALTER TABLE attachments ADD name VARCHAR(300) NOT NULL DEFAULT 'FILE';

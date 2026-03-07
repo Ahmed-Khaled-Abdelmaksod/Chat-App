@@ -233,10 +233,11 @@ public class AuthController implements Initializable {
                 //showInfoAlert("Login Successful", "Welcome back!");
 
                 userSession.setAll(user);
+                userSession.setStatus("ONLINE_AVAILABLE"); // Force online status after login
 
                 String url = FileUtil.saveProfilePicture(user.getPicture());
                 userSession.setProfilePictureUrl(url);
-                ConfigManager.updateState(phone,password,true,true);
+                ConfigManager.updateState(phone, password, true, true);
                 StageCoordinator.getInstance()
                         .switchToView(StageCoordinator.MAIN_CHAT_VIEW);
                 // NOTE: registerClient moved to MainDashboardController.initialize()

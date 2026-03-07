@@ -113,6 +113,22 @@ public class MainDashboardController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         activeNavItem = navChats;
         updateProfilePicture();
+
+        // Initialize user status and bind listener
+        String currentStatus = UserSession.getInstance().getStatus();
+        if (currentStatus != null) {
+            mapAndSetStatus(currentStatus);
+        } else {
+            setStatus("online"); // Default
+        }
+
+        // Listen for future status changes
+        UserSession.getInstance().statusProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null) {
+                // Must run on FX thread if updated from background thread
+                javafx.application.Platform.runLater(() -> mapAndSetStatus(newVal));
+            }
+        });
         initializeStatusMenu();
         initializeChatList();
         setupSearchListener();
@@ -471,6 +487,7 @@ public class MainDashboardController implements Initializable {
 
                 // Trigger re-sort and refresh by replacing the item
                 allChatsItems.set(i, chat);
+                chatListView.refresh();
 
                 // If the updated chat was selected, re-select it to follow its new position
                 if (selectedChat != null && selectedChat.getChatId().equals(chatId)) {
@@ -504,6 +521,29 @@ public class MainDashboardController implements Initializable {
         statusDot.getStyleClass().add("status-" + status);
         System.out.println("Status changed to: " + status);
         // TODO: Notify server of status change
+    }
+
+    private void mapAndSetStatus(String rawStatus) {
+        if (rawStatus == null)
+            return;
+
+        switch (rawStatus) {
+            case "ONLINE_AVAILABLE":
+                setStatus("online");
+                break;
+            case "ONLINE_BUSY":
+                setStatus("busy");
+                break;
+            case "ONLINE_AWAY":
+                setStatus("away");
+                break;
+            case "OFFLINE":
+                setStatus("offline");
+                break;
+            default:
+                setStatus("online");
+                break;
+        }
     }
 
     // ===== Navigation Methods =====

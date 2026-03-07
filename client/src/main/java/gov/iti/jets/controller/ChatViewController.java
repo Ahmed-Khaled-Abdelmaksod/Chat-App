@@ -123,6 +123,10 @@ public class ChatViewController implements Initializable {
     // Callback to notify when a message is sent (chatId, lastMessage)
     private BiConsumer<Long, String> onMessageSentCallback;
 
+    public void setOnMessageSentCallback(BiConsumer<Long, String> callback) {
+        this.onMessageSentCallback = callback;
+    }
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         initializeMoreOptionsMenu();
@@ -151,13 +155,14 @@ public class ChatViewController implements Initializable {
         try {
             byte[] imageBytes = null;
             try (InputStream inputStream = getClass().getResourceAsStream("/images/logo4.png")) {
-                if(inputStream != null){
+                if (inputStream != null) {
                     imageBytes = inputStream.readAllBytes();
                 }
             }
-            if(imageBytes != null) {
+            if (imageBytes != null) {
                 Image image = ImageUtils.bytesToImage(imageBytes);
-                if (image != null) logoImage.setImage(image);
+                if (image != null)
+                    logoImage.setImage(image);
             }
         } catch (IOException e) {
             System.err.println("Could not load logo: " + e.getMessage());
@@ -165,7 +170,8 @@ public class ChatViewController implements Initializable {
     }
 
     private void onIncomingMessage(BaseMessageDto msg) {
-        if (msg == null) return;
+        if (msg == null)
+            return;
 
         System.out.println("ChatView received msg: " + msg);
         System.out.println("Message from " + msg.getSenderName());
@@ -198,8 +204,7 @@ public class ChatViewController implements Initializable {
                                 String url = FileUtil.saveFile(
                                         attachment.getBytesArr(),
                                         msg.getSenderId() + "\\Attachments",
-                                        attachment.getFileName()
-                                );
+                                        attachment.getFileName());
 
                                 addAttachmentBubble(
                                         new File(url),
@@ -208,8 +213,7 @@ public class ChatViewController implements Initializable {
                                         false,
                                         timestamp,
                                         attachment.getFileName(),
-                                        senderName
-                                );
+                                        senderName);
                             } catch (IOException e) {
                                 System.err.println("IOException in onIncomingMessage: " + e.getMessage());
                                 e.printStackTrace();
@@ -219,8 +223,7 @@ public class ChatViewController implements Initializable {
                                         "[Error: Could not load attachment]",
                                         false,
                                         timestamp,
-                                        senderName
-                                );
+                                        senderName);
                             }
                         } else {
                             // Text message only
@@ -275,7 +278,8 @@ public class ChatViewController implements Initializable {
     }
 
     private void addMessageBubble(String text, boolean isOutgoing, String timestamp, String senderName) {
-        if (text == null) return;
+        if (text == null)
+            return;
 
         // Create bubble container
         HBox bubbleContainer = new HBox();
@@ -353,9 +357,7 @@ public class ChatViewController implements Initializable {
         } catch (Exception e) {
             System.err.println("Failed to send message: " + e.getMessage());
             e.printStackTrace();
-            Platform.runLater(() ->
-                    AlertUtils.showError("Send Failed", "Could not send message. Please try again.")
-            );
+            Platform.runLater(() -> AlertUtils.showError("Send Failed", "Could not send message. Please try again."));
         }
     }
 
@@ -370,6 +372,11 @@ public class ChatViewController implements Initializable {
         groupMsgDto.setGroupName(contactName.getText());
         ConversationServiceGetter.getConversationService().sendGroupMessage(groupMsgDto);
         System.out.println("Group message sent to group " + currentChatId);
+
+        // Update UI list
+        if (onMessageSentCallback != null) {
+            onMessageSentCallback.accept(currentChatId, "You: " + text);
+        }
     }
 
     private void sendPrivateTextMessage(String text) throws Exception {
@@ -383,6 +390,11 @@ public class ChatViewController implements Initializable {
         msgDto.setSenderName(UserSession.getInstance().getDisplayName());
         ConversationServiceGetter.getConversationService().sendPrivateMessage(msgDto);
         System.out.println("Message sent to " + receiverPhone);
+
+        // Update UI list
+        if (onMessageSentCallback != null) {
+            onMessageSentCallback.accept(currentChatId, "You: " + text);
+        }
     }
 
     @FXML
@@ -406,13 +418,13 @@ public class ChatViewController implements Initializable {
                 new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.gif"),
                 new FileChooser.ExtensionFilter("Videos", "*.mp4", "*.avi", "*.mov", "*.mkv"),
                 new FileChooser.ExtensionFilter("Audio", "*.mp3", "*.wav", "*.m4a", "*.ogg"),
-                new FileChooser.ExtensionFilter("Documents", "*.pdf", "*.doc", "*.docx", "*.txt")
-        );
+                new FileChooser.ExtensionFilter("Documents", "*.pdf", "*.doc", "*.docx", "*.txt"));
 
         Stage stage = (Stage) btnAttach.getScene().getWindow();
         File selectedFile = fileChooser.showOpenDialog(stage);
 
-        if (selectedFile == null) return;
+        if (selectedFile == null)
+            return;
 
         // FIXED: File size validation
         long fileSizeInMB = selectedFile.length() / (1024 * 1024);
@@ -441,8 +453,7 @@ public class ChatViewController implements Initializable {
                             "For best compatibility, use MP4 format with H.264 video codec.\n\n" +
                                     "Supported formats: MP4, FLV, M4V\n" +
                                     "Less reliable: AVI, MOV, MKV, WebM\n\n" +
-                                    "Do you want to send it anyway?"
-                    );
+                                    "Do you want to send it anyway?");
 
                     ButtonType send = new ButtonType("Send Anyway");
                     ButtonType cancel = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
@@ -464,8 +475,7 @@ public class ChatViewController implements Initializable {
 
             // Save locally to attachments folder
             String savedPath = FileUtil.saveFile(
-                    fileBytes, "attachments", selectedFile.getName()
-            );
+                    fileBytes, "attachments", selectedFile.getName());
 
             // Build attachment DTO
             AttachmentDto attachmentDto = createAttachmentDto(selectedFile, fileBytes);
@@ -496,8 +506,7 @@ public class ChatViewController implements Initializable {
                 currentUserId,
                 fileName,
                 "file/" + fileExtension,
-                fileBytes
-        );
+                fileBytes);
     }
 
     private void sendAttachmentMessage(AttachmentDto attachmentDto) throws Exception {
@@ -519,6 +528,11 @@ public class ChatViewController implements Initializable {
         msgDto.setGroupName(contactName.getText());
         ConversationServiceGetter.getConversationService().sendGroupMessage(msgDto);
         System.out.println("Message with attachment sent to group");
+
+        // Update UI list
+        if (onMessageSentCallback != null) {
+            onMessageSentCallback.accept(currentChatId, "You: 📎 " + attachmentDto.getFileName());
+        }
     }
 
     private void sendPrivateAttachment(AttachmentDto attachmentDto) throws Exception {
@@ -532,16 +546,22 @@ public class ChatViewController implements Initializable {
         msgDto.setSenderName(UserSession.getInstance().getDisplayName());
         ConversationServiceGetter.getConversationService().sendPrivateMessage(msgDto);
         System.out.println("Message with attachment sent to " + receiverPhone);
+
+        // Update UI list
+        if (onMessageSentCallback != null) {
+            onMessageSentCallback.accept(currentChatId, "You: 📎 " + attachmentDto.getFileName());
+        }
     }
 
     private void addAttachmentBubble(File selectedFile, String savedPath, byte[] fileBytes, boolean isOutgoing,
-                                     String timestamp, String fileName) {
+            String timestamp, String fileName) {
         addAttachmentBubble(selectedFile, savedPath, fileBytes, isOutgoing, timestamp, fileName, null);
     }
 
     private void addAttachmentBubble(File selectedFile, String savedPath, byte[] fileBytes, boolean isOutgoing,
-                                     String timestamp, String fileName, String senderName) {
-        if (fileName == null) return;
+            String timestamp, String fileName, String senderName) {
+        if (fileName == null)
+            return;
 
         HBox bubbleContainer = new HBox();
         bubbleContainer.setAlignment(isOutgoing ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
@@ -579,7 +599,8 @@ public class ChatViewController implements Initializable {
         // Timestamp
         Label timeLabel = new Label(timestamp != null ? timestamp : "");
         timeLabel.getStyleClass().add("message-timestamp");
-        if (isOutgoing) timeLabel.getStyleClass().add("message-timestamp-outgoing");
+        if (isOutgoing)
+            timeLabel.getStyleClass().add("message-timestamp-outgoing");
         bubble.getChildren().add(timeLabel);
 
         bubbleContainer.getChildren().add(bubble);
@@ -645,7 +666,8 @@ public class ChatViewController implements Initializable {
             ex.printStackTrace();
             // Fallback
             Hyperlink link = new Hyperlink("📎 " + selectedFile.getName());
-            link.setOnAction(ev -> openFileWithSystemApp(savedPath != null ? savedPath : selectedFile.getAbsolutePath()));
+            link.setOnAction(
+                    ev -> openFileWithSystemApp(savedPath != null ? savedPath : selectedFile.getAbsolutePath()));
             bubble.getChildren().add(link);
         }
     }
@@ -737,7 +759,7 @@ public class ChatViewController implements Initializable {
         videoContainer.getChildren().addAll(videoViewContainer, controls);
 
         // Track if video loaded successfully
-        final boolean[] videoLoadedSuccessfully = {false};
+        final boolean[] videoLoadedSuccessfully = { false };
 
         // Error handling - fallback to system player
         player.setOnError(() -> {
@@ -848,12 +870,12 @@ public class ChatViewController implements Initializable {
      */
     private void addVideoThumbnailFallback(VBox bubble, String videoPath, File videoFile) {
         StackPane videoPreview = new StackPane();
-        videoPreview.setPrefSize(VIDEO_PREVIEW_WIDTH-150, VIDEO_PREVIEW_HEIGHT-100);
-        videoPreview.setMaxSize(VIDEO_PREVIEW_WIDTH-150, VIDEO_PREVIEW_HEIGHT-100);
+        videoPreview.setPrefSize(VIDEO_PREVIEW_WIDTH - 150, VIDEO_PREVIEW_HEIGHT - 100);
+        videoPreview.setMaxSize(VIDEO_PREVIEW_WIDTH - 150, VIDEO_PREVIEW_HEIGHT - 100);
         videoPreview.setStyle("-fx-background-color: #000000; -fx-cursor: hand; -fx-background-radius: 8px;");
 
         // Background rectangle
-        Rectangle bgRect = new Rectangle(VIDEO_PREVIEW_WIDTH-150, VIDEO_PREVIEW_HEIGHT-100);
+        Rectangle bgRect = new Rectangle(VIDEO_PREVIEW_WIDTH - 150, VIDEO_PREVIEW_HEIGHT - 100);
         bgRect.setFill(Color.SLATEGRAY);
         bgRect.setArcWidth(8);
         bgRect.setArcHeight(8);
@@ -1016,7 +1038,8 @@ public class ChatViewController implements Initializable {
 
     // ===== DOCUMENT PREVIEW =====
     private void addDocumentPreview(VBox bubble, String filePath, String fileName, byte[] fileBytes) {
-        if (fileName == null) return;
+        if (fileName == null)
+            return;
 
         HBox fileRow = new HBox(8);
         fileRow.setAlignment(Pos.CENTER_LEFT);
@@ -1085,33 +1108,43 @@ public class ChatViewController implements Initializable {
         String lower = fileName.toLowerCase();
 
         // Documents
-        if (lower.endsWith(".pdf")) return "📄";
-        if (lower.endsWith(".doc") || lower.endsWith(".docx")) return "📝";
-        if (lower.endsWith(".txt")) return "📃";
-        if (lower.endsWith(".rtf")) return "📄";
+        if (lower.endsWith(".pdf"))
+            return "📄";
+        if (lower.endsWith(".doc") || lower.endsWith(".docx"))
+            return "📝";
+        if (lower.endsWith(".txt"))
+            return "📃";
+        if (lower.endsWith(".rtf"))
+            return "📄";
 
         // Spreadsheets
-        if (lower.endsWith(".xls") || lower.endsWith(".xlsx")) return "📊";
-        if (lower.endsWith(".csv")) return "📊";
+        if (lower.endsWith(".xls") || lower.endsWith(".xlsx"))
+            return "📊";
+        if (lower.endsWith(".csv"))
+            return "📊";
 
         // Presentations
-        if (lower.endsWith(".ppt") || lower.endsWith(".pptx")) return "📊";
+        if (lower.endsWith(".ppt") || lower.endsWith(".pptx"))
+            return "📊";
 
         // Archives
         if (lower.endsWith(".zip") || lower.endsWith(".rar") ||
                 lower.endsWith(".7z") || lower.endsWith(".tar") ||
-                lower.endsWith(".gz")) return "🗜️";
+                lower.endsWith(".gz"))
+            return "🗜️";
 
         // Code files
         if (lower.endsWith(".java") || lower.endsWith(".py") ||
                 lower.endsWith(".js") || lower.endsWith(".cpp") ||
                 lower.endsWith(".c") || lower.endsWith(".html") ||
                 lower.endsWith(".css") || lower.endsWith(".xml") ||
-                lower.endsWith(".json")) return "💻";
+                lower.endsWith(".json"))
+            return "💻";
 
         // Executable
         if (lower.endsWith(".exe") || lower.endsWith(".msi") ||
-                lower.endsWith(".app") || lower.endsWith(".dmg")) return "⚙️";
+                lower.endsWith(".app") || lower.endsWith(".dmg"))
+            return "⚙️";
 
         // Default
         return "📎";
@@ -1124,43 +1157,70 @@ public class ChatViewController implements Initializable {
         String lower = fileName.toLowerCase();
 
         // Documents
-        if (lower.endsWith(".pdf")) return "PDF Document";
-        if (lower.endsWith(".doc")) return "Word Document";
-        if (lower.endsWith(".docx")) return "Word Document";
-        if (lower.endsWith(".txt")) return "Text File";
-        if (lower.endsWith(".rtf")) return "Rich Text";
+        if (lower.endsWith(".pdf"))
+            return "PDF Document";
+        if (lower.endsWith(".doc"))
+            return "Word Document";
+        if (lower.endsWith(".docx"))
+            return "Word Document";
+        if (lower.endsWith(".txt"))
+            return "Text File";
+        if (lower.endsWith(".rtf"))
+            return "Rich Text";
 
         // Spreadsheets
-        if (lower.endsWith(".xls")) return "Excel Spreadsheet";
-        if (lower.endsWith(".xlsx")) return "Excel Spreadsheet";
-        if (lower.endsWith(".csv")) return "CSV File";
+        if (lower.endsWith(".xls"))
+            return "Excel Spreadsheet";
+        if (lower.endsWith(".xlsx"))
+            return "Excel Spreadsheet";
+        if (lower.endsWith(".csv"))
+            return "CSV File";
 
         // Presentations
-        if (lower.endsWith(".ppt")) return "PowerPoint";
-        if (lower.endsWith(".pptx")) return "PowerPoint";
+        if (lower.endsWith(".ppt"))
+            return "PowerPoint";
+        if (lower.endsWith(".pptx"))
+            return "PowerPoint";
 
         // Archives
-        if (lower.endsWith(".zip")) return "ZIP Archive";
-        if (lower.endsWith(".rar")) return "RAR Archive";
-        if (lower.endsWith(".7z")) return "7-Zip Archive";
-        if (lower.endsWith(".tar")) return "TAR Archive";
-        if (lower.endsWith(".gz")) return "GZ Archive";
+        if (lower.endsWith(".zip"))
+            return "ZIP Archive";
+        if (lower.endsWith(".rar"))
+            return "RAR Archive";
+        if (lower.endsWith(".7z"))
+            return "7-Zip Archive";
+        if (lower.endsWith(".tar"))
+            return "TAR Archive";
+        if (lower.endsWith(".gz"))
+            return "GZ Archive";
 
         // Code files
-        if (lower.endsWith(".java")) return "Java Source";
-        if (lower.endsWith(".py")) return "Python Script";
-        if (lower.endsWith(".js")) return "JavaScript";
-        if (lower.endsWith(".cpp") || lower.endsWith(".c")) return "C/C++ Source";
-        if (lower.endsWith(".html")) return "HTML Document";
-        if (lower.endsWith(".css")) return "Stylesheet";
-        if (lower.endsWith(".xml")) return "XML File";
-        if (lower.endsWith(".json")) return "JSON File";
+        if (lower.endsWith(".java"))
+            return "Java Source";
+        if (lower.endsWith(".py"))
+            return "Python Script";
+        if (lower.endsWith(".js"))
+            return "JavaScript";
+        if (lower.endsWith(".cpp") || lower.endsWith(".c"))
+            return "C/C++ Source";
+        if (lower.endsWith(".html"))
+            return "HTML Document";
+        if (lower.endsWith(".css"))
+            return "Stylesheet";
+        if (lower.endsWith(".xml"))
+            return "XML File";
+        if (lower.endsWith(".json"))
+            return "JSON File";
 
         // Executable
-        if (lower.endsWith(".exe")) return "Executable";
-        if (lower.endsWith(".msi")) return "Installer";
-        if (lower.endsWith(".app")) return "Application";
-        if (lower.endsWith(".dmg")) return "Disk Image";
+        if (lower.endsWith(".exe"))
+            return "Executable";
+        if (lower.endsWith(".msi"))
+            return "Installer";
+        if (lower.endsWith(".app"))
+            return "Application";
+        if (lower.endsWith(".dmg"))
+            return "Disk Image";
 
         // Get extension as fallback
         int lastDot = fileName.lastIndexOf('.');
@@ -1175,7 +1235,8 @@ public class ChatViewController implements Initializable {
     // ===== HELPER METHODS FOR MEDIA =====
 
     private void openImageViewer(String imagePath) {
-        if (imagePath == null) return;
+        if (imagePath == null)
+            return;
 
         try {
             Stage viewerStage = new Stage();
@@ -1243,7 +1304,7 @@ public class ChatViewController implements Initializable {
         waveform.setAlignment(Pos.CENTER);
 
         // Create 20 bars with varying heights for visual effect
-        int[] heights = {8, 12, 10, 14, 9, 16, 11, 13, 10, 15, 12, 14, 9, 11, 13, 10, 12, 14, 11, 9};
+        int[] heights = { 8, 12, 10, 14, 9, 16, 11, 13, 10, 15, 12, 14, 9, 11, 13, 10, 12, 14, 11, 9 };
         String barColor = isOutgoing ? "#ffffff" : "#007ad4";
 
         for (int height : heights) {
@@ -1292,15 +1353,15 @@ public class ChatViewController implements Initializable {
 
             if (os.contains("win")) {
                 // Windows
-                runtime.exec(new String[]{"cmd", "/c", "start", "\"\"", file.getAbsolutePath()});
+                runtime.exec(new String[] { "cmd", "/c", "start", "\"\"", file.getAbsolutePath() });
                 System.out.println("Opened file using Windows command: " + filePath);
             } else if (os.contains("mac")) {
                 // macOS
-                runtime.exec(new String[]{"open", file.getAbsolutePath()});
+                runtime.exec(new String[] { "open", file.getAbsolutePath() });
                 System.out.println("Opened file using macOS command: " + filePath);
             } else if (os.contains("nix") || os.contains("nux")) {
                 // Linux/Unix
-                runtime.exec(new String[]{"xdg-open", file.getAbsolutePath()});
+                runtime.exec(new String[] { "xdg-open", file.getAbsolutePath() });
                 System.out.println("Opened file using Linux command: " + filePath);
             } else {
                 throw new IOException("Unsupported operating system: " + os);
@@ -1324,8 +1385,7 @@ public class ChatViewController implements Initializable {
             alert.setContentText(
                     "No application is associated with this file type (" + extension + ").\n\n" +
                             "File location: " + filePath + "\n\n" +
-                            "You may need to install an application that can open this file type."
-            );
+                            "You may need to install an application that can open this file type.");
 
             // Add button to open file location
             ButtonType openFolderBtn = new ButtonType("Open File Location");
@@ -1380,13 +1440,13 @@ public class ChatViewController implements Initializable {
 
             if (os.contains("win")) {
                 // Windows - opens in Explorer
-                runtime.exec(new String[]{"explorer", folderPath});
+                runtime.exec(new String[] { "explorer", folderPath });
             } else if (os.contains("mac")) {
                 // macOS - opens in Finder
-                runtime.exec(new String[]{"open", folderPath});
+                runtime.exec(new String[] { "open", folderPath });
             } else if (os.contains("nix") || os.contains("nux")) {
                 // Linux - opens in file manager
-                runtime.exec(new String[]{"xdg-open", folderPath});
+                runtime.exec(new String[] { "xdg-open", folderPath });
             } else {
                 throw new IOException("Unsupported operating system");
             }
@@ -1406,7 +1466,8 @@ public class ChatViewController implements Initializable {
     }
 
     private String formatDuration(Duration duration) {
-        if (duration == null) return "0:00";
+        if (duration == null)
+            return "0:00";
         int minutes = (int) duration.toMinutes();
         int seconds = (int) (duration.toSeconds() % 60);
         return String.format("%d:%02d", minutes, seconds);
@@ -1462,15 +1523,13 @@ public class ChatViewController implements Initializable {
             Parent root = loader.load();
 
             root.getStylesheets().add(
-                    getClass().getResource("/styles/contact-profile.css").toExternalForm()
-            );
+                    getClass().getResource("/styles/contact-profile.css").toExternalForm());
 
             ContactProfileViewController ctrl = loader.getController();
 
             String name = contactName != null ? contactName.getText() : null;
             String phone = receiverPhone;
             String status = contactStatus != null ? contactStatus.getText() : null;
-
 
             ctrl.setContact(null, name, phone, receiverProfileImagePath, receiverBio, status);
 
@@ -1566,8 +1625,8 @@ public class ChatViewController implements Initializable {
     // ===== Public Methods (Called from MainDashboard) =====
 
     public void loadChat(Long chatId, String name, String imagePath, UserStatus status,
-                         List<? extends BaseMessageDto> messages, Long userId, String receiverPhone,
-                         boolean isGroup, String bio) {
+            List<? extends BaseMessageDto> messages, Long userId, String receiverPhone,
+            boolean isGroup, String bio) {
         // Stop all media from previous chat
         stopAndDisposeAllMedia();
 
@@ -1606,7 +1665,8 @@ public class ChatViewController implements Initializable {
      */
     private void loadMessages(List<? extends BaseMessageDto> messages, Long userId, boolean isGroup) {
         for (BaseMessageDto msg : messages) {
-            if (msg == null) continue;
+            if (msg == null)
+                continue;
 
             boolean isOutgoing = false;
             if (msg.getSenderId() != null) {
@@ -1636,8 +1696,7 @@ public class ChatViewController implements Initializable {
                     String url = FileUtil.saveFile(
                             attachment.getBytesArr(),
                             msg.getSenderId() + "\\Attachments",
-                            attachment.getFileName()
-                    );
+                            attachment.getFileName());
 
                     String senderName = null;
                     if (isGroup && !isOutgoing) {
@@ -1771,7 +1830,8 @@ public class ChatViewController implements Initializable {
     }
 
     private String formatTimestamp(LocalDateTime time) {
-        if (time == null) return "";
+        if (time == null)
+            return "";
         return time.format(DateTimeFormatter.ofPattern("h:mm a"));
     }
 
@@ -1802,21 +1862,15 @@ public class ChatViewController implements Initializable {
     }
 
     /**
-     * Sets the callback to be invoked when a message is sent.
-     * Used by MainDashboardController to update the chat list.
-     */
-    public void setOnMessageSentCallback(BiConsumer<Long, String> callback) {
-        this.onMessageSentCallback = callback;
-    }
-
-    /**
      * Returns true if the current chat state allows sending messages / attachments.
      * For group chats only chatId is required; for private chats we require a
      * receiver phone.
      */
     private boolean canSendInCurrentChat() {
-        if (currentChatId == null) return false;
-        if (isGroupChat) return true;
+        if (currentChatId == null)
+            return false;
+        if (isGroupChat)
+            return true;
         return receiverPhone != null && !receiverPhone.trim().isEmpty();
     }
 }

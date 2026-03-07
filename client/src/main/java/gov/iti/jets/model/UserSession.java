@@ -22,7 +22,8 @@ public class UserSession {
     private String country;
     private LocalDate dateOfBirth;
     private File profilePicture;
-    private String status;
+    // Status refactored to Property for real-time UI updates
+    private final javafx.beans.property.StringProperty status = new javafx.beans.property.SimpleStringProperty();
     private String profilePictureUrl;
     private ChatDto pendingChatToOpen; // Used to pass chat between views
     private Long currentOpenedChat;
@@ -74,7 +75,7 @@ public class UserSession {
         country = null;
         dateOfBirth = null;
         profilePicture = null;
-        status = null;
+        status.set(null); // Property wrapper reset
         pendingChatToOpen = null;
         profilePictureUrl = null;
     }
@@ -157,11 +158,15 @@ public class UserSession {
     }
 
     public String getStatus() {
-        return status;
+        return status.get();
     }
 
     public void setStatus(String status) {
-        this.status = status;
+        this.status.set(status);
+    }
+
+    public javafx.beans.property.StringProperty statusProperty() {
+        return status;
     }
 
     public ChatDto getPendingChatToOpen() {
